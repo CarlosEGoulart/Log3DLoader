@@ -1,0 +1,31 @@
+name: Specification governance
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate local specification traceability
+        run: python .agents/scripts/validate_specs.py --root .
+
+      - name: Run governance tests
+        run: python -X utf8 -m unittest discover -s .agents/tests -p "test_*.py" -v
+
+      - name: Validate remote GitHub issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -X utf8 .agents/scripts/validate_issue_links.py --root .
