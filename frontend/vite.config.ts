@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": process.env.LOG3D_API_URL || "http://localhost:8000",
     },
   },
   test: {

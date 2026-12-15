@@ -132,9 +132,10 @@ class BrowserSmokeTests(unittest.TestCase):
             page.goto(self.web_url)
             page.get_by_label("Length (cm)").first.fill("0.001")
             page.get_by_role("button", name="Save container").click()
-            page.get_by_role("alert").wait_for()
-            self.assertIn("length_cm", page.get_by_role("alert").all_inner_texts()[0])
-            self.assertIn("0.001", " ".join(page.get_by_role("alert").all_inner_texts()))
+            alert = page.locator(".api-status__error")
+            alert.wait_for()
+            self.assertIn("length_cm", alert.inner_text())
+            self.assertIn("0.001", alert.inner_text())
         finally:
             page.close()
 

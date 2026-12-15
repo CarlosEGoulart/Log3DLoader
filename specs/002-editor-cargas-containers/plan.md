@@ -189,30 +189,30 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 8 — Implementação mínima do frontend
 
-- [ ] Implementar o contexto de locale e o shell.
+- [x] Implementar o contexto de locale e o shell.
   - Ação: criar i18n `en`/`pt-BR`, cabeçalho, alternador e layout responsivo.
-  - Verificação: os testes do shell passam.
-- [ ] Implementar o cliente HTTP tipado.
+  - Verificação: testes de troca de locale, persistência, paridade de dicionários e preservação do rascunho passaram em Vitest.
+- [x] Implementar o cliente HTTP tipado.
   - Ação: encapsular serialização numérica, resposta decimal string, erros estruturados e endpoints de container e composição.
-  - Verificação: o cliente consome o contrato real da API.
-- [ ] Implementar o formulário de container.
+  - Verificação: smoke em Chromium com FastAPI real confirmou requests numéricos, resposta decimal canônica (`77.5`) e erro HTTP `422`.
+- [x] Implementar o formulário de container.
   - Ação: manter estado, validar no backend e apresentar valores canonicalizados.
-  - Verificação: os testes do formulário passam.
-- [ ] Implementar o editor de cargas.
+  - Verificação: testes de canonicalização, status acessível, erro por campo e descarte de resposta obsoleta passaram.
+- [x] Implementar o editor de cargas.
   - Ação: adicionar, editar e remover tipos com quantidade e controles de domínio.
-  - Verificação: os testes do editor passam.
-- [ ] Implementar os totais e a matriz dimensional.
+  - Verificação: testes de adicionar, editar por identidade estável, remover, quantidade e entrada por teclado passaram.
+- [x] Implementar os totais e a matriz dimensional.
   - Ação: apresentar resultados retornados pela API sem recalcular regras no cliente.
-  - Verificação: os testes de totais e matriz passam.
-- [ ] Implementar estados de carregamento, vazio, sucesso e erro.
+  - Verificação: teste de totais e das seis orientações com eixos `X/Y/Z (mm)` passou; smoke real confirmou seis linhas.
+- [x] Implementar estados de carregamento, vazio, sucesso e erro.
   - Ação: criar estados explícitos, acessíveis e distintos para container e composição.
-  - Verificação: os testes de estados passam.
-- [ ] Implementar a integração ponta a ponta da primeira jornada.
+  - Verificação: Vitest cobriu estados separados de container e composição, inclusive requests concorrentes e erros localizados.
+- [x] Implementar a integração ponta a ponta da primeira jornada.
   - Ação: conectar formulário, editor e API por meio do cliente tipado e da aplicação real.
-  - Verificação: a suíte frontend passa com a API mockada e o teste de integração passa com a API real.
-- [ ] Executar lint, type-check, testes e build.
+  - Verificação: 21 testes Vitest passaram; dois testes de browser com API real passaram (viewports `375×812` e `1280×800`, sem overflow, mais `422`). O terceiro teste, de `/` servido pelo backend, pertence à Etapa 9 e ainda retorna `404`.
+- [x] Executar lint, type-check, testes e build.
   - Ação: executar os scripts npm da aplicação em modo não interativo.
-  - Verificação: todos terminam com código de saída zero.
+  - Verificação: `npm run lint`, `npm run type-check`, `npm test -- --run --reporter=dot` (21/21) e `npm run build` terminaram com código zero.
 
 ## Etapa 9 — Refatoração e endurecimento
 
