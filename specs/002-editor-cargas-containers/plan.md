@@ -81,24 +81,24 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 3 — Testes falhos do domínio
 
-- [ ] Escrever o teste que representa o primeiro critério de aceite.
+- [x] Escrever o teste que representa o primeiro critério de aceite.
   - Ação: testar os seis membros de `Orientation` e a matriz dimensional golden com dimensões assimétricas.
-  - Verificação: o teste falha por `ImportError` ou pela ausência da implementação esperada.
-- [ ] Escrever os testes das invariantes de `CargoItem`.
+  - Verificação: na worktree isolada em `d7ecefc`, a suíte RED falhou por `ModuleNotFoundError: log3dloader`; o golden assimétrico passou na árvore de trabalho.
+- [x] Escrever os testes das invariantes de `CargoItem`.
   - Ação: cobrir identificador, tipos e valores das dimensões, peso, quantidade, orientações, empilhamento e `loading_order`, incluindo `bool` e tipos inválidos.
-  - Verificação: cada invalidação esperada falha antes da implementação.
-- [ ] Escrever os testes das invariantes de `ContainerTemplate` e `Container`.
+  - Verificação: os casos de tipo/valor inválido estão presentes em `test_cargo.py`; a suíte RED falhou por ausência do pacote, antes da implementação versionada.
+- [x] Escrever os testes das invariantes de `ContainerTemplate` e `Container`.
   - Ação: cobrir tipos e valores de template, payload, índice, template obrigatório e imutabilidade de ambas as entidades.
-  - Verificação: as falhas correspondem exatamente aos requisitos ausentes.
-- [ ] Escrever os testes de conversão de unidades.
+  - Verificação: os casos constam de `test_container.py`; a suíte RED falhou por ausência do pacote, antes da implementação versionada.
+- [x] Escrever os testes de conversão de unidades.
   - Ação: cobrir ida e volta, valores fracionários representáveis e não representáveis, valores não finitos, tipos inválidos e conversão cúbica.
-  - Verificação: a suíte falha somente porque as conversões ainda não existem.
-- [ ] Escrever os testes dos totais derivados.
+  - Verificação: os casos constam de `test_units.py`; a suíte RED falhou por ausência do pacote, antes da implementação versionada.
+- [x] Escrever os testes dos totais derivados.
   - Ação: cobrir peso total, volume total, composição vazia e agregação da composição.
-  - Verificação: a suíte falha porque as propriedades e a composição ainda não existem.
-- [ ] Escrever o teste de independência do núcleo.
+  - Verificação: os casos constam de `test_cargo.py` e `test_composition.py`; a suíte RED falhou por ausência do pacote, antes da implementação versionada.
+- [x] Escrever o teste de independência do núcleo.
   - Ação: verificar ausência de importações proibidas e de termos de veículo no domínio, nas rotas e no restante do core.
-  - Verificação: o teste falha enquanto a implementação ainda contiver uma violação.
+  - Verificação: em `d7ecefc`, três testes arquiteturais falharam porque `backend/src/log3dloader` não existia; com o código da árvore de trabalho, os 36 testes unitários passaram. A fase RED foi executada isoladamente com `python -S -m unittest discover -s tests/unit/domain -p "test_*.py" -v` e terminou com `8` testes, `5` erros de importação e `3` falhas de pacote ausente.
 
 ## Etapa 4 — Implementação mínima do domínio
 
