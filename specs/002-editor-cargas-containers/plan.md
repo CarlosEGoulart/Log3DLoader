@@ -129,21 +129,21 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 5 — Testes falhos da API
 
-- [ ] Escrever os testes do endpoint de health.
+- [x] Escrever os testes do endpoint de health.
   - Ação: verificar método, rota e estrutura da resposta.
-  - Verificação: o teste falha antes da criação da aplicação.
-- [ ] Escrever os testes de validação de container.
+  - Verificação: `test_health_returns_ok` existe; a suíte RED em `01b49bc` falhou com `ModuleNotFoundError: log3dloader.api`.
+- [x] Escrever os testes de validação de container.
   - Ação: cobrir o endpoint dedicado, canonicalização e erro estruturado do template.
-  - Verificação: os testes falham porque a API não existe.
-- [ ] Escrever os testes de validação de composição.
+  - Verificação: os cenários de container válido, decimal exato e erro estruturado constam de `backend/tests/api/test_compositions.py`; a suíte RED falhou por API ausente.
+- [x] Escrever os testes de validação de composição.
   - Ação: cobrir composição válida, canonicalização de orientações, totais, matriz dimensional completa e decimais representáveis exatos.
-  - Verificação: os testes falham porque a API não existe.
-- [ ] Escrever os testes de erro estruturado.
+  - Verificação: a suíte inclui orientação completa, totais e decimais representáveis; RED falhou por API ausente.
+- [x] Escrever os testes de erro estruturado.
   - Ação: cobrir status `422`, campo, valor recebido, código estável e motivo em inglês.
-  - Verificação: os testes falham porque o handler não existe.
-- [ ] Escrever o teste do contrato OpenAPI.
+  - Verificação: os testes cobrem `422`, `field`, `code`, `value` e `reason` em inglês; RED falhou por API ausente.
+- [x] Escrever o teste do contrato OpenAPI.
   - Ação: verificar rotas versionadas, metadados, schemas de request/response, decimais canônicos como string e contrato de erro.
-  - Verificação: o teste falha antes da definição dos modelos HTTP.
+  - Verificação: o teste cobre rotas, metadados, schemas, decimais e erros; na worktree `01b49bc`, a suíte RED teve `1` erro de importação da API (ausente). Os 11 testes passaram na árvore de trabalho, ainda não versionada como Etapa 6.
 
 ## Etapa 6 — Implementação mínima da API
 
