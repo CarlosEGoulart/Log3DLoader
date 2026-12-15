@@ -1,0 +1,143 @@
+"""Browser-level contract tests against the real API and a built frontend."""
+
+import contextlib
+import os
+import socket
+import subprocess
+import sys
+import time
+import unittest
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FRONTEND = ROOT / "frontend"
+BACKEND = ROOT / "backend"
+
+
+def available_port():
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        return listener.getsockname()[1]
+
+
+def wait_for(url, process):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise AssertionError(f"Server exited before {url} became available")
+        try:
+            with urlopen(url, timeout=1) as response:
+                return response.status
+        except URLError:
+            time.sleep(0.15)
+    raise AssertionError(f"Server did not start: {url}")
+
+
+class BrowserSmokeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.api_port = available_port()
+        cls.web_port = available_port()
+        while cls.web_port == cls.api_port:
+            cls.web_port = available_port()
+        cls.api_url = f"http://127.0.0.1:{cls.api_port}"
+        cls.web_url = f"http://127.0.0.1:{cls.web_port}"
+        cls.api = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "log3dloader.api.app:app",
+             "--host", "127.0.0.1", "--port", str(cls.api_port)],
+            cwd=BACKEND, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        try:
+            wait_for(f"{cls.api_url}/api/v1/health", cls.api)
+            cls.web = subprocess.Popen(
+                ["npm.cmd" if os.name == "nt" else "npm", "run", "dev", "--",
+                 "--host", "127.0.0.1", "--port", str(cls.web_port), "--strictPort"],
+                cwd=FRONTEND, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                env={**os.environ, "LOG3D_API_URL": cls.api_url},
+            )
+            wait_for(cls.web_url, cls.web)
+            cls.playwright = sync_playwright().start()
+            cls.browser = cls.playwright.chromium.launch(headless=True)
+        except Exception:
+            cls.tearDownClass()
+            raise
+
+    @classmethod
+    def tearDownClass(cls):
+        for name in ("browser", "playwright"):
+            instance = getattr(cls, name, None)
+            if instance:
+                with contextlib.suppress(Exception):
+                    instance.close() if name == "browser" else instance.stop()
+        for name in ("web", "api"):
+            process = getattr(cls, name, None)
+            if process:
+                process.terminate()
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    process.wait(timeout=5)
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=5)
+
+    def test_real_api_round_trip_in_mobile_and_desktop_browser(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_role("heading", name="Load planner").wait_for()
+                    page.get_by_label("Length (cm)").first.fill("77.5")
+                    page.get_by_role("button", name="Save container").click()
+                    page.get_by_text("Container validated successfully.").wait_for()
+                    self.assertIn("77.5", page.locator(".canonical-value").inner_text())
+                    page.get_by_label("Item ID").fill("ITEM-1")
+                    page.get_by_label("Unit weight (kg)").fill("0.125")
+                    page.get_by_role("button", name="Add item").click()
+                    page.get_by_role("button", name="Validate composition").click()
+                    page.get_by_text("Composition validated successfully.").wait_for()
+                    self.assertEqual("0.125", page.locator(".summary dd").nth(2).inner_text())
+                    self.assertEqual(6, page.get_by_role("rowheader").count())
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width,
+                        "Horizontal page scrolling is not allowed",
+                    )
+                finally:
+                    page.close()
+
+    def test_production_backend_serves_ui_assets_and_api_together(self):
+        # The production backend must serve the built UI, not merely the API.
+        with urlopen(self.api_url, timeout=5) as response:
+            html = response.read().decode("utf-8")
+            self.assertEqual(200, response.status)
+            self.assertIn('<div id="root">', html)
+        page = self.browser.new_page()
+        try:
+            page.set_default_timeout(8000)
+            page.goto(self.api_url)
+            page.get_by_role("heading", name="Load planner").wait_for()
+        finally:
+            page.close()
+
+    def test_real_api_rejects_unrepresentable_millimeters_in_browser(self):
+        page = self.browser.new_page()
+        try:
+            page.set_default_timeout(8000)
+            page.goto(self.web_url)
+            page.get_by_label("Length (cm)").first.fill("0.001")
+            page.get_by_role("button", name="Save container").click()
+            page.get_by_role("alert").wait_for()
+            self.assertIn("length_cm", page.get_by_role("alert").all_inner_texts()[0])
+            self.assertIn("0.001", " ".join(page.get_by_role("alert").all_inner_texts()))
+        finally:
+            page.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

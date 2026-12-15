@@ -165,27 +165,27 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 7 — Fundação e testes falhos do frontend
 
-- [ ] Criar a fundação React/TypeScript/Vite.
+- [x] Criar a fundação React/TypeScript/Vite.
   - Ação: adicionar `frontend/package.json`, configuração de TypeScript, Vite, ESLint e Vitest.
-  - Verificação: `npm install` conclui e `npm run type-check` executa.
-- [ ] Escrever os testes do shell e da internacionalização.
+  - Verificação: `npm ci` concluiu com zero vulnerabilidades; `npm run type-check` e `npm run lint` terminaram sem erros na árvore existente. A fundação versionada nesta etapa inclui configurações, scripts e lockfile; a UI entra na Etapa 8.
+- [x] Escrever os testes do shell e da internacionalização.
   - Ação: verificar textos em `en`/`pt-BR`, paridade dos dicionários, troca de locale e preservação do estado local.
-  - Verificação: os testes falham porque a interface ainda não existe.
-- [ ] Escrever os testes do formulário de container.
+  - Verificação: em worktree isolada no commit `a18c406`, `npm test -- --run` falhou ao importar `../App` ausente; na árvore de trabalho, os testes cobrem troca de locale, persistência, paridade e preservação de estado.
+- [x] Escrever os testes do formulário de container.
   - Ação: cobrir preenchimento, envio, loading, sucesso, erro localizado e resposta obsoleta.
-  - Verificação: os testes falham pela ausência do componente.
-- [ ] Escrever os testes do editor de cargas.
+  - Verificação: a suíte RED na árvore atual falhou por ausência de status acessível do container, mensagem localizada e descarte de respostas obsoletas; testes de canonicalização decimal e erro por campo estão incluídos.
+- [x] Escrever os testes do editor de cargas.
   - Ação: cobrir adicionar, editar por identidade estável, remover, quantidade, orientações e matriz completa.
-  - Verificação: os testes falham pela ausência do componente.
-- [ ] Escrever os testes de totais e estados.
+  - Verificação: testes de adicionar, editar por identidade estável, remover, quantidade e seis orientações estão presentes; o teste RED do conjunto vazio falhou porque a interface bloqueia regra que pertence à API.
+- [x] Escrever os testes de totais e estados.
   - Ação: cobrir total de peças, peso, volume, lista vazia, loading, sucesso e erro.
-  - Verificação: os testes falham antes da implementação da jornada.
-- [ ] Escrever o teste de integração real com a API.
+  - Verificação: os testes cobrem totais, matriz completa, lista vazia, loading, sucesso e erros; o teste RED de unidades dos eixos e cenários de loading concorrente falharam. A execução local produziu `21` testes, `14` passaram e `7` falharam por comportamentos ainda ausentes.
+- [x] Escrever o teste de integração real com a API.
   - Ação: executar o cliente frontend contra a aplicação FastAPI real e comparar requests, responses, decimais e erros.
-  - Verificação: o teste falha antes da integração estar disponível.
-- [ ] Escrever o smoke test de browser e responsividade.
+  - Verificação: `frontend/tests/test_browser_smoke.py` inicia FastAPI e Vite em portas isoladas e testa a jornada real em browser, incluindo decimais e erro `422`; a execução RED não conseguiu concluir o fluxo porque o proxy atual não aponta para a porta real do backend.
+- [x] Escrever o smoke test de browser e responsividade.
   - Ação: abrir a aplicação real em viewport móvel e desktop e verificar a jornada principal e ausência de rolagem horizontal.
-  - Verificação: o teste falha antes do build e do servidor de produção estarem integrados.
+  - Verificação: o mesmo teste abre viewports de `375×812` e `1280×800`, verifica overflow horizontal e acesso a `/` pelo backend; RED observado: `GET /` retornou `404` sem frontend de produção. O teste exige `playwright==1.58.0` e Chromium; será verificado novamente após as Etapas 8–9.
 
 ## Etapa 8 — Implementação mínima do frontend
 
