@@ -16,6 +16,10 @@ Este arquivo reúne as regras obrigatórias para qualquer agente que altere este
 10. **Verificar antes de marcar**: marque uma tarefa de `plan.md` como concluída somente depois de executar sua verificação e registre a evidência.
 11. **Issue fechada pela PR**: uma especificação é encerrada pela merge da sua PR; a issue só é fechada depois de todos os critérios serem verificados.
 12. **Sincronizar antes de avançar**: após a merge, execute checkout de `main`, pull e confirme que a árvore está limpa antes de iniciar a próxima especificação.
+13. **Consultar o roadmap**: após encerrar uma spec e sua issue, consulte `docs/specs.md` e escolha a primeira capacidade planejada cujas dependências estejam validadas. Atualize o estado no roadmap; não crie issues ou specs futuras antecipadamente.
+14. **Vertical slice completa**: cada spec, exceto a bootstrap `001`, deve incluir o domínio, backend/API necessários, o frontend executável correspondente, integração real, testes das duas camadas e CI. Não adie a primeira versão funcional da tela de uma capacidade para uma spec posterior.
+15. **Plano frontend obrigatório**: todo novo `plan.md` deve conter a seção `Plano de execução frontend` com jornada, telas, estados, contrato com a API, internacionalização, acessibilidade, testes, lint/type-check/build e critérios visuais e funcionais.
+16. **Commits atômicos por etapa**: cada etapa concluída de `plan.md` corresponde a um commit com escopo explícito. Nunca use `git add -A` para misturar etapas; revise o índice antes do commit e só marque o checklist depois da verificação respective.
 
 ## Escopo e reutilização
 

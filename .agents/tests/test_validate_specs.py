@@ -33,12 +33,43 @@ class ValidateSpecsTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def write_plan(self, path, issue_number=1, issue_url=ISSUE_URL):
+    def write_plan(
+        self,
+        path,
+        issue_number=1,
+        issue_url=ISSUE_URL,
+        frontend_section=True,
+        commit_section=True,
+    ):
+        frontend = (
+            "\n## Plano de execução frontend\n\n"
+            "### Jornada do usuário\n\n"
+            "### Telas e componentes\n\n"
+            "### Estados de loading, vazio, sucesso e erro\n\n"
+            "### Contrato com a API\n\n"
+            "### Internationalização\n\n"
+            "### Acessibilidade e responsividade\n\n"
+            "### Testes frontend\n\n"
+            "### Type-check, lint e build\n\n"
+            "### Critérios de aceite visuais e funcionais\n"
+            if frontend_section
+            else ""
+        )
+        commits = (
+            "\n## Estratégia de commits\n\n"
+            "- Cada etapa concluída corresponde a um commit atômico.\n"
+            "- Use staging explícito; `git add -A` não é permitido.\n"
+            "- Marque o checklist somente depois da verificação.\n"
+            if commit_section
+            else ""
+        )
         path.write_text(
             "# Plano de execução — 001\n\n"
             "## Rastreabilidade\n\n"
             f"- **Issue:** [#{issue_number}]({issue_url})\n\n"
-            "## Etapa 1 — Testes\n\n- [ ] Tarefa\n",
+            "## Etapa 1 — Testes\n\n- [ ] Tarefa\n"
+            + commits
+            + frontend,
             encoding="utf-8",
         )
 
@@ -136,6 +167,113 @@ class ValidateSpecsTests(unittest.TestCase):
         )
         errors = validate(self.root)
         self.assertTrue(any("url" in error.casefold() for error in errors))
+
+    def test_non_bootstrap_spec_requires_frontend_plan_section(self):
+        second = self.specs / "002-vertical"
+        second.mkdir()
+        second_url = "https://github.com/CarlosEGoulart/Log3DLoader/issues/2"
+        self.write_spec(second / "spec.md", issue_number=2, issue_url=second_url)
+        self.write_plan(
+            second / "plan.md",
+            issue_number=2,
+            issue_url=second_url,
+            frontend_section=False,
+        )
+        self.write_index(
+            [
+                (1, ISSUE_URL, "001-estrutura-AGENTS"),
+                (2, second_url, "002-vertical"),
+            ]
+        )
+        errors = validate(self.root)
+        self.assertTrue(any("plano de execução frontend" in error.casefold() for error in errors))
+
+    def test_non_bootstrap_spec_with_frontend_plan_section_is_accepted(self):
+        second = self.specs / "002-vertical"
+        second.mkdir()
+        second_url = "https://github.com/CarlosEGoulart/Log3DLoader/issues/2"
+        self.write_spec(second / "spec.md", issue_number=2, issue_url=second_url)
+        self.write_plan(second / "plan.md", issue_number=2, issue_url=second_url)
+        self.write_index(
+            [
+                (1, ISSUE_URL, "001-estrutura-AGENTS"),
+                (2, second_url, "002-vertical"),
+            ]
+        )
+        self.assertEqual([], validate(self.root))
+
+    def test_non_bootstrap_spec_requires_commit_strategy_section(self):
+        second = self.specs / "002-vertical"
+        second.mkdir()
+        second_url = "https://github.com/CarlosEGoulart/Log3DLoader/issues/2"
+        self.write_spec(second / "spec.md", issue_number=2, issue_url=second_url)
+        self.write_plan(
+            second / "plan.md",
+            issue_number=2,
+            issue_url=second_url,
+            commit_section=False,
+        )
+        self.write_index(
+            [
+                (1, ISSUE_URL, "001-estrutura-AGENTS"),
+                (2, second_url, "002-vertical"),
+            ]
+        )
+        errors = validate(self.root)
+        self.assertTrue(any("estratégia de commits" in error.casefold() for error in errors))
+
+    def test_commit_strategy_requires_explicit_git_rules(self):
+        second = self.specs / "002-vertical"
+        second.mkdir()
+        second_url = "https://github.com/CarlosEGoulart/Log3DLoader/issues/2"
+        self.write_spec(second / "spec.md", issue_number=2, issue_url=second_url)
+        self.write_plan(second / "plan.md", issue_number=2, issue_url=second_url)
+        plan_path = second / "plan.md"
+        plan_path.write_text(
+            plan_path.read_text(encoding="utf-8").replace(
+                "`git add -A`",
+                "staging em lote",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        self.write_index(
+            [
+                (1, ISSUE_URL, "001-estrutura-AGENTS"),
+                (2, second_url, "002-vertical"),
+            ]
+        )
+        errors = validate(self.root)
+        self.assertTrue(any("git add -a" in error.casefold() for error in errors))
+
+    def test_frontend_plan_section_requires_all_execution_topics(self):
+        second = self.specs / "002-vertical"
+        second.mkdir()
+        second_url = "https://github.com/CarlosEGoulart/Log3DLoader/issues/2"
+        self.write_spec(second / "spec.md", issue_number=2, issue_url=second_url)
+        self.write_plan(
+            second / "plan.md",
+            issue_number=2,
+            issue_url=second_url,
+            frontend_section=True,
+        )
+        plan_path = second / "plan.md"
+        plan_path.write_text(
+            plan_path.read_text(encoding="utf-8").replace(
+                "### Testes frontend\n",
+                "",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        self.write_index(
+            [
+                (1, ISSUE_URL, "001-estrutura-AGENTS"),
+                (2, second_url, "002-vertical"),
+            ]
+        )
+        errors = validate(self.root)
+        self.assertTrue(any("testes frontend" in error.casefold() for error in errors))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the one-issue-per-specification invariant."""
+"""Validate specification traceability and vertical-slice planning."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,9 @@ INDEX_ROW = re.compile(
     r"\((?P<url>https://github\.com/[^/]+/[^/]+/issues/(?P<url_number>\d+))\)",
     re.MULTILINE,
 )
+FRONTEND_PLAN_SECTION = "## Plano de execução frontend"
+COMMIT_PLAN_SECTION = "## Estratégia de commits"
+BOOTSTRAP_SPEC_ID = "001"
 
 
 @dataclass(frozen=True)
@@ -133,6 +136,55 @@ def validate(root: Path) -> list[str]:
                     f"{spec_directory.name}: a URL da issue em spec.md e plan.md não coincide."
                 )
 
+        spec_id = spec_directory.name[:3]
+        if spec_id != BOOTSTRAP_SPEC_ID and plan_path.is_file():
+            plan_text = plan_path.read_text(encoding="utf-8")
+            if COMMIT_PLAN_SECTION not in plan_text:
+                errors.append(
+                    f"{spec_directory.name}: plan.md deve conter a seção obrigatória "
+                    f"'{COMMIT_PLAN_SECTION}'."
+                )
+            else:
+                commit_section = plan_text.split(COMMIT_PLAN_SECTION, 1)[1]
+                next_section = re.search(r"\n## ", commit_section)
+                if next_section:
+                    commit_section = commit_section[: next_section.start()]
+                required_commit_rules = (
+                    "commit atômico",
+                    "git add -A",
+                    "checklist",
+                )
+                for required_rule in required_commit_rules:
+                    if required_rule.casefold() not in commit_section.casefold():
+                        errors.append(
+                            f"{spec_directory.name}: a seção '{COMMIT_PLAN_SECTION}' deve "
+                            f"explicitar '{required_rule}'."
+                        )
+            if FRONTEND_PLAN_SECTION not in plan_text:
+                errors.append(
+                    f"{spec_directory.name}: plan.md deve conter a seção obrigatória "
+                    f"'{FRONTEND_PLAN_SECTION}'."
+                )
+            else:
+                frontend_section = plan_text.split(FRONTEND_PLAN_SECTION, 1)[1]
+                required_sections = (
+                    "### Jornada do usuário",
+                    "### Telas e componentes",
+                    "### Estados de loading, vazio, sucesso e erro",
+                    "### Contrato com a API",
+                    "### Internationalização",
+                    "### Acessibilidade e responsividade",
+                    "### Testes frontend",
+                    "### Type-check, lint e build",
+                    "### Critérios de aceite visuais e funcionais",
+                )
+                for required_section in required_sections:
+                    if required_section not in frontend_section:
+                        errors.append(
+                            f"{spec_directory.name}: a seção '{FRONTEND_PLAN_SECTION}' deve conter "
+                            f"'{required_section}'."
+                        )
+
         reference = spec_reference or plan_reference
         if reference:
             if repository and not reference.url.startswith(f"{repository}/issues/"):
@@ -185,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
         for error in errors:
             print(f"ERRO: {error}", file=sys.stderr)
         return 1
-    print("OK: rastreabilidade das especificações válida.")
+    print("OK: rastreabilidade, planos verticais e estratégias de commit das especificações válidas.")
     return 0
 
 

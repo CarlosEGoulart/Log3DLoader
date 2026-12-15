@@ -11,6 +11,12 @@
 
 ## Estratégia de testes
 
+## Estratégia de commits
+
+- Cada etapa concluída corresponde a um commit atômico com escopo explícito.
+- Use caminhos explícitos no staging; `git add -A` não é permitido.
+- Marque o checklist somente depois da verificação da etapa.
+
 ## Etapa 1 — Testes
 
 - [ ] Escrever o teste que representa o primeiro critério de aceite.
@@ -34,6 +40,28 @@
 - [ ] Executar a suíte completa e os comandos de validação do repositório.
   - Ação:
   - Verificação:
+
+## Plano de execução frontend
+
+Esta seção é obrigatória em toda especificação, exceto a bootstrap `001`. A spec deve entregar a primeira versão executável da interface correspondente à própria capacidade.
+
+### Jornada do usuário
+
+### Telas e componentes
+
+### Estados de loading, vazio, sucesso e erro
+
+### Contrato com a API
+
+### Internationalização
+
+### Acessibilidade e responsividade
+
+### Testes frontend
+
+### Type-check, lint e build
+
+### Critérios de aceite visuais e funcionais
 
 ## Verificação final pelos critérios de aceite
 

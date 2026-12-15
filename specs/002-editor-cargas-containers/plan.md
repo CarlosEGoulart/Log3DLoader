@@ -60,24 +60,24 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 2 — Roadmap vertical e regra de continuidade
 
-- [ ] Escrever o roadmap não executável em `docs/specs.md`.
+- [x] Escrever o roadmap não executável em `docs/specs.md`.
   - Ação: listar as specs `002` a `013`, dependências, estados, entregáveis, interface frontend de cada capacidade e foco REA.
   - Verificação: o roadmap contém a spec ativa, a sequência completa e nenhuma issue futura reservada.
-- [ ] Registrar a consulta obrigatória ao roadmap no fluxo SDD.
+- [x] Registrar a consulta obrigatória ao roadmap no fluxo SDD.
   - Ação: alterar `.agents/fluxo-sdd.md` e `AGENTS.md` para exigir a consulta a `docs/specs.md` após o encerramento de uma spec.
   - Verificação: os documentos determinam como selecionar a próxima spec sem criar placeholders.
-- [ ] Manter `specs/README.md` como índice das specs efetivamente materializadas.
+- [x] Manter `specs/README.md` como índice das specs efetivamente materializadas.
   - Ação: incluir somente `001` e `002` no índice.
   - Verificação: o índice não contém entradas `003` a `013`.
-- [ ] Tornar o frontend obrigatório em specs futuras.
+- [x] Tornar o frontend obrigatório em specs futuras.
   - Ação: adicionar seção frontend ao template de plano e regra de vertical slice ao fluxo SDD e `AGENTS.md`.
   - Verificação: a regra exige backend/API necessário, frontend correspondente, integração, testes das duas camadas e CI.
-- [ ] Tornar a obrigatorialidade do frontend verificável.
+- [x] Tornar a obrigatorialidade do frontend verificável.
   - Ação: ampliar `validate_specs.py` e seus testes para exigir seção frontend e seus subtópicos em specs materializadas após a `001`.
-  - Verificação: os testes de governança passam; o teste sintético rejeita uma spec sem seção frontend e aceita a spec válida.
-- [ ] Tornar a atomicidade dos commits verificável no plano.
+  - Verificação: os 35 testes de governança passam; o teste sintético rejeita uma spec sem seção frontend e aceita a spec válida.
+- [x] Tornar a atomicidade dos commits verificável no plano.
   - Ação: exigir a seção `Estratégia de commits`, uma etapa por commit, staging explícito e atualização do checklist somente após verificação.
-  - Verificação: o template, o fluxo SDD, `AGENTS.md`, o validador e os testes sintéticos exigem a estratégia.
+  - Verificação: `validate_specs.py` rejeita plano sem a seção ou sem a regra explícita de `git add -A`; os 35 testes de governança passam.
 
 ## Etapa 3 — Testes falhos do domínio
 
