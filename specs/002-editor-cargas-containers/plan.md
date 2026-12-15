@@ -147,21 +147,21 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 6 — Implementação mínima da API
 
-- [ ] Implementar os schemas HTTP.
+- [x] Implementar os schemas HTTP.
   - Ação: criar modelos Pydantic separados do domínio para container, carga e composição, com requests numéricos e responses decimais exatos como string.
-  - Verificação: os testes de contrato OpenAPI passam.
-- [ ] Implementar a conversão entre schemas e domínio.
+  - Verificação: o teste OpenAPI passou e inspecionou requests, responses decimais string e erro `422`.
+- [x] Implementar a conversão entre schemas e domínio.
   - Ação: converter unidades com `Decimal`, canonicalizar orientações e mapear erros com caminhos de campo estáveis.
-  - Verificação: os testes de composição válida passam.
-- [ ] Implementar os endpoints.
+  - Verificação: testes de composição, seis orientações e decimais representáveis passaram; centralização de conversões e caminhos de erro permanece na Etapa 9.
+- [x] Implementar os endpoints.
   - Ação: adicionar `GET /api/v1/health`, `POST /api/v1/container-templates/validate` e `POST /api/v1/compositions/validate`.
-  - Verificação: os testes dos endpoints passam.
-- [ ] Implementar erros estruturados.
+  - Verificação: `test_compositions.py` verificou health, container e composição.
+- [x] Implementar erros estruturados.
   - Ação: adicionar handler de domínio e de validação com status `422` e payload JSON-safe.
-  - Verificação: os testes de erro passam.
-- [ ] Expor a documentação OpenAPI.
+  - Verificação: os testes de `422` para container, composição, duplicata e fração não representável passaram.
+- [x] Expor a documentação OpenAPI.
   - Ação: configurar título, versão e descrição do app FastAPI.
-  - Verificação: `GET /openapi.json` contém as rotas e os schemas esperados.
+  - Verificação: `GET /openapi.json` inclui metadados e schemas dos três endpoints; `python -X utf8 -m unittest discover -s backend/tests -p "test_*.py" -v` executou 47 testes, `OK`. O serving do frontend de produção fica na Etapa 9.
 
 ## Etapa 7 — Fundação e testes falhos do frontend
 

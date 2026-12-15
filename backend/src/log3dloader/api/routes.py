@@ -1,0 +1,65 @@
+"""Versioned API routes."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from log3dloader import __version__
+from log3dloader.domain.errors import DomainValidationError
+
+from .mappers import (
+    composition_to_domain,
+    composition_to_response,
+    template_to_domain,
+    template_to_response,
+)
+from .schemas import (
+    ApiErrorResponse,
+    CompositionRequest,
+    CompositionResponse,
+    ContainerTemplateRequest,
+    ContainerTemplateResponse,
+    HealthResponse,
+)
+
+
+router = APIRouter(prefix="/api/v1")
+
+
+@router.get("/health", response_model=HealthResponse, tags=["system"])
+def health() -> HealthResponse:
+    """Return the API readiness state."""
+
+    return HealthResponse(status="ok", version=__version__)
+
+
+@router.post(
+    "/container-templates/validate",
+    response_model=ContainerTemplateResponse,
+    responses={422: {"model": ApiErrorResponse}},
+    tags=["containers"],
+)
+def validate_container_template(request: ContainerTemplateRequest) -> ContainerTemplateResponse:
+    """Validate and canonicalize one container template."""
+
+    try:
+        template = template_to_domain(request)
+    except DomainValidationError as error:
+        raise error from None
+    return template_to_response(template)
+
+
+@router.post(
+    "/compositions/validate",
+    response_model=CompositionResponse,
+    responses={422: {"model": ApiErrorResponse}},
+    tags=["compositions"],
+)
+def validate_composition(request: CompositionRequest) -> CompositionResponse:
+    """Validate and canonicalize an initial composition."""
+
+    try:
+        composition = composition_to_domain(request)
+    except DomainValidationError as error:
+        raise error from None
+    return composition_to_response(composition)
