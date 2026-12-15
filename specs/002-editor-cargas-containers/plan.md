@@ -102,30 +102,30 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 4 — Implementação mínima do domínio
 
-- [ ] Criar a estrutura do pacote backend.
+- [x] Criar a estrutura do pacote backend.
   - Ação: adicionar `backend/pyproject.toml`, `backend/src/log3dloader/__init__.py` e `backend/src/log3dloader/domain/__init__.py`.
-  - Verificação: `python -m pip install --no-deps -e backend` conclui e importa o pacote.
-- [ ] Implementar `Orientation`.
+  - Verificação: `python -m pip install --no-deps -e backend` concluiu; importação confirmada pela suíte unitária.
+- [x] Implementar `Orientation`.
   - Ação: definir os seis IDs, a ordem canônica e a transformação dimensional.
-  - Verificação: os testes da matriz golden passam.
-- [ ] Implementar os erros e validações do domínio.
+  - Verificação: `test_orientation.py` passou, incluindo os seis membros e a matriz golden assimétrica.
+- [x] Implementar os erros e validações do domínio.
   - Ação: criar erros de domínio estruturados e helpers de validação.
-  - Verificação: os testes de invariantes passam sem duplicação de mensagens.
-- [ ] Implementar `CargoItem`.
+  - Verificação: os testes de invariantes de carga e container passaram; a centralização dos helpers permanece na Etapa 9.
+- [x] Implementar `CargoItem`.
   - Ação: criar o dataclass imutável com as regras confirmadas e propriedades derivadas.
-  - Verificação: os testes de `CargoItem` passam.
-- [ ] Implementar `ContainerTemplate` e `Container`.
+  - Verificação: `test_cargo.py` passou com tipos e valores inválidos, imutabilidade e propriedades derivadas.
+- [x] Implementar `ContainerTemplate` e `Container`.
   - Ação: criar os dataclasses imutáveis e o índice começando em `1`.
-  - Verificação: os testes de containers passam.
-- [ ] Implementar `CompositionDraft` e totais.
+  - Verificação: `test_container.py` passou com template, payload, índice e imutabilidade.
+- [x] Implementar `CompositionDraft` e totais.
   - Ação: agregar template e tipos de carga e expor totais canônicos.
-  - Verificação: os testes de totais passam.
-- [ ] Implementar as conversões de unidades.
+  - Verificação: `test_composition.py` passou para composição vazia, agregação e duplicatas.
+- [x] Implementar as conversões de unidades.
   - Ação: converter cm/kg com `Decimal` para mm/g inteiros e expor a conversão inversa exata.
-  - Verificação: os testes de conversão passam.
-- [ ] Executar a suíte até que todos os testes passem.
+  - Verificação: `test_units.py` passou, inclusive frações não representáveis e volume cúbico.
+- [x] Executar a suíte até que todos os testes passem.
   - Ação: instalar o pacote em modo editável e executar `python -m unittest discover -s backend/tests -p "test_*.py" -v`.
-  - Verificação: a suíte backend termina com sucesso.
+  - Verificação: `python -X utf8 -m unittest discover -s backend/tests/unit/domain -p "test_*.py" -v`: 36 testes, `OK`. Os testes de API pertencem às Etapas 5–6.
 
 ## Etapa 5 — Testes falhos da API
 
