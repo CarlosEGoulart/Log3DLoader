@@ -2,7 +2,7 @@
 
 <!-- log3dloader-repository: https://github.com/CarlosEGoulart/Log3DLoader -->
 
-Este diretório é a fonte canônica das especificações do Log3DLoader. Cada especificação possui exatamente uma issue do GitHub e deve registrar o mesmo número e URL da issue em `spec.md`, `plan.md` e neste índice.
+Este diretório é a fonte canônica das especificações materializadas do Log3DLoader. Cada especificação possui exatamente uma issue do GitHub e deve registrar o mesmo número e URL da issue em `spec.md`, `plan.md` e neste índice. O roadmap completo das capacidades previstas, inclusive as que ainda não possuem issue, está em [`docs/specs.md`](../docs/specs.md).
 
 ## Estados
 
@@ -17,6 +17,7 @@ Este diretório é a fonte canônica das especificações do Log3DLoader. Cada e
 | # | Issue | Especificação | Objetivo | Dependências | spec.md | plan.md | Estado |
 |---|-------|---------------|----------|--------------|---------|---------|-------|
 | 001 | [#1](https://github.com/CarlosEGoulart/Log3DLoader/issues/1) | [001-estrutura-AGENTS](./001-estrutura-AGENTS/) | Estabelecer a governança SDD/TDD, a rastreabilidade por issue e a skill REA portátil | — | [spec.md](./001-estrutura-AGENTS/spec.md) | [plan.md](./001-estrutura-AGENTS/plan.md) | Validada |
+| 002 | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | [002-editor-cargas-containers](./002-editor-cargas-containers/) | Entregar o editor vertical inicial de cargas e containers com domínio, API e frontend | 001 | [spec.md](./002-editor-cargas-containers/spec.md) | [plan.md](./002-editor-cargas-containers/plan.md) | Em implementação |
 
 ## Regras do índice
 
@@ -24,3 +25,5 @@ Este diretório é a fonte canônica das especificações do Log3DLoader. Cada e
 - O número e a URL da issue devem coincidir nos três documentos da especificação.
 - Uma issue não pode ser reutilizada por outra especificação.
 - Uma especificação só pode ser marcada como `Validada` depois da verificação de todos os critérios de aceite.
+- O roadmap `docs/specs.md` não materializa specs nem reserva issues; ele orienta a seleção da próxima capacidade após o encerramento da spec atual.
+- Cada spec, exceto a bootstrap `001`, é uma vertical slice que inclui o frontend executável correspondente e seu plano de execução.
