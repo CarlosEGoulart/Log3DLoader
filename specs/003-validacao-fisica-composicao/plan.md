@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–9 autorizadas, Etapa 10 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapa 10 autorizada; PR e CI em verificação, merge administrativo posterior.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–9 após a materialização; não antecipar a Etapa 10 nem o encerramento.
+- O usuário autorizou executar a Etapa 10 após as Etapas 2–9; manter `003` em implementação até verificações finais e merge.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -144,12 +144,12 @@
 
 ## Etapa 10A — Gates locais e PR
 
-- [ ] Executar suites e validadores e preparar matriz de critérios.
+- [x] Executar suites e validadores e preparar matriz de critérios.
   - Ação: backend, frontend, browser, build, lint, type-check, npm audit, governança, validadores local/remoto, `git diff --check` e `git fsck`.
-  - Verificação: saídas verdes e cada critério de `spec.md` tem teste/inspeção associado.
-- [ ] Publicar PR com `Closes #5`, mantendo `003` em `Em implementação`.
+  - Verificação: 91 testes backend, 34 Vitest, 5 browser/wheel e 35 governança passaram; lint, type-check, build, npm audit (0), validadores local/remoto e `git diff --check` passaram. `git fsck --no-reflogs` exit 0, apenas dangling objects. Os 17 critérios têm evidência individual em [`matriz-aceite.md`](./matriz-aceite.md); CI remota permanece pendente.
+- [x] Publicar PR com `Closes #5`, mantendo `003` em `Em implementação`.
   - Ação: push da branch documental/evoluída, PR para `main` e confirmação de CI iniciada.
-  - Verificação: PR referencia a issue correta e jobs foram acionados.
+  - Verificação: API GitHub confirmou `main` como branch padrão e issue #5 aberta; PR [#6](https://github.com/CarlosEGoulart/Log3DLoader/pull/6) foi criada na SHA `3a3520eed0ca45fd7a38e31da9e0b8ef2bda4275` com `Closes #5` e matriz resumida. Workflow [49853258520](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853258520) iniciou em `in_progress` para essa SHA; spec, índice e roadmap seguem `Em implementação`.
 
 ## Etapa 10B — CI remota e encerramento
 
