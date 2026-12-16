@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapa 2 autorizada, Etapas 3 em diante aguardam pedido explícito.
+- **Estado:** Em implementação; Etapas 2 e 3 autorizadas, Etapa 4 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar a Etapa 2 após a materialização; não antecipar as Etapas 3 em diante.
+- O usuário autorizou executar as Etapas 2 e 3 após a materialização; não antecipar a Etapa 4 nem as posteriores.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -57,21 +57,21 @@
 
 ## Etapa 3 — Testes RED do domínio físico
 
-- [ ] Testar identidade por `(cargo_item_id, piece_index)` e expansão da quantidade.
+- [x] Testar identidade por `(cargo_item_id, piece_index)` e expansão da quantidade.
   - Ação: cobrir composição vazia, peças sem placement, duplicatas, IDs inexistentes/fora de faixa e imutabilidade.
-  - Verificação: testes falham pela ausência de modelos/validador físico.
-- [ ] Testar bounds, orientação e colisão com fixtures assimétricas.
+  - Verificação: `test_physical_validation.py` cobre vazio, ausência, expansão, duplicata, referência fora de faixa/desconhecida, container 2 e imutabilidade. RED verificado: import do módulo físico ausente.
+- [x] Testar bounds, orientação e colisão com fixtures assimétricas.
   - Ação: cobrir seis orientações, limites exatos, coordenadas negativas, interseção positiva e contato de face/aresta.
-  - Verificação: RED específico para a regra física ausente, sem mudar a matriz da `002`.
-- [ ] Testar peso por peça e total.
+  - Verificação: os seis casos de orientação, faces exatamente no limite, excedentes/negativos por eixo e pares com toque/colisão constam dos testes. A matriz da `002` não mudou; RED pelo módulo físico ausente.
+- [x] Testar peso por peça e total.
   - Ação: cobrir payload igual, excesso por peça, excesso agregado e peças não alocadas ainda incluídas no peso.
-  - Verificação: RED confirma códigos distintos e conservação de peças/peso.
-- [ ] Testar apoio, controles e ciclos.
+  - Verificação: fixtures incluem peso igual ao payload, excesso por peça + total e duas peças cujo total excede mesmo com uma não alocada; RED pelo módulo físico ausente.
+- [x] Testar apoio, controles e ciclos.
   - Ação: piso, suporte único, mosaico de suportes, lacuna, topo desalinhado, IDs inválidos, arestas duplicadas, autorreferência, `allow_items_above/below` independentes e ciclo explícito.
-  - Verificação: RED confirma violations/cobertura ainda ausentes; casos com geometria inválida não ocultam ciclo.
-- [ ] Testar catálogo e ordenação de violations.
+  - Verificação: fixtures incluem piso, suporte único, mosaico contíguo, lacunas X/Y, altura divergente, apoio sem área, referências inexistentes/duplicadas, autorreferência, flags independentes e ciclo geometricamente impossível; RED pelo módulo físico ausente.
+- [x] Testar catálogo e ordenação de violations.
   - Ação: exigir código, field, referência, motivo inglês e ordem estável sob permutação da entrada.
-  - Verificação: a suíte falha por ausência do contrato determinístico.
+  - Verificação: testes exigem codes, fields, reason inglês, refs envolvidas, imutabilidade e igualdade da ordem sob permutação da entrada; `Loading Order` não muda o resultado. `py_compile` passou; discovery backend: 74 testes, 50 da `002` passaram, 24 erros RED exclusivamente `ModuleNotFoundError: log3dloader.domain.physical`, zero outras falhas. Essa é uma falha esperada da funcionalidade ausente, não de ambiente ou mock.
 
 ## Etapa 4 — Implementação GREEN do domínio
 
