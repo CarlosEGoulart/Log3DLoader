@@ -240,21 +240,21 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 10A — Verificação local e abertura da PR
 
-- [ ] Executar a suíte completa e os comandos de validação do repositório.
+- [x] Executar a suíte completa e os comandos de validação do repositório.
   - Ação: executar as suítes backend, frontend, integração, browser e governança, os dois validadores, `npm audit`, `git diff --check` e `git fsck`.
-  - Verificação: todos os comandos terminam com código de saída zero.
-- [ ] Verificar a configuração de CI.
+  - Verificação: 49 testes backend, 22 frontend, 3 de browser com wheel instalada, 35 de governança, validadores local e remoto, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high`, `git diff --check` e `git fsck --no-reflogs` concluíram com código zero (`git fsck` informou somente objetos dangling).
+- [x] Verificar a configuração de CI.
   - Ação: incluir backend, frontend, integração real, smoke de produção, lint, type-check, testes e build no workflow de CI.
-  - Verificação: o workflow revisado executa todos os gates obrigatórios com permissão mínima.
-- [ ] Verificar individualmente todos os critérios de `spec.md`.
+  - Verificação: `.github/workflows/spec-governance.yml` contém os jobs `validate`, `backend`, `frontend`, `integration`, permissões `contents: read`/`issues: read`, navegador com wheel, lint, type-check, testes, build e auditoria. YAML inspecionado localmente; execução remota pertence à Etapa 10B.
+- [x] Verificar individualmente todos os critérios de `spec.md`.
   - Ação: relacionar cada teste, inspeção ou validação ao respectivo critério e preparar a matriz da PR.
-  - Verificação: nenhum critério permanece sem evidência objetiva.
-- [ ] Atualizar o estado intermediário da spec e do roadmap.
+  - Verificação: matriz de 27 critérios publicada na [PR #4](https://github.com/CarlosEGoulart/Log3DLoader/pull/4); todos possuem evidência local e o último aguarda confirmação da CI remota antes de ser marcado em `spec.md`.
+- [x] Atualizar o estado intermediário da spec e do roadmap.
   - Ação: manter `002` como `Em implementação` até a CI remota passar.
-  - Verificação: `specs/README.md` e `docs/specs.md` refletem o mesmo estado.
-- [ ] Publicar a PR.
+  - Verificação: ambos mantêm `002` em `Em implementação`, assim como `spec.md`; nenhum estado `Validada` foi antecipado.
+- [x] Publicar a PR.
   - Ação: publicar a branch e abrir a PR vinculada à issue com `Closes #3`.
-  - Verificação: a PR referencia a issue `#3` e a CI remota é acionada.
+  - Verificação: branch publicada em `origin/feat/002-editor-cargo-container`, [PR #4](https://github.com/CarlosEGoulart/Log3DLoader/pull/4) aberta com `Closes #3`; run de PR `49781957667` acionado e inicialmente `queued`.
 
 ## Etapa 10B — CI remota e estado validado
 
