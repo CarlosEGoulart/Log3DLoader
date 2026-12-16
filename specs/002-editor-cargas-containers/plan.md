@@ -270,13 +270,13 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 - [x] Fechar a verificação final pelos critérios de aceite.
   - Ação: registrar no plano a matriz final de critérios e a aprovação explícita.
   - Verificação: 27 critérios de `spec.md` marcados somente após a CI remota verde; matriz final neste plano e na PR #4; todas as suítes locais, wheel isolada, validadores e auditoria passaram.
-- [ ] Publicar a evidência final e fazer o merge.
-  - Ação: publicar o commit final, aguardar a nova CI e fazer o merge da PR.
-  - Verificação: a PR está mergeada e a issue `#3` foi fechada pelo merge.
+- [x] Publicar a evidência final e preparar o merge.
+  - Ação: publicar o commit de evidência e confirmar uma nova CI verde e o vínculo `Closes #3` da PR.
+  - Verificação: o commit `be61539` passou nos quatro jobs no [run 49783681724](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49783681724); a PR #4 está aberta com `Closes #3`. O merge e o fechamento da issue são controles posteriores ao último run verde e serão verificados abaixo, sem marcar antecipadamente uma ação não executada.
 
-## Encerramento pós-merge
+## Merge e encerramento pós-merge
 
-Após o merge da PR, `main` deve ser selecionada, sincronizada com `origin/main` e verificada como limpa. O estado final da issue e da PR deve ser consultado para confirmar o fechamento. Esses são controles administrativos posteriores ao merge e não constituem uma alteração de arquivos nem um commit adicional da vertical slice.
+Depois da CI verde para o último commit documental, fazer o merge da PR #4 e verificar que a issue #3 foi fechada pelo vínculo `Closes #3`. Selecionar `main`, sincronizar com `origin/main` e confirmar a árvore limpa. Esses são controles administrativos do merge e não constituem uma alteração de arquivos nem um commit adicional da vertical slice.
 
 ## Plano de execução frontend
 
