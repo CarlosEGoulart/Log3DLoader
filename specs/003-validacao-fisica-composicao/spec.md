@@ -118,23 +118,23 @@ A spec `002` entregou `CargoItem` com quantidade, seis orientações canônicas,
 
 ## Critérios de aceite
 
-- [ ] Cada peça declarada tem identidade determinística e no máximo um placement; ausências, referências inválidas e duplicatas têm violations específicas.
-- [ ] Orientações permitidas e as seis permutações dimensionais existentes são respeitadas na validação.
-- [ ] Bounds aceitam contato com o limite e rejeitam origem negativa ou peça excedente em qualquer eixo.
-- [ ] Colisão rejeita interseção volumétrica positiva e aceita contato em face/aresta.
-- [ ] Payload por peça e total de todas as peças declaradas são diagnosticados separadamente e sem perda de peso por peças não alocadas.
-- [ ] Apoio no piso é válido; apoio elevado exige referências compatíveis e cobertura integral por um ou vários suportes, rejeitando lacunas.
-- [ ] `allow_items_above` e `allow_items_below` bloqueiam somente os respectivos contatos diretos; não há simulação de resistência estrutural.
-- [ ] IDs de suporte ausentes/duplicados, autorreferência e ciclos produzem violations estáveis mesmo com contato impossível.
-- [ ] Composição vazia tem `valid=true`; composição com peça não alocada tem `valid=false` e diagnósticos por peça.
-- [ ] Ordem, códigos, campos, motivos ingleses e referências das violations são determinísticos independentemente da ordem do request.
-- [ ] O endpoint novo está documentado em OpenAPI, retorna `200` para invalidade física e `422` estruturado para dados malformados, sem regressão das rotas da `002`.
-- [ ] Requests usam cm/kg numéricos, mm inteiros e respostas decimais canônicas em string.
-- [ ] O workspace permite informar e corrigir placements por peça, apresenta tabela/violations e destaca conflitos na planta/elevação 2D em `en`/`pt-BR`.
-- [ ] Vazio, loading, sucesso, invalidade e falha de rede são distintos e acessíveis, com operação por teclado e layout móvel sem overflow.
-- [ ] O frontend consome a API real como autoridade, descarta resultados obsoletos e funciona no browser com a wheel instalada.
-- [ ] REA documenta evidências, IDs, cobertura e o que é observado, inferido e desconhecido sem atribuir políticas do core ao oracle.
-- [ ] Testes backend/frontend, integração, browser, lint, type-check, build, auditoria, wheel, validadores de governança e CI remota passam.
+- [x] Cada peça declarada tem identidade determinística e no máximo um placement; ausências, referências inválidas e duplicatas têm violations específicas.
+- [x] Orientações permitidas e as seis permutações dimensionais existentes são respeitadas na validação.
+- [x] Bounds aceitam contato com o limite e rejeitam origem negativa ou peça excedente em qualquer eixo.
+- [x] Colisão rejeita interseção volumétrica positiva e aceita contato em face/aresta.
+- [x] Payload por peça e total de todas as peças declaradas são diagnosticados separadamente e sem perda de peso por peças não alocadas.
+- [x] Apoio no piso é válido; apoio elevado exige referências compatíveis e cobertura integral por um ou vários suportes, rejeitando lacunas.
+- [x] `allow_items_above` e `allow_items_below` bloqueiam somente os respectivos contatos diretos; não há simulação de resistência estrutural.
+- [x] IDs de suporte ausentes/duplicados, autorreferência e ciclos produzem violations estáveis mesmo com contato impossível.
+- [x] Composição vazia tem `valid=true`; composição com peça não alocada tem `valid=false` e diagnósticos por peça.
+- [x] Ordem, códigos, campos, motivos ingleses e referências das violations são determinísticos independentemente da ordem do request.
+- [x] O endpoint novo está documentado em OpenAPI, retorna `200` para invalidade física e `422` estruturado para dados malformados, sem regressão das rotas da `002`.
+- [x] Requests usam cm/kg numéricos, mm inteiros e respostas decimais canônicas em string.
+- [x] O workspace permite informar e corrigir placements por peça, apresenta tabela/violations e destaca conflitos na planta/elevação 2D em `en`/`pt-BR`.
+- [x] Vazio, loading, sucesso, invalidade e falha de rede são distintos e acessíveis, com operação por teclado e layout móvel sem overflow.
+- [x] O frontend consome a API real como autoridade, descarta resultados obsoletos e funciona no browser com a wheel instalada.
+- [x] REA documenta evidências, IDs, cobertura e o que é observado, inferido e desconhecido sem atribuir políticas do core ao oracle.
+- [x] Testes backend/frontend, integração, browser, lint, type-check, build, auditoria, wheel, validadores de governança e CI remota passam.
 
 ## Plano de execução frontend
 

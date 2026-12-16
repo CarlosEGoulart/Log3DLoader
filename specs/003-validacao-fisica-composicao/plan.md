@@ -153,12 +153,12 @@
 
 ## Etapa 10B — CI remota e encerramento
 
-- [ ] Confirmar jobs remotos e corrigir falhas antes do aceite.
+- [x] Confirmar jobs remotos e corrigir falhas antes do aceite.
   - Ação: conferir SHA do run, jobs backend/frontend/integração/governança e reexecutar gates após correções.
-  - Verificação: CI verde para o código efetivamente publicado.
+  - Verificação: [run 49853258520](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853258520) `success` na SHA do código `3a3520eed0ca45fd7a38e31da9e0b8ef2bda4275`; [run 49853702731](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853702731) `success` na SHA documental `d8e44f14fcacccde6285161f3a02157accde684b`. Jobs `validate`, `backend`, `frontend`, `integration` todos `success` em ambos. PR #6 aberta e issue #5 ainda aberta.
 - [ ] Verificar todos os critérios e atualizar spec, plano, índice, roadmap e issue.
   - Ação: registrar matriz, evidência remota e sincronizar estado `Validada` somente com critérios confirmados.
-  - Verificação: links e estados coincidem; validadores local/remoto passam após a mudança.
+  - Verificação: os 17 critérios de `spec.md` foram verificados localmente e em duas execuções remotas verdes; a matriz detalha cada evidência. `docs/specs.md` define `Validada` somente após PR mergeada e issue fechada: manter spec/índice/roadmap em `Em implementação` e issue aberta até a etapa administrativa posterior. Este checklist administrativo permanece pendente até o merge.
 - [ ] Publicar evidência documental final e confirmar nova CI.
   - Ação: criar commit documental específico, push e verificar jobs na nova SHA antes do merge.
   - Verificação: run final verde, PR pronta com `Closes #5`.
