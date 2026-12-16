@@ -175,6 +175,45 @@ class BrowserSmokeTests(unittest.TestCase):
         finally:
             page.close()
 
+    def test_physical_workspace_corrects_a_collision_against_installed_wheel(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(3000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    panel = page.get_by_role("region", name="Physical workspace")
+                    panel.wait_for()
+                    self.assertEqual(1, panel.get_by_role("row", name="A #1").count())
+                    self.assertEqual(1, panel.get_by_role("row", name="A #2").count())
+                    for index in (1, 2):
+                        panel.get_by_role("button", name=f"Edit placement A #{index}").click()
+                        panel.get_by_role("button", name=f"Save placement A #{index}").click()
+                    with page.expect_response("**/api/v1/compositions/validate-placements") as request:
+                        panel.get_by_role("button", name="Validate placements").click()
+                    self.assertEqual(200, request.value.status)
+                    panel.get_by_text("Physical conflicts found.").wait_for()
+                    self.assertIn("collision", panel.inner_text())
+                    panel.get_by_role("button", name="Edit placement A #2").click()
+                    panel.get_by_label("X (mm) — A #2").fill("1000")
+                    panel.get_by_role("button", name="Save placement A #2").click()
+                    with page.expect_response("**/api/v1/compositions/validate-placements") as request:
+                        panel.get_by_role("button", name="Validate placements").click()
+                    self.assertEqual(200, request.value.status)
+                    panel.get_by_text("Physical composition is valid.").wait_for()
+                    self.assertEqual(0, panel.get_by_text("Physical conflicts found.").count())
+                    self.assertEqual(1, panel.get_by_role("img", name="Plan view").count())
+                    self.assertEqual(1, panel.get_by_role("img", name="Elevation view").count())
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width, "The workspace must not cause horizontal scrolling",
+                    )
+                finally:
+                    page.close()
+
 
 if __name__ == "__main__":
     unittest.main()

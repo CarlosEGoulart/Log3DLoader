@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–6 autorizadas, Etapa 7 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–7 autorizadas, Etapa 8 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–6 após a materialização; não antecipar as Etapas 7 em diante.
+- O usuário autorizou executar as Etapas 2–7 após a materialização; não antecipar as Etapas 8 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -108,15 +108,15 @@
 
 ## Etapa 7 — Testes RED do workspace frontend
 
-- [ ] Testar expansão dos tipos e formulário por peça.
+- [x] Testar expansão dos tipos e formulário por peça.
   - Ação: identidade estável, índice, orientação, X/Y/Z, supports e ausência de posição, incluindo edição de uma entre peças iguais.
-  - Verificação: RED por workspace ainda não entregue.
-- [ ] Testar estados, i18n, violations e esquemas 2D.
+  - Verificação: `frontend/src/tests/PhysicalWorkspace.test.tsx` exige expansão estável 1..N, não posicionamento implícito, edição isolada de peça idêntica, orientação, X/Y/Z inteiros, suportes explícitos, remoção e teclado; RED pela região `Physical workspace` ainda ausente.
+- [x] Testar estados, i18n, violations e esquemas 2D.
   - Ação: cobertura de vazio/loading/valid/invalid/falha, seleção/realce acessível, planta, elevação, localização e controle de respostas obsoletas.
-  - Verificação: RED pelas telas/estados ausentes.
-- [ ] Escrever integração real e browser móvel/desktop.
+  - Verificação: testes exigem vazio, loading, válido, inválido físico, `422`, erro de rede, destaque selecionável, vistas de planta/elevação, alternativa textual, paridade `en`/`pt-BR` e descarte de resposta obsoleta. `npm run lint` e `npm run type-check` passaram; 22 testes Vitest existentes passaram, 9 novos falham exclusivamente pela região ausente (incluindo o teste de teclado).
+- [x] Escrever integração real e browser móvel/desktop.
   - Ação: enviar placements para FastAPI real, corrigir uma violation, verificar sem overflow e testar wheel instalada.
-  - Verificação: RED pela jornada ainda indisponível, sem teste artificialmente falho.
+  - Verificação: `frontend/tests/test_browser_smoke.py` instala a wheel e inicia API/web reais; novo caso em 375px/1280px exige colisão, correção X=1000 mm e ausência de overflow. `unittest discover -s frontend/tests`: 3 testes existentes passam, novo teste falha somente aguardando `Physical workspace` (2 subtests). Fixture colisão→válido verificada diretamente contra FastAPI real; `py_compile` do teste browser, 90 testes backend e 35 de governança passaram. CI deliberadamente vermelha não será acionada antes da Etapa 8.
 
 ## Etapa 8 — Implementação GREEN do workspace frontend
 

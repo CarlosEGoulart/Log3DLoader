@@ -110,7 +110,7 @@ A spec `002` entregou `CargoItem` com quantidade, seis orientações canônicas,
 ## Decisões pendentes
 
 - Nenhuma política geométrica bloqueia o planejamento. As lacunas da investigação REA em overrides e drag não substituirão as políticas confirmadas sem nova aprovação.
-- O usuário autorizou as Etapas 2–6 (investigação, testes RED/GREEN do domínio e da API), não as Etapas 7 em diante.
+- O usuário autorizou as Etapas 2–7 (investigação, testes RED/GREEN do domínio e da API e testes RED do workspace), não as Etapas 8 em diante.
 
 ## Perguntas em aberto
 
