@@ -72,6 +72,39 @@ export interface ValidatedComposition {
   totals: CompositionTotals;
 }
 
+export interface PieceRef {
+  cargo_item_id: string;
+  piece_index: number;
+}
+
+export interface Placement {
+  piece: PieceRef;
+  container_index: number;
+  orientation: Orientation;
+  x_mm: number;
+  y_mm: number;
+  z_mm: number;
+  supports: PieceRef[];
+}
+
+export interface PhysicalViolation {
+  code: string;
+  reason: string;
+  field: string;
+  piece: PieceRef | null;
+  related_pieces: PieceRef[];
+}
+
+export interface ValidatedPlacement extends Placement {
+  dimensions: { x_mm: number; y_mm: number; z_mm: number };
+}
+
+export interface PhysicalValidation extends ValidatedComposition {
+  valid: boolean;
+  placements: ValidatedPlacement[];
+  violations: PhysicalViolation[];
+}
+
 export interface CargoEntry {
   key: string;
   item: CargoItem;

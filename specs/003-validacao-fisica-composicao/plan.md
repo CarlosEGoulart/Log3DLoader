@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–7 autorizadas, Etapa 8 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–8 autorizadas, Etapa 9 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–7 após a materialização; não antecipar as Etapas 8 em diante.
+- O usuário autorizou executar as Etapas 2–8 após a materialização; não antecipar as Etapas 9 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -120,15 +120,15 @@
 
 ## Etapa 8 — Implementação GREEN do workspace frontend
 
-- [ ] Integrar formulário, lista e tabela por peça ao editor da `002`.
+- [x] Integrar formulário, lista e tabela por peça ao editor da `002`.
   - Ação: associar a posição à identidade estável, fornecer seletores de orientação/suporte e preservar quantidade e rascunho.
-  - Verificação: testes de edição por peça e teclado passam.
-- [ ] Renderizar violations e destaques em planta/elevação 2D.
+  - Verificação: `frontend/src/components/PhysicalWorkspace.tsx` expande tipos por `(id, 1..quantity)`, mantém placements explícitos independentes, seleciona orientation/suportes e edita/remove por peça; 34 testes Vitest passam, incluindo teclado, quantidade, imutabilidade do outro placement e payload real da API.
+- [x] Renderizar violations e destaques em planta/elevação 2D.
   - Ação: associar código/campo/peça aos esquemas com legenda textual, sem duplicar cálculos de factibilidade.
-  - Verificação: testes visuais/funcionais e i18n passam.
-- [ ] Implementar estados e cliente HTTP tipado.
+  - Verificação: planta e elevação SVG usam posições/dimensões retornadas pela API, seleção realça peça, tabela e alternativa textual identificam peças inclusive sem posição; i18n completo `en`/`pt-BR` para todos os códigos físicos, com código técnico intacto. Teste extra verifica extents orientados da API e erro `422` localizado. Browser com wheel instalada: 4 testes passaram em 375px/1280px, incluindo correção de colisão sem overflow; o teste legado passou a identificar a tabela `Dimensions` por nome acessível.
+- [x] Implementar estados e cliente HTTP tipado.
   - Ação: distinguir válido/inválido/erro de rede, invalidar resultados obsoletos e chamar a API real.
-  - Verificação: Vitest, integração, lint, type-check e build passam.
+  - Verificação: cliente tipado chama `POST /api/v1/compositions/validate-placements`; workspace separa loading, vazio, válido, violations físicas e falha `422`/rede, preserva rascunho e aborta/descarta respostas antigas após edição ou pedido novo. `npm test -- --run` 34/34, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (0 vulnerabilidades), 90 testes backend, 4 browser/wheel e 35 de governança passaram. Validadores local/remoto e `git diff --check` passaram.
 
 ## Etapa 9 — Integração e endurecimento
 

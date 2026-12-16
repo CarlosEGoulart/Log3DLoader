@@ -133,7 +133,7 @@ class BrowserSmokeTests(unittest.TestCase):
                     self.assertEqual("0.125", page.locator(".summary dd").nth(2).inner_text())
                     self.assertEqual(6, page.get_by_role("rowheader").count())
                     self.assertLessEqual(
-                        page.locator("table").evaluate(
+                        page.get_by_role("table", name="Dimensions").evaluate(
                             "(element) => element.getBoundingClientRect().right"
                         ),
                         width,

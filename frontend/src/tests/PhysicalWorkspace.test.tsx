@@ -88,6 +88,20 @@ describe("physical workspace (SPEC 003)", () => {
     expect(within(workspace()).getByRole("row", { name: /A #2/ })).toBeInTheDocument();
   });
 
+  it("can validate an empty composition without inventing pieces", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(respond({
+      ...base, cargo_items: [],
+      totals: { cargo_type_count: 0, piece_count: 0, total_weight_kg: "0", total_volume_cm3: "0" },
+      valid: true, placements: [], violations: [],
+    }));
+    renderWorkspace();
+    const user = userEvent.setup();
+    await user.click(within(workspace()).getByRole("button", { name: "Validate placements" }));
+    expect(await within(workspace()).findByText("Physical composition is valid.")).toBeInTheDocument();
+    const sent = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+    expect(sent).toMatchObject({ cargo_items: [], placements: [] });
+  });
+
   it("edits only one identical piece, preserving orientation, coordinates and explicit supports", async () => {
     renderWorkspace();
     const user = await addCargo();
@@ -198,6 +212,26 @@ describe("physical workspace (SPEC 003)", () => {
     expect(within(workspace()).getByRole("row", { name: /A #1/ })).toHaveTextContent("12");
   });
 
+  it("localizes malformed API errors without translating their codes or field paths", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respond({
+      error: "request_validation_failed",
+      details: [{
+        field: "placements.0.x_mm", code: "int_type",
+        reason: "Input should be a valid integer", value: 1.5,
+      }],
+    }, 422));
+    renderWorkspace();
+    const user = await addCargo();
+    await user.selectOptions(screen.getByLabelText("Language"), "pt-BR");
+    const panel = screen.getByRole("region", { name: "Área física" });
+    await user.click(within(panel).getByRole("button", { name: "Validar posições" }));
+    const alert = await within(panel).findByRole("alert");
+    expect(alert).toHaveTextContent("Valor inválido.");
+    expect(alert).toHaveTextContent("placements.0.x_mm");
+    expect(alert).toHaveTextContent("int_type");
+    expect(alert).not.toHaveTextContent("Input should be a valid integer");
+  });
+
   it("shows API-authoritative conflicts on accessible plan and elevation views", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(invalid));
     renderWorkspace();
@@ -213,6 +247,43 @@ describe("physical workspace (SPEC 003)", () => {
     expect(within(workspace()).getByText("A #2 — not placed")).toBeInTheDocument();
     expect(within(workspace()).getByText("A #1 — X 0, Y 0, Z 0 mm; 1000 × 800 × 600 mm")).toBeInTheDocument();
     expect(within(workspace()).getByText(/piece_unplaced/)).toBeInTheDocument();
+  });
+
+  it("uses the API-provided oriented extents for the plan and elevation, not cargo dimensions", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respond({
+      ...valid,
+      placements: [
+        placed,
+        {
+          ...placed, piece: second, orientation: "standard_90", x_mm: 1000,
+          dimensions: { x_mm: 800, y_mm: 1000, z_mm: 600 },
+        },
+      ],
+    }));
+    renderWorkspace();
+    const user = await addCargo();
+    for (const index of (["1", "2"] as const)) {
+      await user.click(within(workspace()).getByRole("button", { name: `Edit placement A #${index}` }));
+      if (index === "2") {
+        await user.selectOptions(within(workspace()).getByLabelText("Orientation — A #2"), "standard_90");
+        await user.clear(within(workspace()).getByLabelText("X (mm) — A #2"));
+        await user.type(within(workspace()).getByLabelText("X (mm) — A #2"), "1000");
+      }
+      await user.click(within(workspace()).getByRole("button", { name: `Save placement A #${index}` }));
+    }
+    await user.click(within(workspace()).getByRole("button", { name: "Validate placements" }));
+    expect(await within(workspace()).findByText("Physical composition is valid.")).toBeInTheDocument();
+    const plan = within(workspace()).getByRole("img", { name: "Plan view" });
+    const elevation = within(workspace()).getByRole("img", { name: "Elevation view" });
+    const planBoxes = plan.querySelectorAll("rect");
+    const elevationBoxes = elevation.querySelectorAll("rect");
+    expect(planBoxes).toHaveLength(3); // container + two pieces
+    expect(elevationBoxes).toHaveLength(3);
+    expect(Number(planBoxes[2].getAttribute("x"))).toBeGreaterThan(Number(planBoxes[1].getAttribute("x")));
+    expect(Number(planBoxes[2].getAttribute("width"))).toBeLessThan(Number(planBoxes[1].getAttribute("width")));
+    expect(Number(planBoxes[2].getAttribute("height"))).toBeGreaterThan(Number(planBoxes[1].getAttribute("height")));
+    expect(within(workspace()).getByText("A #2 — X 1000, Y 0, Z 0 mm; 800 × 1000 × 600 mm"))
+      .toBeInTheDocument();
   });
 
   it("localizes workspace controls, states and diagnostics while keeping technical codes stable", async () => {
