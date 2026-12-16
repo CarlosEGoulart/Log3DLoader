@@ -216,27 +216,27 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 9 — Refatoração e endurecimento
 
-- [ ] Remover duplicação e melhorar a clareza sem mudar o comportamento.
+- [x] Remover duplicação e melhorar a clareza sem mudar o comportamento.
   - Ação: centralizar validações do domínio, reutilizar conversões, estabilizar códigos de erro e revisar as APIs públicas dos pacotes.
-  - Verificação: as suítes continuam passando sem reduzir nenhum critério.
-- [ ] Remover invariantes duplicadas no frontend.
+  - Verificação: validações inteiras/textuais centralizadas em `domain/validation.py`, volume cúbico convertido pelo domínio e códigos estáveis explícitos; 49 testes backend e 22 frontend passaram.
+- [x] Remover invariantes duplicadas no frontend.
   - Ação: submeter valores ao backend como autoridade e manter apenas validações de forma ou acessibilidade no cliente.
-  - Verificação: a API rejeita conjuntos inválidos e o frontend apresenta o erro retornado sem impedir o envio por regra de domínio.
-- [ ] Corrigir o controle de requisições concorrentes.
+  - Verificação: o editor envia orientação vazia sem bloquear e exibe o erro `422` da API; teste Vitest correspondente passou.
+- [x] Corrigir o controle de requisições concorrentes.
   - Ação: invalidar respostas antigas de container e composição e evitar loading travado quando uma requisição substitui outra.
-  - Verificação: testes de concorrência e stale response passam.
-- [ ] Preservar o contrato decimal e os erros por campo.
+  - Verificação: testes de resposta obsoleta e de loading substituído passaram em Vitest (22/22).
+- [x] Preservar o contrato decimal e os erros por campo.
   - Ação: validar requests numéricos, responses string, valores exatos e associação entre erro API e campo responsável.
-  - Verificação: testes de contrato e UI passam com `77.5 cm`, `0.125 kg` e erros aninhados.
-- [ ] Verificar a fronteira do domínio.
+  - Verificação: dois testes novos da API confirmaram caminhos `container_template.length_cm` e `cargo_items.0.length_cm` (RED antes do ajuste); teste frontend novo confirmou associação do erro aninhado ao container; browser real confirmou `77.5 cm`, `0.125 kg` e erro `422`.
+- [x] Verificar a fronteira do domínio.
   - Ação: confirmar que o pacote não importa API, frontend, oracle, ERP ou solver e que termos de veículo não aparecem no core.
-  - Verificação: teste automático e inspeção dos imports passam.
-- [ ] Verificar a separação entre API e domínio.
+  - Verificação: três testes arquiteturais passaram, inclusive varredura de `backend/src/log3dloader` para termos de veículo.
+- [x] Verificar a separação entre API e domínio.
   - Ação: confirmar que modelos Pydantic não vazam para o domínio.
-  - Verificação: imports e testes de arquitetura passam.
-- [ ] Empacotar e servir o frontend de produção.
+  - Verificação: os testes de arquitetura confirmaram ausência de `pydantic` e dependências HTTP no domínio.
+- [x] Empacotar e servir o frontend de produção.
   - Ação: incluir o build no artefato Python, servir a mesma origem e documentar o start de produção.
-  - Verificação: wheel instalada em ambiente isolado serve `/`, assets e `/api/v1/health`.
+  - Verificação: wheel Python construída após `npm run build`, instalada em diretório temporário e executada fora do repositório; três testes Playwright passaram com UI, assets, `/api/v1/health`, API real, viewports móvel/desktop e erro `422`. `backend/README.md` documenta o start. O workflow pendente recebeu job de integração/wheel e auditoria npm; sintaxe e quatro jobs foram conferidos localmente, e a execução remota pertence à Etapa 10A.
 
 ## Etapa 10A — Verificação local e abertura da PR
 

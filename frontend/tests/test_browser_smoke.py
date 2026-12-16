@@ -5,6 +5,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -41,6 +42,30 @@ def wait_for(url, process):
 class BrowserSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.installation = tempfile.TemporaryDirectory()
+        cls.install_root = Path(cls.installation.name)
+        try:
+            subprocess.run(
+                ["npm.cmd" if os.name == "nt" else "npm", "run", "build"],
+                cwd=FRONTEND, check=True, stdout=subprocess.DEVNULL,
+            )
+            wheel_dir = cls.install_root / "wheels"
+            wheel_dir.mkdir()
+            subprocess.run(
+                [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir",
+                 str(wheel_dir), str(BACKEND)],
+                check=True, stdout=subprocess.DEVNULL,
+            )
+            target = cls.install_root / "site"
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--no-deps", "--target",
+                 str(target), str(next(wheel_dir.glob("log3dloader-*.whl")))],
+                check=True, stdout=subprocess.DEVNULL,
+            )
+        except Exception:
+            cls.installation.cleanup()
+            raise
+        cls.package_env = {**os.environ, "PYTHONPATH": str(target)}
         cls.api_port = available_port()
         cls.web_port = available_port()
         while cls.web_port == cls.api_port:
@@ -50,12 +75,13 @@ class BrowserSmokeTests(unittest.TestCase):
         cls.api = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "log3dloader.api.app:app",
              "--host", "127.0.0.1", "--port", str(cls.api_port)],
-            cwd=BACKEND, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            cwd=cls.install_root, env=cls.package_env,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         try:
             wait_for(f"{cls.api_url}/api/v1/health", cls.api)
             cls.web = subprocess.Popen(
-                ["npm.cmd" if os.name == "nt" else "npm", "run", "dev", "--",
+                ["node", str(FRONTEND / "node_modules" / "vite" / "bin" / "vite.js"),
                  "--host", "127.0.0.1", "--port", str(cls.web_port), "--strictPort"],
                 cwd=FRONTEND, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 env={**os.environ, "LOG3D_API_URL": cls.api_url},
@@ -83,6 +109,9 @@ class BrowserSmokeTests(unittest.TestCase):
                 if process.poll() is None:
                     process.kill()
                     process.wait(timeout=5)
+        installation = getattr(cls, "installation", None)
+        if installation:
+            installation.cleanup()
 
     def test_real_api_round_trip_in_mobile_and_desktop_browser(self):
         for width, height in ((375, 812), (1280, 800)):

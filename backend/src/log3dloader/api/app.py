@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from importlib.resources import files
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from log3dloader.domain.errors import DomainValidationError
 
@@ -35,6 +39,12 @@ def create_app() -> FastAPI:
         error: RequestValidationError,
     ) -> JSONResponse:
         return request_error_response(error)
+
+    packaged = files("log3dloader").joinpath("web")
+    source_dist = Path(__file__).resolve().parents[4] / "frontend" / "dist"
+    web = Path(str(packaged)) if packaged.is_dir() else source_dist
+    if (web / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=web, html=True), name="frontend")
 
     return app
 

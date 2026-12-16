@@ -47,6 +47,7 @@ class CompositionDraft:
                 "cargo_items",
                 "must contain unique cargo identifiers",
                 identifiers,
+                "must_be_unique",
             )
 
     @property

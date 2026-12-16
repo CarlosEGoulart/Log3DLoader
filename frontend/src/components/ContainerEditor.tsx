@@ -35,7 +35,8 @@ export function ContainerEditor({
   }
 
   function errorState(field: keyof ContainerTemplate) {
-    const detail = findFieldError(errors, field);
+    const detail = findFieldError(errors, `container_template.${field}`)
+      ?? findFieldError(errors, field);
     return {
       detail,
       describedBy: detail ? `${field}-error` : undefined,

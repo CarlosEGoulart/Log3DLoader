@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from log3dloader.domain.cargo import CargoItem
 from log3dloader.domain.composition import CompositionDraft
 from log3dloader.domain.container import ContainerTemplate
+from log3dloader.domain.errors import DomainValidationError
 from log3dloader.domain.orientation import Orientation
 from log3dloader.domain.units import (
     centimeters_to_millimeters,
+    cubic_millimeters_to_cubic_centimeters,
     grams_to_kilograms,
     kilograms_to_grams,
     millimeters_to_centimeters,
@@ -61,10 +61,21 @@ def cargo_to_domain(request: CargoItemRequest) -> CargoItem:
 def composition_to_domain(request: CompositionRequest) -> CompositionDraft:
     """Convert an API composition request into a domain aggregate."""
 
-    return CompositionDraft(
-        container_template=template_to_domain(request.container_template),
-        cargo_items=tuple(cargo_to_domain(item) for item in request.cargo_items),
-    )
+    try:
+        template = template_to_domain(request.container_template)
+    except DomainValidationError as error:
+        raise DomainValidationError(
+            f"container_template.{error.field}", error.reason, error.value, error.code
+        ) from error
+    items = []
+    for index, item in enumerate(request.cargo_items):
+        try:
+            items.append(cargo_to_domain(item))
+        except DomainValidationError as error:
+            raise DomainValidationError(
+                f"cargo_items.{index}.{error.field}", error.reason, error.value, error.code
+            ) from error
+    return CompositionDraft(container_template=template, cargo_items=tuple(items))
 
 
 def template_to_response(template: ContainerTemplate) -> ContainerTemplateResponse:
@@ -82,7 +93,7 @@ def template_to_response(template: ContainerTemplate) -> ContainerTemplateRespon
 def cargo_to_response(item: CargoItem) -> CargoItemResponse:
     """Convert a domain cargo item into its API representation."""
 
-    orientations = sorted(item.allowed_orientations, key=lambda value: list(Orientation).index(value))
+    orientations = [orientation for orientation in Orientation if orientation in item.allowed_orientations]
     return CargoItemResponse(
         id=item.id,
         length_cm=millimeters_to_centimeters(item.length_mm),
@@ -118,6 +129,6 @@ def composition_to_response(composition: CompositionDraft) -> CompositionRespons
             cargo_type_count=totals.cargo_type_count,
             piece_count=totals.piece_count,
             total_weight_kg=grams_to_kilograms(totals.total_weight_g),
-            total_volume_cm3=Decimal(totals.total_volume_mm3) / 1000,
+            total_volume_cm3=cubic_millimeters_to_cubic_centimeters(totals.total_volume_mm3),
         ),
     )

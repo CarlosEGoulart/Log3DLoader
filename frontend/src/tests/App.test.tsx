@@ -208,6 +208,24 @@ describe("initial load planner", () => {
     expect(screen.getAllByLabelText("Length (cm)")[1]).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("associates nested container errors with the container field only", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({
+      error: "domain_validation_failed",
+      details: [{
+        field: "container_template.length_cm",
+        code: "must_be_whole_unit",
+        reason: "must represent whole millimeters",
+        value: "0.001",
+      }],
+    }), { status: 422, headers: { "Content-Type": "application/json" } }));
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Validate composition" }));
+    expect(await screen.findByText("container_template.length_cm")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Length (cm)")[0]).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getAllByLabelText("Length (cm)")[1]).toHaveAttribute("aria-invalid", "false");
+  });
+
   it("validates against the API and displays totals and orientation dimensions", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(

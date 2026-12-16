@@ -178,10 +178,35 @@ class CompositionApiTests(unittest.TestCase):
         data = response.json()
         self.assertEqual("domain_validation_failed", data["error"])
         detail = data["details"][0]
-        self.assertEqual("length_cm", detail["field"])
+        self.assertEqual("cargo_items.0.length_cm", detail["field"])
         self.assertEqual("must_be_whole_unit", detail["code"])
         self.assertEqual("0.001", detail["value"])
         self.assertIn("whole millimeters", detail["reason"])
+
+    def test_nested_container_domain_error_has_unambiguous_path(self):
+        payload = {
+            **VALID_PAYLOAD,
+            "container_template": {
+                **VALID_PAYLOAD["container_template"],
+                "length_cm": 0.001,
+            },
+        }
+        response = self.client.post("/api/v1/compositions/validate", json=payload)
+        self.assertEqual(422, response.status_code)
+        self.assertEqual(
+            "container_template.length_cm",
+            response.json()["details"][0]["field"],
+        )
+
+    def test_nested_cargo_domain_error_has_unambiguous_path(self):
+        item = {**VALID_PAYLOAD["cargo_items"][0], "length_cm": 0.001}
+        response = self.client.post(
+            "/api/v1/compositions/validate",
+            json={**VALID_PAYLOAD, "cargo_items": [item]},
+        )
+        self.assertEqual(422, response.status_code)
+        self.assertEqual("cargo_items.0.length_cm", response.json()["details"][0]["field"])
+        self.assertEqual("must_be_whole_unit", response.json()["details"][0]["code"])
 
     def test_duplicate_identifiers_return_structured_error(self):
         payload = {

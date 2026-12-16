@@ -26,7 +26,9 @@ def centimeters_to_millimeters(value: object, *, field: str = "length_cm") -> in
 
     millimeters = _decimal(value, field) * 10
     if millimeters != millimeters.to_integral_value():
-        raise DomainValidationError(field, "must represent whole millimeters", value)
+        raise DomainValidationError(
+            field, "must represent whole millimeters", value, "must_be_whole_unit"
+        )
     return int(millimeters)
 
 
@@ -35,7 +37,7 @@ def kilograms_to_grams(value: object, *, field: str = "weight_kg") -> int:
 
     grams = _decimal(value, field) * 1000
     if grams != grams.to_integral_value():
-        raise DomainValidationError(field, "must represent whole grams", value)
+        raise DomainValidationError(field, "must represent whole grams", value, "must_be_whole_unit")
     return int(grams)
 
 

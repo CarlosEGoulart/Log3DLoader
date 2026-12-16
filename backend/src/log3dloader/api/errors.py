@@ -42,19 +42,6 @@ def _error(
 def domain_error_response(error: DomainValidationError) -> JSONResponse:
     """Return a stable structured response for a domain validation error."""
 
-    normalized = error.reason.lower()
-    if "greater than or equal to one" in normalized:
-        code = "must_be_at_least_one"
-    elif "greater than zero" in normalized:
-        code = "must_be_positive"
-    elif "whole" in normalized:
-        code = "must_be_whole_unit"
-    elif "unique" in normalized:
-        code = "must_be_unique"
-    elif "at least one" in normalized:
-        code = "must_not_be_empty"
-    else:
-        code = "invalid_value"
     return JSONResponse(
         status_code=422,
         content={
@@ -62,7 +49,7 @@ def domain_error_response(error: DomainValidationError) -> JSONResponse:
             "details": [
                 _error(
                     error.field,
-                    code,
+                    error.code,
                     error.reason,
                     error.value,
                 )

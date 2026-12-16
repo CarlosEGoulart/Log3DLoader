@@ -12,6 +12,7 @@ class DomainValidationError(ValueError):
     field: str
     reason: str
     value: object | None = None
+    code: str = "invalid_value"
 
     def __str__(self) -> str:
         return f"{self.field}: {self.reason}"
