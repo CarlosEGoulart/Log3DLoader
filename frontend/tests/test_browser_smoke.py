@@ -133,6 +133,13 @@ class BrowserSmokeTests(unittest.TestCase):
                     self.assertEqual("0.125", page.locator(".summary dd").nth(2).inner_text())
                     self.assertEqual(6, page.get_by_role("rowheader").count())
                     self.assertLessEqual(
+                        page.locator("table").evaluate(
+                            "(element) => element.getBoundingClientRect().right"
+                        ),
+                        width,
+                        "Orientation table must remain visible within the viewport",
+                    )
+                    self.assertLessEqual(
                         page.evaluate("document.documentElement.scrollWidth"),
                         width,
                         "Horizontal page scrolling is not allowed",
