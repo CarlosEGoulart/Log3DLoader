@@ -1,12 +1,10 @@
-"""RED contract for piece-level physical validation (SPEC 003).
-
-The domain/physical module is intentionally absent until the GREEN step.
-"""
+"""Piece-level physical validation contract (SPEC 003)."""
 
 import unittest
 from dataclasses import FrozenInstanceError
 from importlib import import_module
 
+from log3dloader import domain
 from log3dloader.domain.cargo import CargoItem
 from log3dloader.domain.composition import CompositionDraft
 from log3dloader.domain.container import ContainerTemplate
@@ -51,8 +49,7 @@ def draft(*items, size=(500, 500, 500), payload=5_000):
 
 class PhysicalValidationTests(unittest.TestCase):
     def setUp(self):
-        # Import at execution time so discovery still lists every RED scenario.
-        # This must fail because the physical domain capability is not built yet.
+        # Import at execution time so the RED commit discovered each scenario.
         physical = import_module("log3dloader.domain.physical")
         self.PieceRef = physical.PieceRef
         self.Placement = physical.Placement
@@ -132,6 +129,7 @@ class PhysicalValidationTests(unittest.TestCase):
         self.assert_has(result, "unknown_piece", ("UNKNOWN", 1))
         self.assert_has(result, "unknown_piece", ("A", 2))
         self.assertFalse(result.valid)
+        self.assertEqual((self.ref("A", 1),), tuple(p.piece for p in result.placements))
 
     def test_other_container_index_is_a_violation_not_an_implicit_container(self):
         result = self.validate(draft(cargo()), (self.place(container_index=2),))
@@ -147,6 +145,18 @@ class PhysicalValidationTests(unittest.TestCase):
         with self.assertRaises((AttributeError, TypeError)):
             placement.supports.append(self.ref("C"))
         self.assertEqual((self.ref("B", 1),), placement.supports)
+
+    def test_physical_models_are_public_from_the_domain_package(self):
+        physical = import_module("log3dloader.domain.physical")
+        for name in (
+            "PieceRef",
+            "Placement",
+            "PhysicalViolation",
+            "PhysicalValidationResult",
+            "validate_placements",
+        ):
+            with self.subTest(name=name):
+                self.assertIs(getattr(physical, name), getattr(domain, name))
 
     def test_orientation_uses_all_six_canonical_extents(self):
         item = cargo(size=(100, 60, 20))

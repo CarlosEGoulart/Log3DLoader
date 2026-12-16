@@ -5,6 +5,13 @@ from .composition import CompositionDraft, CompositionTotals
 from .container import Container, ContainerTemplate
 from .errors import DomainValidationError
 from .orientation import Orientation
+from .physical import (
+    PhysicalValidationResult,
+    PhysicalViolation,
+    PieceRef,
+    Placement,
+    validate_placements,
+)
 
 __all__ = [
     "CargoItem",
@@ -14,4 +21,9 @@ __all__ = [
     "ContainerTemplate",
     "DomainValidationError",
     "Orientation",
+    "PhysicalValidationResult",
+    "PhysicalViolation",
+    "PieceRef",
+    "Placement",
+    "validate_placements",
 ]

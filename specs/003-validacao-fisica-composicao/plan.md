@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2 e 3 autorizadas, Etapa 4 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–4 autorizadas, Etapa 5 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2 e 3 após a materialização; não antecipar a Etapa 4 nem as posteriores.
+- O usuário autorizou executar as Etapas 2–4 após a materialização; não antecipar as Etapas 5 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -75,18 +75,18 @@
 
 ## Etapa 4 — Implementação GREEN do domínio
 
-- [ ] Implementar referências, placements e violations imutáveis no core.
+- [x] Implementar referências, placements e violations imutáveis no core.
   - Ação: manter mm/g inteiros, container index 1, referências e orientações sem Pydantic/FastAPI no domínio.
-  - Verificação: testes de identidade e arquitetura passam.
-- [ ] Implementar bounds, colisão e payload.
+  - Verificação: `PieceRef`, `Placement`, `PhysicalViolation`, `PhysicalValidationResult` e `validate_placements` em `backend/src/log3dloader/domain/physical.py`, exportados em `domain/__init__.py`; testes de identidade/imutabilidade, arquitetura e 75 testes backend passaram.
+- [x] Implementar bounds, colisão e payload.
   - Ação: usar extents de `Orientation`, interseção estritamente positiva e somatório de peças declaradas.
-  - Verificação: casos de limites, contato, excesso individual/total e conservação passam.
-- [ ] Implementar apoio integral e grafo explícito.
+  - Verificação: subtestes das seis orientações e limites exatos/negativos/excedentes por eixo, contato sem volume, colisão positiva e peso individual/agregado, inclusive peça não alocada, passaram em `test_physical_validation.py`.
+- [x] Implementar apoio integral e grafo explícito.
   - Ação: validar contatos diretos e união retangular sem arredondamento, controles de empilhamento e detectar ciclos independente da validade geométrica.
-  - Verificação: fixtures de cobertura, lacuna, ciclos e referências passam.
-- [ ] Consolidar relatório determinístico.
+  - Verificação: cobertura exata por faixas X e união de intervalos Y, piso, apoio único/mosaico, lacuna X/Y, flags independentes, referências inválidas e ciclos explícitos passaram; o grafo detecta ciclos mesmo quando o contato geométrico falha.
+- [x] Consolidar relatório determinístico.
   - Ação: retornar `valid`, violações estruturadas em ordem canônica e totais, sem mutar tipos da `002`.
-  - Verificação: suíte do domínio completa e testes existentes da `002` passam.
+  - Verificação: `python -X utf8 -m unittest discover -s backend/tests -p "test_*.py" -q` passou (75 testes); frontend 22 Vitest + 3 browser, governança 35, validadores local/remoto, lint, type-check, build e auditoria npm passaram. Teste adicional confirmou RED→GREEN da canonicalização de placements e da exportação pública. `git diff --check` sem erros.
 
 ## Etapa 5 — Testes RED da API de placements
 
