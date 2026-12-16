@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–4 autorizadas, Etapa 5 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–5 autorizadas, Etapa 6 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–4 após a materialização; não antecipar as Etapas 5 em diante.
+- O usuário autorizou executar as Etapas 2–5 após a materialização; não antecipar as Etapas 6 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -90,12 +90,12 @@
 
 ## Etapa 5 — Testes RED da API de placements
 
-- [ ] Escrever contrato HTTP/OpenAPI do endpoint novo.
+- [x] Escrever contrato HTTP/OpenAPI do endpoint novo.
   - Ação: testar request com composição da `002`, placements numéricos em mm, respostas exatas e preservação dos endpoints anteriores.
-  - Verificação: RED pela rota ou schemas ainda ausentes.
-- [ ] Testar `200` válido, `200` com violations e `422` de payload malformado.
+  - Verificação: `backend/tests/api/test_physical_placements.py` cobre rota `POST /api/v1/compositions/validate-placements`, request e response OpenAPI, schema de campos em mm inteiros, decimais canônicos e preservação das rotas da `002`; `py_compile` e fixtures de peso/dimensões/ordenação conferidas contra o domínio existente. OpenAPI falha especificamente pela rota ausente.
+- [x] Testar `200` válido, `200` com violations e `422` de payload malformado.
   - Ação: cobrir paths aninhados por peça/campo, orientações e suportes, violações em inglês, erros de forma e decimais.
-  - Verificação: RED específico e sem ambiguidade entre invalidade física e shape inválido.
+  - Verificação: cenários de composição vazia, placements válidos, ausência, colisão, orientação proibida, bounds, container, suporte e payload exigem `200` com violations estruturadas e paths por peça; campos obrigatórios, formato, coordenadas fracionárias/booleanas, índice e orientação inválidos e erros preexistentes exigem `422`. Discovery backend: 89 testes descobertos; 75 preexistentes passaram, 14 novos testes RED apresentaram 20 diagnósticos (subtests incluídos), todos `405` da rota ainda ausente ou `KeyError` do OpenAPI, sem falhas em fixtures ou regressão; 35 testes de governança passaram. Testes e implementação GREEN permanecem em commits separados.
 
 ## Etapa 6 — Implementação GREEN da API
 
