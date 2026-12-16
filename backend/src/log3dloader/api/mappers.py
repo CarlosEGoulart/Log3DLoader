@@ -7,6 +7,11 @@ from log3dloader.domain.composition import CompositionDraft
 from log3dloader.domain.container import ContainerTemplate
 from log3dloader.domain.errors import DomainValidationError
 from log3dloader.domain.orientation import Orientation
+from log3dloader.domain.physical import (
+    PhysicalValidationResult,
+    PieceRef,
+    Placement,
+)
 from log3dloader.domain.units import (
     centimeters_to_millimeters,
     cubic_millimeters_to_cubic_centimeters,
@@ -24,6 +29,13 @@ from .schemas import (
     ContainerTemplateRequest,
     ContainerTemplateResponse,
     OrientationDimensionsResponse,
+    PhysicalCompositionResponse,
+    PhysicalViolationResponse,
+    PieceRefRequest,
+    PieceRefResponse,
+    PlacementDimensionsResponse,
+    PlacementRequest,
+    PlacementResponse,
 )
 
 
@@ -131,4 +143,112 @@ def composition_to_response(composition: CompositionDraft) -> CompositionRespons
             total_weight_kg=grams_to_kilograms(totals.total_weight_g),
             total_volume_cm3=cubic_millimeters_to_cubic_centimeters(totals.total_volume_mm3),
         ),
+    )
+
+
+def piece_ref_to_domain(request: PieceRefRequest) -> PieceRef:
+    """Convert a structured piece reference into its immutable domain identity."""
+
+    return PieceRef(cargo_item_id=request.cargo_item_id, piece_index=request.piece_index)
+
+
+def placements_to_domain(requests: list[PlacementRequest]) -> tuple[Placement, ...]:
+    """Convert validated HTTP placements, preserving nested error paths."""
+
+    placements = []
+    for index, request in enumerate(requests):
+        try:
+            piece = piece_ref_to_domain(request.piece)
+        except DomainValidationError as error:
+            raise DomainValidationError(
+                f"placements.{index}.piece.{error.field}", error.reason, error.value, error.code
+            ) from error
+        supports = []
+        for support_index, reference in enumerate(request.supports):
+            try:
+                supports.append(piece_ref_to_domain(reference))
+            except DomainValidationError as error:
+                raise DomainValidationError(
+                    f"placements.{index}.supports.{support_index}.{error.field}",
+                    error.reason, error.value, error.code,
+                ) from error
+        placements.append(
+            Placement(
+                piece=piece,
+                container_index=request.container_index,
+                orientation=request.orientation,
+                x_mm=request.x_mm,
+                y_mm=request.y_mm,
+                z_mm=request.z_mm,
+                supports=tuple(supports),
+            )
+        )
+    return tuple(placements)
+
+
+def piece_ref_to_response(reference: PieceRef) -> PieceRefResponse:
+    return PieceRefResponse(
+        cargo_item_id=reference.cargo_item_id, piece_index=reference.piece_index
+    )
+
+
+def physical_to_response(
+    composition: CompositionDraft, report: PhysicalValidationResult
+) -> PhysicalCompositionResponse:
+    """Serialize canonical domain output using the existing exact-unit conversions."""
+
+    base = composition_to_response(composition)
+    items = {item.id: item for item in composition.cargo_items}
+    placements = []
+    for placement in report.placements:
+        item = items[placement.piece.cargo_item_id]
+        x, y, z = placement.orientation.dimensions(
+            item.length_mm, item.width_mm, item.height_mm
+        )
+        placements.append(
+            PlacementResponse(
+                piece=piece_ref_to_response(placement.piece),
+                container_index=placement.container_index,
+                orientation=placement.orientation,
+                x_mm=placement.x_mm,
+                y_mm=placement.y_mm,
+                z_mm=placement.z_mm,
+                supports=[
+                    piece_ref_to_response(ref)
+                    for ref in sorted(
+                        placement.supports,
+                        key=lambda ref: (ref.cargo_item_id, ref.piece_index),
+                    )
+                ],
+                dimensions=PlacementDimensionsResponse(x_mm=x, y_mm=y, z_mm=z),
+            )
+        )
+    violations = []
+    for violation in report.violations:
+        prefix = (
+            f"placements[{violation.piece.cargo_item_id}:{violation.piece.piece_index}]"
+            if violation.piece else ""
+        )
+        if violation.field == "total_weight_g":
+            field = "totals.total_weight_kg"
+        elif violation.field == "unit_weight_g" and violation.piece:
+            field = f"cargo_items[{violation.piece.cargo_item_id}].unit_weight_kg"
+        elif violation.field in ("placements", "piece"):
+            field = prefix
+        else:
+            field = f"{prefix}.{violation.field}" if prefix else violation.field
+        violations.append(
+            PhysicalViolationResponse(
+                code=violation.code,
+                reason=violation.reason,
+                field=field,
+                piece=piece_ref_to_response(violation.piece) if violation.piece else None,
+                related_pieces=[piece_ref_to_response(ref) for ref in violation.related_pieces],
+            )
+        )
+    return PhysicalCompositionResponse(
+        **base.model_dump(),
+        valid=report.valid,
+        placements=placements,
+        violations=violations,
     )

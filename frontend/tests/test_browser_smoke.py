@@ -133,7 +133,7 @@ class BrowserSmokeTests(unittest.TestCase):
                     self.assertEqual("0.125", page.locator(".summary dd").nth(2).inner_text())
                     self.assertEqual(6, page.get_by_role("rowheader").count())
                     self.assertLessEqual(
-                        page.locator("table").evaluate(
+                        page.get_by_role("table", name="Dimensions").evaluate(
                             "(element) => element.getBoundingClientRect().right"
                         ),
                         width,
@@ -174,6 +174,90 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertIn("0.001", alert.inner_text())
         finally:
             page.close()
+
+    def test_physical_workspace_corrects_a_collision_against_installed_wheel(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(3000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    panel = page.get_by_role("region", name="Physical workspace")
+                    panel.wait_for()
+                    self.assertEqual(1, panel.get_by_role("row", name="A #1").count())
+                    self.assertEqual(1, panel.get_by_role("row", name="A #2").count())
+                    for index in (1, 2):
+                        panel.get_by_role("button", name=f"Edit placement A #{index}").click()
+                        panel.get_by_role("button", name=f"Save placement A #{index}").click()
+                    with page.expect_response("**/api/v1/compositions/validate-placements") as request:
+                        panel.get_by_role("button", name="Validate placements").click()
+                    self.assertEqual(200, request.value.status)
+                    panel.get_by_text("Physical conflicts found.").wait_for()
+                    self.assertIn("collision", panel.inner_text())
+                    panel.get_by_role("button", name="Edit placement A #2").click()
+                    panel.get_by_label("X (mm) — A #2").fill("1000")
+                    panel.get_by_role("button", name="Save placement A #2").click()
+                    with page.expect_response("**/api/v1/compositions/validate-placements") as request:
+                        panel.get_by_role("button", name="Validate placements").click()
+                    self.assertEqual(200, request.value.status)
+                    panel.get_by_text("Physical composition is valid.").wait_for()
+                    self.assertEqual(0, panel.get_by_text("Physical conflicts found.").count())
+                    self.assertEqual(1, panel.get_by_role("img", name="Plan view").count())
+                    self.assertEqual(1, panel.get_by_role("img", name="Elevation view").count())
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width, "The workspace must not cause horizontal scrolling",
+                    )
+                finally:
+                    page.close()
+
+    def test_multiple_physical_violations_are_accessible_and_localized_in_both_viewports(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(5000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Maximum payload (kg)").fill("1")
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    panel = page.get_by_role("region", name="Physical workspace")
+                    panel.get_by_role("button", name="Edit placement A #1").click()
+                    panel.get_by_label("X (mm) — A #1").fill("-1")
+                    panel.get_by_role("button", name="Save placement A #1").click()
+                    with page.expect_response("**/api/v1/compositions/validate-placements") as request:
+                        panel.get_by_role("button", name="Validate placements").click()
+                    self.assertEqual(200, request.value.status)
+                    payload = request.value.json()
+                    self.assertFalse(payload["valid"])
+                    self.assertTrue({
+                        "out_of_bounds", "piece_unplaced", "piece_over_payload",
+                        "total_over_payload",
+                    }.issubset({v["code"] for v in payload["violations"]}))
+                    panel.get_by_text("Physical conflicts found.").wait_for()
+                    self.assertIn("out_of_bounds", panel.inner_text())
+                    panel.get_by_role("button", name="A #2 — Piece has no placement.").focus()
+                    page.keyboard.press("Enter")
+                    self.assertEqual(
+                        "true", panel.get_by_role("row", name="A #2").get_attribute("aria-selected")
+                    )
+                    self.assertEqual(1, panel.get_by_role("img", name="Plan view").count())
+                    self.assertEqual(1, panel.get_by_role("img", name="Elevation view").count())
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Área física")
+                    translated.get_by_text("Conflitos físicos encontrados.").wait_for()
+                    self.assertIn("Peça sem posição.", translated.inner_text())
+                    self.assertIn("piece_unplaced", translated.inner_text())
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width, "Violations and 2D views must not overflow",
+                    )
+                finally:
+                    page.close()
 
 
 if __name__ == "__main__":

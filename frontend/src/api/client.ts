@@ -3,6 +3,8 @@ import {
   type ApiErrorDetail,
   type CargoItem,
   type ContainerTemplate,
+  type PhysicalValidation,
+  type Placement,
   type ValidatedComposition,
   type ValidatedContainerTemplate,
 } from "./types";
@@ -55,4 +57,22 @@ export async function validateComposition(
   });
   if (!response.ok) throw await parseError(response);
   return (await response.json()) as ValidatedComposition;
+}
+
+export async function validatePlacements(
+  payload: {
+    container_template: ContainerTemplate;
+    cargo_items: CargoItem[];
+    placements: Placement[];
+  },
+  signal?: AbortSignal,
+): Promise<PhysicalValidation> {
+  const response = await fetch("/api/v1/compositions/validate-placements", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as PhysicalValidation;
 }

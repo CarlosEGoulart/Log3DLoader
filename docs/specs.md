@@ -17,7 +17,7 @@ A materialização de uma capacidade segue o fluxo SDD completo: entrevista, apr
 
 - **Planejada** — capacidade prevista, ainda sem interview ou issue.
 - **Em refinamento** — entrevista em andamento, sem issue.
-- **Aprovada** — escopo e plano aprovados, aguardando criação da issue.
+- **Aprovada** — escopo aprovado para materialização; issue e documentos podem existir, mas a implementação depende da aprovação explícita do plano materializado.
 - **Em implementação** — issue, spec e TDD ativos.
 - **Validada** — critérios verificados, PR mergeada e issue fechada.
 
@@ -47,7 +47,7 @@ Uma spec posterior pode evoluir uma tela já entregue, mas deve incluir a primei
 | Spec | Estado | Issue | Capacidade | Dependências | Entrega backend/API | Frontend incluído na própria spec | Foco REA obrigatório |
 |---|---|---|---|---|---|---|---|
 | `002` | Validada | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | Editor inicial de cargas e containers | `001` | Domínio, API de validação e totais | Fundação React/TypeScript, formulário de container e cadastro manual de cargas | Editor de carga, grandezas e limitações da análise estática |
-| `003` | Planejada | — | Validação física de uma composição | `002` | Bounds, colisão, apoio, payload, empilhamento e ciclos | Painel de diagnósticos e workspace de composição validada | Overrides, drag e erros de factibilidade |
+| `003` | Em implementação | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | Validação física de uma composição | `002` | Bounds, colisão, apoio, payload, empilhamento e ciclos | Painel de diagnósticos, placements por peça e esquemas 2D de planta/elevação | Overrides, drag e erros de factibilidade |
 | `004` | Planejada | — | Semântica LIFO por grupo de parada | `002`, `003` | Regras de dependência e descarga por `Loading Order` | Controle de grupo de parada, edição e avisos de dependência | Controle LIFO e `stop_group` |
 | `005` | Planejada | — | Solver alocador inicial determinístico | `002`–`004` | Packing inicial factível em `1..N` containers idênticos | Ação **Run packing**, progresso, resultado por container e métricas | Fluxo Pack, `/api/pack` e tie-breaking observável |
 | `006` | Planejada | — | Prova do mínimo em casos pequenos | `003`, `005` | `optimality=proven` quando o mínimo é demonstrado | Indicador `proven`/`not_proven` e explicação no resultado | Limites e status de optimalidade do oracle |

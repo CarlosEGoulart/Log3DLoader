@@ -17,6 +17,7 @@ import { CargoItemEditor } from "./components/CargoItemEditor";
 import { CargoItemList } from "./components/CargoItemList";
 import { CompositionSummary } from "./components/CompositionSummary";
 import { ContainerEditor } from "./components/ContainerEditor";
+import { PhysicalWorkspace } from "./components/PhysicalWorkspace";
 import { useI18n } from "./i18n/provider";
 
 const DEFAULT_CONTAINER: ContainerTemplate = {
@@ -53,6 +54,7 @@ export default function App() {
   const [compositionErrors, setCompositionErrors] = useState<ApiErrorDetail[]>([]);
   const [containerSuccess, setContainerSuccess] = useState(false);
   const [compositionSuccess, setCompositionSuccess] = useState(false);
+  const [physicalRevision, setPhysicalRevision] = useState(0);
   const revisionRef = useRef(0);
   const requestSerialRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -70,6 +72,7 @@ export default function App() {
 
   function invalidateComposition() {
     revisionRef.current += 1;
+    setPhysicalRevision((current) => current + 1);
     abortRef.current?.abort();
     setLoading(false);
     setSavingContainer(false);
@@ -232,6 +235,7 @@ export default function App() {
           />
         </section>
         <CompositionSummary totals={validated?.totals} />
+        <PhysicalWorkspace container={container} entries={entries} revision={physicalRevision} />
       </main>
     </div>
   );
