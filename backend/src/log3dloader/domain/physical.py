@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import combinations
+from heapq import heappop, heappush
 
 from .composition import CompositionDraft, CompositionTotals
 from .errors import DomainValidationError
@@ -257,12 +257,23 @@ def validate_placements(
             if extent[0] < 0 or extent[1] > limit:
                 add("out_of_bounds", "Piece is outside the container.", axis, piece)
 
-    for first, second in combinations(sorted(boxes, key=_ref_key), 2):
-        if (
-            by_ref[first].container_index == by_ref[second].container_index
-            and all(_overlap(a, b) for a, b in zip(boxes[first], boxes[second]))
-        ):
-            add("collision", "Pieces overlap in three dimensions.", "placements", first, (second,))
+    active: dict[PieceRef, tuple[tuple[int, int], ...]] = {}
+    expiry: list[tuple[int, tuple[str, int], PieceRef]] = []
+    for current in sorted(boxes, key=lambda ref: (boxes[ref][0][0], _ref_key(ref))):
+        box = boxes[current]
+        while expiry and expiry[0][0] <= box[0][0]:
+            _, _, expired = heappop(expiry)
+            del active[expired]
+        for other, other_box in active.items():
+            if (
+                by_ref[other].container_index == by_ref[current].container_index
+                and _overlap(other_box[1], box[1])
+                and _overlap(other_box[2], box[2])
+            ):
+                first, second = sorted((other, current), key=_ref_key)
+                add("collision", "Pieces overlap in three dimensions.", "placements", first, (second,))
+        active[current] = box
+        heappush(expiry, (box[0][1], _ref_key(current), current))
 
     graph: dict[PieceRef, set[PieceRef]] = {ref: set() for ref in by_ref}
     for piece, placement in by_ref.items():

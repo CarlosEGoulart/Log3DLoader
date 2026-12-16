@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–8 autorizadas, Etapa 9 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–9 autorizadas, Etapa 10 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–8 após a materialização; não antecipar as Etapas 9 em diante.
+- O usuário autorizou executar as Etapas 2–9 após a materialização; não antecipar a Etapa 10 nem o encerramento.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -132,15 +132,15 @@
 
 ## Etapa 9 — Integração e endurecimento
 
-- [ ] Verificar domínio/API/frontend em conjunto.
+- [x] Verificar domínio/API/frontend em conjunto.
   - Ação: teste browser com API real e wheel instalada, mobile/desktop, revisões de acessibilidade, responsividade e paridade `en`/`pt-BR`.
-  - Verificação: cenário válido e cenário com múltiplas violations reproduzidos sem estado travado ou overflow.
-- [ ] Auditar independência, desempenho razoável e compatibilidade retroativa.
+  - Verificação: 5 testes browser com API real e wheel instalada passaram. Em 375px/1280px: colisão→correção→válido, cenário com `out_of_bounds`, `piece_unplaced`, `piece_over_payload` e `total_over_payload`, seleção por teclado, planta/elevação, tradução `en`→`pt-BR`, códigos estáveis e sem overflow; rotas/visualização da `002` continuam funcionais.
+- [x] Auditar independência, desempenho razoável e compatibilidade retroativa.
   - Ação: verificar ausência de conceitos de veículo/ERP, determinismo de relatório, regressões da `002` e dados sensíveis.
-  - Verificação: suites completas, testes arquiteturais e inspeção do diff passam.
-- [ ] Atualizar CI para os novos testes sem reduzir os gates existentes.
+  - Verificação: teste RED reproduziu 44.850 pares examinados para 300 peças separadas; sweep X com janela ativa passou em GREEN (menos de 3.000 chamadas a `_overlap`), sem alterar violations dos 90 testes anteriores. Caso denso continua potencialmente quadrático em pares candidatos: não se promete limite global. `grep` no core/frontend não encontrou ERP, TOTVS, TSW, Millpar ou termos de veículos; inspeção do diff sem dados sensíveis ou integrações externas. Backend 91, frontend 34, browser 5, governança 35 testes, lint/type-check/build e npm audit (0 vulnerabilidades) passaram.
+- [x] Atualizar CI para os novos testes sem reduzir os gates existentes.
   - Ação: garantir cobertura backend, frontend, auditoria npm, browser/wheel e governança.
-  - Verificação: configuração revisada e testes locais verdes; execução remota na Etapa 10.
+  - Verificação: `.github/workflows/spec-governance.yml` preserva os jobs existentes de governança, backend, frontend, auditoria npm e browser/wheel; adiciona verificações focadas de domínio/API (41 testes) e workspace (12 testes), executadas localmente e verdes. Suítes completas e validadores local/remoto passaram; CI remota será verificada na Etapa 10 após PR.
 
 ## Etapa 10A — Gates locais e PR
 

@@ -50,6 +50,9 @@ jobs:
       - name: Run backend tests
         run: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
 
+      - name: Verify physical domain and placements API contract
+        run: python -X utf8 -m unittest tests.unit.domain.test_physical_validation tests.api.test_physical_placements -v
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -77,6 +80,9 @@ jobs:
 
       - name: Test frontend
         run: npm test -- --run
+
+      - name: Verify physical workspace contract
+        run: npm test -- --run src/tests/PhysicalWorkspace.test.tsx
 
       - name: Build frontend
         run: npm run build
@@ -112,5 +118,5 @@ jobs:
           python -m pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Browser, real API and installed wheel smoke
+      - name: Browser, real API and installed wheel including physical workspace
         run: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v

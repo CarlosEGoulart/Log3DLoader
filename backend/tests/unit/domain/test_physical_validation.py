@@ -3,6 +3,7 @@
 import unittest
 from dataclasses import FrozenInstanceError
 from importlib import import_module
+from unittest.mock import patch
 
 from log3dloader import domain
 from log3dloader.domain.cargo import CargoItem
@@ -390,6 +391,23 @@ class PhysicalValidationTests(unittest.TestCase):
             self.validate(draft(first), placement).violations,
             self.validate(draft(second), placement).violations,
         )
+
+    def test_separated_pieces_do_not_require_all_pair_collision_checks(self):
+        physical = import_module("log3dloader.domain.physical")
+        count = 300
+        composition = draft(
+            cargo("A", size=(5, 5, 5), quantity=count, weight=1),
+            size=(count * 6, 10, 10),
+            payload=count,
+        )
+        placements = tuple(self.place("A", index, x=(index - 1) * 6)
+                           for index in range(1, count + 1))
+        with patch.object(physical, "_overlap", wraps=physical._overlap) as overlap:
+            result = self.validate(composition, placements)
+        self.assertTrue(result.valid, result.violations)
+        self.assertLess(overlap.call_count, count * 10)
+        self.assertEqual(tuple(range(1, count + 1)),
+                         tuple(p.piece.piece_index for p in result.placements))
 
     def test_violation_contract_has_english_reason_field_piece_and_related_refs(self):
         result = self.validate(
