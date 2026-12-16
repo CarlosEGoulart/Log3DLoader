@@ -1,0 +1,241 @@
+# Plano de execução — 003
+
+## Rastreabilidade
+
+- **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
+- **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
+- **Estado:** Aprovada para planejamento documental; implementação aguarda aprovação explícita desta versão de `spec.md` e `plan.md`.
+
+## Pré-requisitos
+
+- `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
+- Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
+- Confirmação explícita do usuário para **implementar** este plano materializado antes da Etapa 2; a aprovação inicial autorizou somente materializar issue e documentos.
+- Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
+
+## Dependências
+
+- `002-editor-cargas-containers` — modelos, orientações, editor e API da composição inicial.
+- `004`–`013` não são dependências da `003`; solver, LIFO, planilha, 3D e PDF não serão antecipados.
+
+## Estratégia de testes
+
+1. Transformar cada critério de `spec.md` em cenários de domínio, API e UI antes da implementação correspondente.
+2. Executar a suíte e registrar RED pelo comportamento ausente, não por erro de expectativa, instalação ou mock incorreto.
+3. Implementar o mínimo para GREEN e refatorar preservando todos os contratos da `002`.
+4. Usar fixtures com dimensões assimétricas, contato de face, colisão positiva, mosaico de dois suportes com e sem lacuna, ciclos explícitos e pesos em limites exatos.
+5. Executar backend, Vitest, lint, type-check, build, testes com API real, browser móvel/desktop e wheel instalada fora da árvore; verificar regressões da `002`.
+6. Antes do estado `Validada`, confirmar `validate_specs.py`, testes de governança, `validate_issue_links.py`, npm audit, Git, CI remota e matriz individual de critérios.
+
+## Estratégia de commits
+
+- Uma etapa concluída corresponde a um commit atômico `[SPEC 003][Etapa N] descrição`, com caminhos explícitos; nunca usar `git add -A`.
+- Testes RED e implementação GREEN ficam em commits separados. `git diff --cached --check` e `git diff --cached --stat` são revisados antes de cada commit.
+- Checklist só é marcado depois da verificação, com evidência no item. Correções de CI ainda não validadas não fecham etapas antecipadamente.
+- A etapa final separa verificação local/PR de evidência remota e merge; só atualizar `Validada` após critérios e jobs verdes, e verificar fechamento da issue depois do merge.
+
+## Etapa 1 — Issue, aprovação documental e rastreabilidade
+
+- [x] Confirmar a issue canônica #5 antes da criação dos documentos.
+  - Ação: consultar título, marcador `log3dloader-spec-id: 003`, escopo e entrega frontend sem criar duplicata.
+  - Verificação: a issue [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) foi criada antes dos arquivos; leitura remota confirmou título `[SPEC 003]`, marcador único, escopo e entrega frontend. O título e o corpo foram normalizados em UTF-8 após a criação.
+- [x] Materializar `spec.md` e `plan.md` completos e registrar a issue no índice e roadmap.
+  - Ação: usar #5 e a mesma URL em ambos os documentos e `specs/README.md`; atualizar apenas a linha `003` em `docs/specs.md`.
+  - Verificação: ambos os validadores e 35 testes de governança passaram; URL #5 coincide nos dois documentos, índice e roadmap, sem materializar `004`–`013`.
+- [x] Registrar o limite da aprovação e revisar o commit documental.
+  - Ação: manter `003` em `Aprovada` sem iniciar código; revisar diff e usar staging explícito somente dos quatro documentos.
+  - Verificação: índice Git revisado com quatro documentos somente (`git diff --cached --stat` e `git diff --cached --check` sem erros); nenhuma implementação incluída. O usuário poderá revisar os arquivos antes de autorizar a Etapa 2.
+
+## Etapa 2 — Investigação REA e baseline da capacidade
+
+- [ ] Investigar overrides, drag e erros de factibilidade no oracle quando o alvo estiver disponível.
+  - Ação: carregar a skill REA, delimitar alvo e tempo, observar somente comportamento realmente acessível; registrar Evidence IDs, cobertura e limitações.
+  - Verificação: registro separa observado, inferido e desconhecido; análise estática não é tratada como execução.
+- [ ] Confirmar diferenças entre oracle e política própria da `003`.
+  - Ação: comparar somente comportamentos sustentados pelas evidências; não incorporar regra operacional ou pacote externo ao core.
+  - Verificação: `spec.md` aponta evidências reproduzíveis ou limitações e não declara compatibilidade não observada.
+
+## Etapa 3 — Testes RED do domínio físico
+
+- [ ] Testar identidade por `(cargo_item_id, piece_index)` e expansão da quantidade.
+  - Ação: cobrir composição vazia, peças sem placement, duplicatas, IDs inexistentes/fora de faixa e imutabilidade.
+  - Verificação: testes falham pela ausência de modelos/validador físico.
+- [ ] Testar bounds, orientação e colisão com fixtures assimétricas.
+  - Ação: cobrir seis orientações, limites exatos, coordenadas negativas, interseção positiva e contato de face/aresta.
+  - Verificação: RED específico para a regra física ausente, sem mudar a matriz da `002`.
+- [ ] Testar peso por peça e total.
+  - Ação: cobrir payload igual, excesso por peça, excesso agregado e peças não alocadas ainda incluídas no peso.
+  - Verificação: RED confirma códigos distintos e conservação de peças/peso.
+- [ ] Testar apoio, controles e ciclos.
+  - Ação: piso, suporte único, mosaico de suportes, lacuna, topo desalinhado, IDs inválidos, arestas duplicadas, autorreferência, `allow_items_above/below` independentes e ciclo explícito.
+  - Verificação: RED confirma violations/cobertura ainda ausentes; casos com geometria inválida não ocultam ciclo.
+- [ ] Testar catálogo e ordenação de violations.
+  - Ação: exigir código, field, referência, motivo inglês e ordem estável sob permutação da entrada.
+  - Verificação: a suíte falha por ausência do contrato determinístico.
+
+## Etapa 4 — Implementação GREEN do domínio
+
+- [ ] Implementar referências, placements e violations imutáveis no core.
+  - Ação: manter mm/g inteiros, container index 1, referências e orientações sem Pydantic/FastAPI no domínio.
+  - Verificação: testes de identidade e arquitetura passam.
+- [ ] Implementar bounds, colisão e payload.
+  - Ação: usar extents de `Orientation`, interseção estritamente positiva e somatório de peças declaradas.
+  - Verificação: casos de limites, contato, excesso individual/total e conservação passam.
+- [ ] Implementar apoio integral e grafo explícito.
+  - Ação: validar contatos diretos e união retangular sem arredondamento, controles de empilhamento e detectar ciclos independente da validade geométrica.
+  - Verificação: fixtures de cobertura, lacuna, ciclos e referências passam.
+- [ ] Consolidar relatório determinístico.
+  - Ação: retornar `valid`, violações estruturadas em ordem canônica e totais, sem mutar tipos da `002`.
+  - Verificação: suíte do domínio completa e testes existentes da `002` passam.
+
+## Etapa 5 — Testes RED da API de placements
+
+- [ ] Escrever contrato HTTP/OpenAPI do endpoint novo.
+  - Ação: testar request com composição da `002`, placements numéricos em mm, respostas exatas e preservação dos endpoints anteriores.
+  - Verificação: RED pela rota ou schemas ainda ausentes.
+- [ ] Testar `200` válido, `200` com violations e `422` de payload malformado.
+  - Ação: cobrir paths aninhados por peça/campo, orientações e suportes, violações em inglês, erros de forma e decimais.
+  - Verificação: RED específico e sem ambiguidade entre invalidade física e shape inválido.
+
+## Etapa 6 — Implementação GREEN da API
+
+- [ ] Implementar schemas, mappers e rota `POST /api/v1/compositions/validate-placements`.
+  - Ação: mapear cm/kg para mm/g, validar schema, converter IDs/suportes e serializar relatório, mantendo `/api/v1/compositions/validate` intacto.
+  - Verificação: contrato OpenAPI e testes HTTP passam.
+- [ ] Garantir erros estáveis e independência da camada.
+  - Ação: distinguir `422` estrutural de `200` com violations e preservar os caminhos/reasons em inglês.
+  - Verificação: backend completo e testes de arquitetura passam.
+
+## Etapa 7 — Testes RED do workspace frontend
+
+- [ ] Testar expansão dos tipos e formulário por peça.
+  - Ação: identidade estável, índice, orientação, X/Y/Z, supports e ausência de posição, incluindo edição de uma entre peças iguais.
+  - Verificação: RED por workspace ainda não entregue.
+- [ ] Testar estados, i18n, violations e esquemas 2D.
+  - Ação: cobertura de vazio/loading/valid/invalid/falha, seleção/realce acessível, planta, elevação, localização e controle de respostas obsoletas.
+  - Verificação: RED pelas telas/estados ausentes.
+- [ ] Escrever integração real e browser móvel/desktop.
+  - Ação: enviar placements para FastAPI real, corrigir uma violation, verificar sem overflow e testar wheel instalada.
+  - Verificação: RED pela jornada ainda indisponível, sem teste artificialmente falho.
+
+## Etapa 8 — Implementação GREEN do workspace frontend
+
+- [ ] Integrar formulário, lista e tabela por peça ao editor da `002`.
+  - Ação: associar a posição à identidade estável, fornecer seletores de orientação/suporte e preservar quantidade e rascunho.
+  - Verificação: testes de edição por peça e teclado passam.
+- [ ] Renderizar violations e destaques em planta/elevação 2D.
+  - Ação: associar código/campo/peça aos esquemas com legenda textual, sem duplicar cálculos de factibilidade.
+  - Verificação: testes visuais/funcionais e i18n passam.
+- [ ] Implementar estados e cliente HTTP tipado.
+  - Ação: distinguir válido/inválido/erro de rede, invalidar resultados obsoletos e chamar a API real.
+  - Verificação: Vitest, integração, lint, type-check e build passam.
+
+## Etapa 9 — Integração e endurecimento
+
+- [ ] Verificar domínio/API/frontend em conjunto.
+  - Ação: teste browser com API real e wheel instalada, mobile/desktop, revisões de acessibilidade, responsividade e paridade `en`/`pt-BR`.
+  - Verificação: cenário válido e cenário com múltiplas violations reproduzidos sem estado travado ou overflow.
+- [ ] Auditar independência, desempenho razoável e compatibilidade retroativa.
+  - Ação: verificar ausência de conceitos de veículo/ERP, determinismo de relatório, regressões da `002` e dados sensíveis.
+  - Verificação: suites completas, testes arquiteturais e inspeção do diff passam.
+- [ ] Atualizar CI para os novos testes sem reduzir os gates existentes.
+  - Ação: garantir cobertura backend, frontend, auditoria npm, browser/wheel e governança.
+  - Verificação: configuração revisada e testes locais verdes; execução remota na Etapa 10.
+
+## Etapa 10A — Gates locais e PR
+
+- [ ] Executar suites e validadores e preparar matriz de critérios.
+  - Ação: backend, frontend, browser, build, lint, type-check, npm audit, governança, validadores local/remoto, `git diff --check` e `git fsck`.
+  - Verificação: saídas verdes e cada critério de `spec.md` tem teste/inspeção associado.
+- [ ] Publicar PR com `Closes #5`, mantendo `003` em `Em implementação`.
+  - Ação: push da branch documental/evoluída, PR para `main` e confirmação de CI iniciada.
+  - Verificação: PR referencia a issue correta e jobs foram acionados.
+
+## Etapa 10B — CI remota e encerramento
+
+- [ ] Confirmar jobs remotos e corrigir falhas antes do aceite.
+  - Ação: conferir SHA do run, jobs backend/frontend/integração/governança e reexecutar gates após correções.
+  - Verificação: CI verde para o código efetivamente publicado.
+- [ ] Verificar todos os critérios e atualizar spec, plano, índice, roadmap e issue.
+  - Ação: registrar matriz, evidência remota e sincronizar estado `Validada` somente com critérios confirmados.
+  - Verificação: links e estados coincidem; validadores local/remoto passam após a mudança.
+- [ ] Publicar evidência documental final e confirmar nova CI.
+  - Ação: criar commit documental específico, push e verificar jobs na nova SHA antes do merge.
+  - Verificação: run final verde, PR pronta com `Closes #5`.
+
+## Merge e encerramento administrativo
+
+Depois de CI final verde, fazer o merge preservando os commits por etapa. Verificar PR mergeada, issue #5 fechada pelo vínculo `Closes #5`, selecionar `main`, executar `git pull --ff-only`, confirmar árvore limpa e consultar `docs/specs.md` para a próxima capacidade elegível. Não criar issue ou arquivos futuros nessa etapa. Antes de abrir a PR, confirmar que `main` é a branch padrão do GitHub.
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+1. Abrir o editor da `002`; visualizar todos os tipos e respectivas peças.
+2. Selecionar peça não alocada; informar container 1, orientação e X/Y/Z em mm, com suportes quando elevada.
+3. Validar a composição; visualizar totais, estado e violations por peça/campo.
+4. Selecionar violation, localizar peça na tabela/planta/elevação e corrigir o placement.
+5. Alternar idioma sem perder o rascunho.
+
+### Telas e componentes
+
+- Workspace inserido na jornada existente, sem duplicar o cadastro de carga.
+- Tabela por peça e formulário numérico com orientação/suportes.
+- Lista de violations com ação de focar peça, planta X/Y e elevação X/Z em SVG não interativo.
+- Resumo global e status com anúncios acessíveis.
+
+### Estados de loading, vazio, sucesso e erro
+
+- Vazio para composição sem tipos; não alocado para peça sem posição; loading para request em curso.
+- Sucesso para composição física válida; invalidade com lista de violations; erro para falha HTTP/rede.
+- Invalidar resultado depois de editar tipo, container ou placement; descartar respostas antigas.
+
+### Contrato com a API
+
+- `POST /api/v1/compositions/validate-placements` recebe composição da `002` e placements por peça.
+- cm/kg numéricos, origem mm inteira, orientações e suportes estruturados; `200` com `valid`, placements/totais/violations; `422` para schema.
+- `Loading Order` permanece metadado, nunca fonte de coordenadas; UI não recalcula regras de domínio.
+
+### Internationalização
+
+- `en`/`pt-BR` completos com paridade de chaves, locale persistido e rascunho preservado.
+- IDs, códigos e nomes técnicos em inglês; mensagens acessíveis e instruções localizadas.
+
+### Acessibilidade e responsividade
+
+- Labels, `<fieldset>` e descrições de posição/suportes, associações `aria-describedby` às violations, foco e controle por teclado.
+- Resumo textual dos esquemas e indicação visual que não depende apenas de cor; SVG com título/descrição.
+- Tabela e painéis responsivos sem rolagem horizontal da página em 375 px e desktop.
+
+### Testes frontend
+
+- Edição por peça, suportes, orientações, quantidade e invalidação de rascunho.
+- Paridade i18n, estados, realce por violation, seleção por teclado e rótulos/announcements.
+- Integração API real, browser móvel/desktop e wheel de produção instalada.
+
+### Type-check, lint e build
+
+- `npm run type-check`, `npm run lint`, `npm test`, `npm run build` e `npm audit --audit-level=high`.
+- Backend `unittest`, governança e validadores locais/remotos; CI executa ambas as camadas e integração.
+
+### Critérios de aceite visuais e funcionais
+
+- Todas as peças são identificáveis e editáveis; violations informam o que corrigir sem ocultar a peça afetada.
+- Planta e elevação apresentam apenas placements existentes, com extents e destaque coerentes com a API.
+- Jornada funciona em `en`/`pt-BR`, teclado, viewport móvel/desktop e wheel na mesma origem.
+
+## Componentes e arquivos esperados
+
+- `backend/src/log3dloader/domain/`: referências, placements, geometria, apoio, violations e validação pura.
+- `backend/src/log3dloader/api/`: schemas, mappers, rota versionada e OpenAPI.
+- `backend/tests/unit/domain/` e `backend/tests/api/`: fixtures/contrato/arquitetura.
+- `frontend/src/`: workspace, formulário/tabela, SVGs, status, cliente tipado e i18n.
+- `frontend/src/tests/` e `frontend/tests/`: componentes, API real, browser/wheel.
+- `.github/workflows/spec-governance.yml`: gates novos sem remover os existentes.
+- `specs/003-validacao-fisica-composicao/`: spec, plan e registro de evidências REA sem dados operacionais.
+
+## Verificação final pelos critérios de aceite
+
+- [ ] Relacionar individualmente cada critério de `spec.md` a testes, evidências e resultado da CI.
+  - Ação: publicar matriz na PR e registrar evidências no plano/issue.
+  - Verificação: nenhuma caixa de `spec.md` é marcada antes da verificação correspondente; issue só é fechada após merge e confirmação remota.
