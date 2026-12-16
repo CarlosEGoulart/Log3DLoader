@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapa 10 verificada em CI, merge e encerramento administrativo posteriores.
+- **Estado:** Validada; Etapa 10 verificada, PR #6 mergeada e issue #5 fechada.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar a Etapa 10 após as Etapas 2–9; manter `003` em implementação até verificações finais e merge.
+- O usuário autorizou executar a Etapa 10 e, depois, o merge; `003` foi validada após verificações finais, merge e fechamento da issue.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -156,12 +156,12 @@
 - [x] Confirmar jobs remotos e corrigir falhas antes do aceite.
   - Ação: conferir SHA do run, jobs backend/frontend/integração/governança e reexecutar gates após correções.
   - Verificação: [run 49853258520](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853258520) `success` na SHA do código `3a3520eed0ca45fd7a38e31da9e0b8ef2bda4275`; [run 49853702731](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853702731) `success` em `d8e44f1`; [run 49854197403](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854197403) `success` em `73834051040f3aaf36df910bfb557b2e06cdb1ec`. Jobs `validate`, `backend`, `frontend`, `integration` todos `success` nos três. PR #6 aberta e issue #5 ainda aberta.
-- [ ] Verificar todos os critérios e atualizar spec, plano, índice, roadmap e issue.
+- [x] Verificar todos os critérios e atualizar spec, plano, índice, roadmap e issue.
   - Ação: registrar matriz, evidência remota e sincronizar estado `Validada` somente com critérios confirmados.
-  - Verificação: os 17 critérios de `spec.md` foram verificados localmente e em duas execuções remotas verdes; a matriz detalha cada evidência. `docs/specs.md` define `Validada` somente após PR mergeada e issue fechada: manter spec/índice/roadmap em `Em implementação` e issue aberta até a etapa administrativa posterior. Este checklist administrativo permanece pendente até o merge.
+  - Verificação: os 17 critérios foram verificados na [matriz de aceite](./matriz-aceite.md); [CI final 49854762774](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854762774) verde com quatro jobs na SHA `692580e`; PR #6 mergeada em `0dc6e4d` e issue #5 fechada automaticamente. Spec, índice e roadmap sincronizados como `Validada`; validadores local/remoto passaram e a CI da atualização documental será conferida antes de sua merge.
 - [x] Publicar evidência documental final e confirmar nova CI.
   - Ação: criar commit documental específico, push e verificar jobs na nova SHA antes do merge.
-  - Verificação: commit documental `7383405` publicado; [run 49854197403](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854197403) `success`, quatro jobs verdes na SHA publicada e PR #6 com `Closes #5`, base `main` e título UTF-8 confirmado pela API. Este checklist é marcado após a CI desse commit; a SHA da presente atualização deve repetir os gates e será confirmada antes do merge.
+  - Verificação: commit documental `7383405` publicado; [run 49854197403](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854197403) `success` e [run final 49854762774](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854762774) `success` na SHA `692580e`, ambos com quatro jobs verdes. PR #6 com `Closes #5`, base `main`, merge concluído.
 
 ## Merge e encerramento administrativo
 
@@ -236,6 +236,6 @@ Depois de CI final verde, fazer o merge preservando os commits por etapa. Verifi
 
 ## Verificação final pelos critérios de aceite
 
-- [ ] Relacionar individualmente cada critério de `spec.md` a testes, evidências e resultado da CI.
+- [x] Relacionar individualmente cada critério de `spec.md` a testes, evidências e resultado da CI.
   - Ação: publicar matriz na PR e registrar evidências no plano/issue.
-  - Verificação: nenhuma caixa de `spec.md` é marcada antes da verificação correspondente; issue só é fechada após merge e confirmação remota.
+  - Verificação: os 17 critérios foram relacionados individualmente em `matriz-aceite.md` e marcados após verificação; [run final 49854762774](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854762774) verde; PR #6 mergeada e issue #5 fechada pelo vínculo `Closes #5`.
