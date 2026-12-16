@@ -89,6 +89,7 @@ def build_issue_body(
     acceptance_criteria: list[str],
     artifacts: list[str],
     dependencies: str,
+    frontend_delivery: str = "",
 ) -> str:
     sections = [
         ISSUE_MARKER.format(spec_id=spec_id),
@@ -106,6 +107,15 @@ def build_issue_body(
     sections.extend(f"- `{item}`" for item in artifacts)
     sections.append("## Dependências")
     sections.append(dependencies.strip() or "Nenhuma.")
+    sections.append("## Entrega frontend da vertical slice")
+    if frontend_delivery.strip():
+        sections.append(frontend_delivery.strip())
+    elif spec_id != "001":
+        sections.append(
+            "A interface frontend executável correspondente é parte desta mesma especificação."
+        )
+    else:
+        sections.append("Não aplicável à especificação bootstrap.")
     sections.append("## Resultado da verificação")
     sections.append("A ser preenchido durante a execução e na PR.")
     return "\n\n".join(sections) + "\n"
@@ -122,6 +132,25 @@ def find_existing_issue(issues: list[dict[str, Any]], spec_id: str) -> dict[str,
     return None
 
 
+def update_existing_issue(
+    *,
+    transport: Transport,
+    issue_number: int,
+    spec_id: str,
+    title: str,
+    body: str,
+) -> dict[str, Any]:
+    response = transport.request(
+        "PATCH",
+        f"/issues/{issue_number}",
+        {"title": f"[SPEC {spec_id}] {title}", "body": body},
+    )
+    payload = response.json()
+    if not isinstance(payload, dict) or "number" not in payload:
+        raise RuntimeError("GitHub did not return the updated issue number.")
+    return payload
+
+
 def create_or_reuse_issue(
     *,
     transport: Transport,
@@ -134,12 +163,12 @@ def create_or_reuse_issue(
     acceptance_criteria: list[str],
     artifacts: list[str],
     dependencies: str,
+    frontend_delivery: str = "",
+    update_existing: bool = False,
 ) -> dict[str, Any]:
     listed = transport.request("GET", "/issues?state=all&per_page=100")
     issues = listed.json() if isinstance(listed.json(), list) else []
     existing = find_existing_issue(issues, spec_id)
-    if existing:
-        return existing
 
     body = build_issue_body(
         spec_id=spec_id,
@@ -150,7 +179,19 @@ def create_or_reuse_issue(
         acceptance_criteria=acceptance_criteria,
         artifacts=artifacts,
         dependencies=dependencies,
+        frontend_delivery=frontend_delivery,
     )
+    if existing:
+        if not update_existing:
+            return existing
+        return update_existing_issue(
+            transport=transport,
+            issue_number=int(existing["number"]),
+            spec_id=spec_id,
+            title=title,
+            body=body,
+        )
+
     created = transport.request(
         "POST",
         "/issues",
@@ -194,6 +235,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--acceptance-criterion", action="append", default=[])
     parser.add_argument("--artifact", action="append", default=[])
     parser.add_argument("--dependencies", default="")
+    parser.add_argument(
+        "--frontend-delivery",
+        default="",
+        help="Frontend executável incluído na própria vertical slice.",
+    )
+    parser.add_argument(
+        "--update-existing",
+        action="store_true",
+        help="Atualiza a issue canônica existente sem duplicá-la.",
+    )
     return parser.parse_args(argv)
 
 
@@ -215,6 +266,8 @@ def main(argv: list[str] | None = None) -> int:
         acceptance_criteria=args.acceptance_criterion,
         artifacts=args.artifact,
         dependencies=args.dependencies,
+        frontend_delivery=args.frontend_delivery,
+        update_existing=args.update_existing,
     )
     print(json.dumps({"number": issue["number"], "url": issue["html_url"]}, ensure_ascii=False))
     return 0

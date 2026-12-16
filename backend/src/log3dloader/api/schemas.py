@@ -1,0 +1,116 @@
+"""HTTP request and response schemas for the Log3DLoader API."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
+
+from log3dloader.domain.orientation import Orientation
+
+
+ExactDecimal = Annotated[
+    Decimal,
+    PlainSerializer(lambda value: format(value, "f"), return_type=str, when_used="json"),
+]
+
+
+class ApiModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ContainerTemplateRequest(ApiModel):
+    id: str = Field(min_length=1, max_length=100)
+    length_cm: Decimal = Field(gt=0, le=1_000_000)
+    width_cm: Decimal = Field(gt=0, le=1_000_000)
+    height_cm: Decimal = Field(gt=0, le=1_000_000)
+    max_payload_kg: Decimal = Field(ge=0, le=10_000_000)
+
+
+class CargoItemRequest(ApiModel):
+    id: str = Field(min_length=1, max_length=100)
+    length_cm: Decimal = Field(gt=0, le=1_000_000)
+    width_cm: Decimal = Field(gt=0, le=1_000_000)
+    height_cm: Decimal = Field(gt=0, le=1_000_000)
+    unit_weight_kg: Decimal = Field(ge=0, le=10_000_000)
+    quantity: int = Field(ge=1, le=1_000_000)
+    allowed_orientations: list[Orientation] = Field(min_length=1, max_length=6)
+    allow_items_above: bool = False
+    allow_items_below: bool = False
+    loading_order: int = Field(ge=1, le=1_000_000)
+
+
+class CompositionRequest(ApiModel):
+    container_template: ContainerTemplateRequest
+    cargo_items: list[CargoItemRequest] = Field(max_length=1000)
+
+    @field_validator("cargo_items")
+    @classmethod
+    def require_unique_identifiers(
+        cls,
+        cargo_items: list[CargoItemRequest],
+    ) -> list[CargoItemRequest]:
+        identifiers = [item.id for item in cargo_items]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("cargo item identifiers must be unique")
+        return cargo_items
+
+
+class ContainerTemplateResponse(ApiModel):
+    id: str
+    length_cm: ExactDecimal
+    width_cm: ExactDecimal
+    height_cm: ExactDecimal
+    max_payload_kg: ExactDecimal
+
+
+class OrientationDimensionsResponse(ApiModel):
+    orientation: Orientation
+    x_mm: int
+    y_mm: int
+    z_mm: int
+
+
+class CargoItemResponse(ApiModel):
+    id: str
+    length_cm: ExactDecimal
+    width_cm: ExactDecimal
+    height_cm: ExactDecimal
+    unit_weight_kg: ExactDecimal
+    quantity: int
+    allowed_orientations: list[Orientation]
+    allow_items_above: bool
+    allow_items_below: bool
+    loading_order: int
+    orientation_dimensions: list[OrientationDimensionsResponse]
+
+
+class CompositionTotalsResponse(ApiModel):
+    cargo_type_count: int
+    piece_count: int
+    total_weight_kg: ExactDecimal
+    total_volume_cm3: ExactDecimal
+
+
+class CompositionResponse(ApiModel):
+    container_template: ContainerTemplateResponse
+    cargo_items: list[CargoItemResponse]
+    totals: CompositionTotalsResponse
+
+
+class HealthResponse(ApiModel):
+    status: str
+    version: str
+
+
+class ApiErrorDetail(ApiModel):
+    field: str
+    code: str
+    reason: str
+    value: object | None = None
+
+
+class ApiErrorResponse(ApiModel):
+    error: str
+    details: list[ApiErrorDetail]

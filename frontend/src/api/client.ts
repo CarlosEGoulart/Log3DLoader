@@ -1,0 +1,58 @@
+import {
+  ApiError,
+  type ApiErrorDetail,
+  type CargoItem,
+  type ContainerTemplate,
+  type ValidatedComposition,
+  type ValidatedContainerTemplate,
+} from "./types";
+
+interface ErrorPayload {
+  error?: string;
+  details?: ApiErrorDetail[];
+}
+
+async function parseError(response: Response): Promise<ApiError> {
+  const fallback = `Request failed with status ${response.status}`;
+  let code = "unknown_api_error";
+  let details: ApiErrorDetail[] = [];
+  try {
+    const payload = (await response.json()) as ErrorPayload;
+    code = payload.error ?? code;
+    details = payload.details ?? [];
+    return new ApiError(code, code, details);
+  } catch {
+    return new ApiError(code, fallback, details);
+  }
+}
+
+export async function validateContainerTemplate(
+  payload: ContainerTemplate,
+  signal?: AbortSignal,
+): Promise<ValidatedContainerTemplate> {
+  const response = await fetch("/api/v1/container-templates/validate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as ValidatedContainerTemplate;
+}
+
+export async function validateComposition(
+  payload: {
+    container_template: ContainerTemplate;
+    cargo_items: CargoItem[];
+  },
+  signal?: AbortSignal,
+): Promise<ValidatedComposition> {
+  const response = await fetch("/api/v1/compositions/validate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as ValidatedComposition;
+}

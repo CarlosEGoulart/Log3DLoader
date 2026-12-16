@@ -43,7 +43,24 @@ Uma issue existente deve ser reutilizada; nunca crie duplicatas e nunca reutiliz
 - etapas ordenadas em checklist;
 - ação concreta e forma de verificação por tarefa;
 - componentes e arquivos esperados;
+- estratégia de commits atômicos por etapa;
+- plano de execução frontend da própria vertical slice;
 - verificação final pelos critérios de aceite.
+
+## 3.1 Planejar a vertical slice
+
+Cada especificação, exceto a bootstrap `001`, deve entregar a própria capacidade de ponta a ponta:
+
+1. domínio e regras necessários;
+2. backend e API quando aplicáveis;
+3. interface frontend executável e integrada;
+4. estados de loading, vazio, sucesso e erro;
+5. internacionalização `en`/`pt-BR`;
+6. acessibilidade e responsividade;
+7. testes das camadas backend e frontend;
+8. lint, type-check, build e CI das duas camadas.
+
+O `plan.md` deve conter uma seção `Plano de execução frontend` com jornada do usuário, telas e componentes, estados, contrato com a API, internacionalização, acessibilidade e responsividade, testes frontend, type-check/lint/build e critérios visuais e funcionais. Também deve conter uma seção `Estratégia de commits` que associe cada etapa concluída a um commit atômico, proíba o uso de `git add -A` e determine a atualização do checklist somente após a verificação. Uma spec posterior pode evoluir uma tela existente, mas não pode adiar a primeira versão funcional da interface que pertence à sua própria capacidade.
 
 ## 4. Obter aprovação
 
@@ -57,6 +74,7 @@ Apresente o escopo, as decisões, os riscos e os critérios de aceite. Somente a
 4. Execute o teste até passar.
 5. Refatore sem alterar o comportamento.
 6. Execute a suíte completa.
+7. Conclua e verifique uma etapa do plano por vez e crie um commit atômico com caminhos explícitos; nunca agrupe etapas não concluídas com `git add -A`.
 
 ## 6. Verificar e publicar
 
@@ -64,10 +82,17 @@ Apresente o escopo, as decisões, os riscos e os critérios de aceite. Somente a
 2. Execute o validador de specs, o validador remoto de issues e a suíte de testes.
 3. Verifique cada critério de aceite individualmente.
 4. Atualize `specs/README.md` para `Validada` somente após todas as verificações.
-5. Abra uma PR vinculada à issue usando `Closes #N` no corpo ou título.
-6. Após a merge, execute checkout de `main`, pull e confirme a árvore limpa.
-7. Confirme que a issue foi fechada pelo merge da PR.
+5. Execute a suíte backend, a suíte frontend, lint, type-check e build aplicáveis à spec.
+6. Abra uma PR vinculada à issue usando `Closes #N` no corpo ou título.
+7. Após a merge, execute checkout de `main`, pull e confirme a árvore limpa.
+8. Confirme que a issue foi fechada pelo merge da PR.
 
-## 8. Avançar
+## 7. Avançar
 
-Inicie somente a próxima especificação depois da merge, da atualização de `main` e do fechamento da issue anterior. A issue e a spec `002` não devem ser criadas antecipadamente.
+1. Depois da merge, execute checkout de `main`, pull e confirme que a árvore está limpa.
+2. Consulte `docs/specs.md` e escolha a primeira capacidade **Planejada** cujas dependências estejam **Validadas**.
+3. Atualize o estado da spec concluída no roadmap e no índice canônico.
+4. Inicie a entrevista guiada da capacidade escolhida; não crie issue, `spec.md` ou `plan.md` antes da aprovação explícita.
+5. Após a aprovação, crie a issue real e execute o ciclo SDD integral para aquela capacidade.
+
+O roadmap é contexto e lista de trabalho, não um mecanismo de criação antecipada. Uma issue e uma spec podem existir somente depois de definido e aprovado o trabalho correspondente.

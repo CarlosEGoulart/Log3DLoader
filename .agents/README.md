@@ -7,7 +7,7 @@ Este diretório contém as instruções e ferramentas reutilizáveis do ciclo de
 - `fluxo-sdd.md`: procedimento de entrevista, aprovação, TDD, validação, PR e encerramento.
 - `templates/spec-template.md`: modelo obrigatório de especificação.
 - `templates/plan-template.md`: modelo obrigatório do plano executável.
-- `scripts/validate_specs.py`: valida a issue única e a rastreabilidade entre índice, spec e plan.
+- `scripts/validate_specs.py`: valida a issue única, a rastreabilidade entre índice, spec e plan, o plano frontend e a estratégia de commits atômicos.
 - `scripts/validate_issue_links.py`: confirma no GitHub que a issue referenciada existe e identifica a spec pelo título e marcador.
 - `scripts/create_spec_issue.py`: cria ou reutiliza idempotentemente a issue canônica de uma spec.
 - `tests/`: testes do mecanismo de governança e da skill importada.
