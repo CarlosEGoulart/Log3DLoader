@@ -2,7 +2,7 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **PR:** [#6](https://github.com/CarlosEGoulart/Log3DLoader/pull/6), `Closes #5`
-- **Estado desta matriz:** verificações locais completas; CI de código [49853258520](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853258520) verde na SHA `3a3520eed0ca45fd7a38e31da9e0b8ef2bda4275` e CI documental [49853702731](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853702731) verde na SHA `d8e44f14fcacccde6285161f3a02157accde684b`. Os quatro jobs (`validate`, `backend`, `frontend`, `integration`) passaram nas duas execuções; a CI desta atualização documental e o merge ainda serão confirmados. Esta matriz não atribui às evidências REA regras físicas próprias do projeto.
+- **Estado desta matriz:** verificações locais completas; CI de código [49853258520](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853258520) verde na SHA `3a3520e`, CI documental [49853702731](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49853702731) verde em `d8e44f1` e [49854197403](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854197403) verde em `73834051040f3aaf36df910bfb557b2e06cdb1ec`. Os quatro jobs (`validate`, `backend`, `frontend`, `integration`) passaram nas três execuções; confirmar também a SHA desta última atualização documental antes do merge. Esta matriz não atribui às evidências REA regras físicas próprias do projeto.
 
 | Critério de `spec.md` (ordem) | Evidência executada | Resultado local |
 |---|---|---|
@@ -22,6 +22,6 @@
 | 14. Vazio/loading/sucesso/inválido/erro, teclado, mobile | `PhysicalWorkspace.test.tsx`: estados/teclado; `test_browser_smoke.py`: teclado, ausência de overflow e mobile/desktop | Passou |
 | 15. API real como autoridade, concorrência e wheel | `PhysicalWorkspace.test.tsx`: descarte de resposta obsoleta; `test_browser_smoke.py`: 5 testes com FastAPI e wheel instalada fora da árvore | Passou |
 | 16. REA com cobertura/limites | [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md): `ev_8fb2a9d0c967b8436e1f13ee15b8ec109a126731db6f0aa69a689a3817281741` (peso observado), `ev_c8389377d8bfb0c86d6f7cf9fa80395ebc2dbe926fc6c6ff17609f369be67110` (clique não conclusivo); overrides/drag desconhecidos | Revisão documental passou |
-| 17. Suítes, gates e CI remota | Backend **91**, Vitest **34**, browser/wheel **5**, governança **35**, lint/type-check/build, npm audit **0 vulnerabilidades**, validadores local/remoto e `git fsck --no-reflogs` (exit 0; objetos pendentes inofensivos); runs **49853258520** e **49853702731**, cada um 4/4 jobs verdes | Local e duas CI remotas passaram; revalidar a SHA final desta documentação |
+| 17. Suítes, gates e CI remota | Backend **91**, Vitest **34**, browser/wheel **5**, governança **35**, lint/type-check/build, npm audit **0 vulnerabilidades**, validadores local/remoto e `git fsck --no-reflogs` (exit 0; objetos pendentes inofensivos); runs **49853258520**, **49853702731** e **49854197403**, cada um 4/4 jobs verdes | Local e três CI remotas passaram; revalidar a SHA final desta documentação |
 
 Os testes de domínio/API e browser executaram localmente e na CI de código. O estado do roadmap permanece **Em implementação** até merge e fechamento automático da issue, conforme `docs/specs.md`.
