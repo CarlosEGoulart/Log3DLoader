@@ -17,7 +17,7 @@ Este diretório é a fonte canônica das especificações materializadas do Log3
 | # | Issue | Especificação | Objetivo | Dependências | spec.md | plan.md | Estado |
 |---|-------|---------------|----------|--------------|---------|---------|-------|
 | 001 | [#1](https://github.com/CarlosEGoulart/Log3DLoader/issues/1) | [001-estrutura-AGENTS](./001-estrutura-AGENTS/) | Estabelecer a governança SDD/TDD, a rastreabilidade por issue e a skill REA portátil | — | [spec.md](./001-estrutura-AGENTS/spec.md) | [plan.md](./001-estrutura-AGENTS/plan.md) | Validada |
-| 002 | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | [002-editor-cargas-containers](./002-editor-cargas-containers/) | Entregar o editor vertical inicial de cargas e containers com domínio, API e frontend | 001 | [spec.md](./002-editor-cargas-containers/spec.md) | [plan.md](./002-editor-cargas-containers/plan.md) | Em implementação |
+| 002 | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | [002-editor-cargas-containers](./002-editor-cargas-containers/) | Entregar o editor vertical inicial de cargas e containers com domínio, API e frontend | 001 | [spec.md](./002-editor-cargas-containers/spec.md) | [plan.md](./002-editor-cargas-containers/plan.md) | Validada |
 
 ## Regras do índice
 

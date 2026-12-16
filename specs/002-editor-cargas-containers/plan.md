@@ -258,18 +258,18 @@ A suíte backend usará `unittest` e Python da biblioteca padrão. A suíte fron
 
 ## Etapa 10B — CI remota e estado validado
 
-- [ ] Confirmar a CI remota da PR.
+- [x] Confirmar a CI remota da PR.
   - Ação: aguardar a execução dos jobs da PR e investigar qualquer falha.
-  - Verificação: o check obrigatório termina com status `success`.
-- [ ] Atualizar a spec, o plano, o índice e o roadmap.
+  - Verificação: run [49783085098](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49783085098) do commit `5478459` terminou `success` com os jobs `validate`, `backend`, `frontend` e `integration` aprovados.
+- [x] Atualizar a spec, o plano, o índice e o roadmap.
   - Ação: marcar os critérios verificados e alterar `002` para `Validada` de modo consistente.
-  - Verificação: `specs/README.md`, `spec.md`, `plan.md` e `docs/specs.md` refletem o mesmo estado.
-- [ ] Atualizar o resultado na issue canônica.
+  - Verificação: os critérios de `spec.md` e os estados da spec, índice e roadmap estão `Validada` após CI verde; validação local e remota reexecutada antes do commit de evidência. O merge/fechamento será confirmado posteriormente.
+- [x] Atualizar o resultado na issue canônica.
   - Ação: preencher a matriz de verificação e o resultado da verificação sem alterar a identidade da issue.
-  - Verificação: a issue `#3` contém a evidência final e continua vinculada à spec.
-- [ ] Fechar a verificação final pelos critérios de aceite.
+  - Verificação: a [issue #3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) manteve o marcador `002`, registrou seus oito critérios e o link do run verde e permanece aberta até o merge da PR #4.
+- [x] Fechar a verificação final pelos critérios de aceite.
   - Ação: registrar no plano a matriz final de critérios e a aprovação explícita.
-  - Verificação: todos os critérios de `spec.md` estão marcados e a spec pode assumir o estado `Validada`.
+  - Verificação: 27 critérios de `spec.md` marcados somente após a CI remota verde; matriz final neste plano e na PR #4; todas as suítes locais, wheel isolada, validadores e auditoria passaram.
 - [ ] Publicar a evidência final e fazer o merge.
   - Ação: publicar o commit final, aguardar a nova CI e fazer o merge da PR.
   - Verificação: a PR está mergeada e a issue `#3` foi fechada pelo merge.
@@ -428,6 +428,21 @@ specs/
 
 ## Verificação final pelos critérios de aceite
 
-- [ ] Verificar individualmente todos os critérios de `spec.md`.
+| Critérios de `spec.md` | Evidência |
+|---|---|
+| 1–2 — seis orientações e permutações golden | `backend/tests/unit/domain/test_orientation.py` |
+| 3–5 — carga, quantidade, empilhamento imutável | `backend/tests/unit/domain/test_cargo.py` |
+| 6–7 — template e container imutáveis | `backend/tests/unit/domain/test_container.py` |
+| 8 — conversões exatas cm/kg ↔ mm/g | `backend/tests/unit/domain/test_units.py`; API e browser com `77.5 cm`/`0.125 kg` |
+| 9 — totais derivados | `backend/tests/unit/domain/test_composition.py`; teste de composição HTTP |
+| 10–12 — fronteira do core e nomes ingleses | `backend/tests/unit/domain/test_architecture.py`; inspeção dos modelos e rotas |
+| 13–17 — health, endpoints, decimais e erros 422 | `backend/tests/api/test_compositions.py`, inclusive paths aninhados e OpenAPI |
+| 18–22 — edição, idiomas, estados e matriz | `frontend/src/tests/App.test.tsx` e smoke de browser contra API real |
+| 23 — teclado e ausência de overflow móvel | Vitest e `frontend/tests/test_browser_smoke.py` em 375×812/1280×800 |
+| 24 — wheel instalada e mesma origem | `test_production_backend_serves_ui_assets_and_api_together` |
+| 25–26 — roadmap e governança | `docs/specs.md`, template, validador e 35 testes de governança |
+| 27 — gates completos | Gates locais aprovados na Etapa 10A; quatro jobs verdes no [run 49783085098](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49783085098) da PR #4. |
+
+- [x] Verificar individualmente todos os critérios de `spec.md`.
   - Ação: executar a matriz de critérios documentada no relatório de verificação da PR.
-  - Verificação: cada critério possui evidência objetiva e aprovação explícita.
+  - Verificação: cada um dos 27 critérios possui evidência objetiva na matriz acima e na PR #4; `spec.md` registra o aceite após o run remoto verde. O commit final de documentação passará por nova CI antes do merge.

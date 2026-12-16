@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3)
-- **Estado:** Em implementação
+- **Estado:** Validada
 
 ## Objetivo
 
@@ -194,30 +194,30 @@ Nenhuma. Questões de solver, LIFO, planilha, persistência, visualização 3D, 
 
 ## Critérios de aceite
 
-- [ ] `Orientation` contém exatamente as seis orientações canônicas.
-- [ ] A tabela dimensional passa integralmente em testes golden com dimensões assimétricas.
-- [ ] `CargoItem` rejeita identificadores vazios, grandezas não inteiras, dimensões ou peso unitário inválidos, quantidade inválida, orientação vazia e `loading_order` inválido.
-- [ ] `CargoItem` representa corretamente um tipo com N peças físicas idênticas.
-- [ ] Os controles `allow_items_above` e `allow_items_below` são independentes e imutáveis.
-- [ ] `ContainerTemplate` aceita somente identificador, dimensões e payload válidos.
-- [ ] `Container` mantém índice e template imutáveis e começa em `1`.
-- [ ] Conversões cm/kg ↔ mm/g são exatas e os casos fracionários não representáveis são rejeitados.
-- [ ] A composição validada expõe totais de tipos, peças, peso e volume.
-- [ ] Nenhum modelo, campo, rota ou texto do core menciona veículo, caminhão ou van.
-- [ ] O domínio não importa FastAPI, React, Cargoloader, componentes de ERP ou solver.
-- [ ] Todas as entidades expõem somente nomenclatura inglesa.
-- [ ] `GET /api/v1/health` responde com sucesso.
-- [ ] `POST /api/v1/container-templates/validate` canonicaliza um container e devolve seus decimais exatos como strings.
-- [ ] `POST /api/v1/compositions/validate` canonicaliza uma composição válida e devolve totais.
-- [ ] O contrato HTTP envia centímetros e quilogramas como números JSON e devolve decimais canônicos exatos como strings.
-- [ ] A API devolve erros estruturados e status `422` para uma composição inválida.
-- [ ] O frontend executa a jornada de configuração de container e cargas contra a API real.
-- [ ] O frontend permite adicionar, editar e remover um tipo de carga com quantidade.
-- [ ] O frontend exibe totais e matriz dimensional completa das orientações permitidas.
-- [ ] O frontend alterna integralmente entre `en` e `pt-BR`.
-- [ ] O frontend apresenta estados acessíveis e distintos de carregamento, vazio, sucesso e erro para container e composição.
-- [ ] Os controles principais possuem rótulos acessíveis, podem ser operados por teclado e o layout não exige rolagem horizontal no viewport móvel.
-- [ ] A wheel Python instalada contém o frontend de produção e a aplicação serve a interface e a API na mesma origem.
-- [ ] `docs/specs.md` contém o roadmap completo e a interface frontend de cada capacidade futura.
-- [ ] O template e o validador obrigam uma seção de execução frontend e uma estratégia de commits atômicos em cada nova spec, exceto `001`.
-- [ ] A suíte backend, a suíte frontend, a integração real, o smoke de browser, a suíte de governança, os validadores local e remoto, a CI e as verificações Git passam.
+- [x] `Orientation` contém exatamente as seis orientações canônicas.
+- [x] A tabela dimensional passa integralmente em testes golden com dimensões assimétricas.
+- [x] `CargoItem` rejeita identificadores vazios, grandezas não inteiras, dimensões ou peso unitário inválidos, quantidade inválida, orientação vazia e `loading_order` inválido.
+- [x] `CargoItem` representa corretamente um tipo com N peças físicas idênticas.
+- [x] Os controles `allow_items_above` e `allow_items_below` são independentes e imutáveis.
+- [x] `ContainerTemplate` aceita somente identificador, dimensões e payload válidos.
+- [x] `Container` mantém índice e template imutáveis e começa em `1`.
+- [x] Conversões cm/kg ↔ mm/g são exatas e os casos fracionários não representáveis são rejeitados.
+- [x] A composição validada expõe totais de tipos, peças, peso e volume.
+- [x] Nenhum modelo, campo, rota ou texto do core menciona veículo, caminhão ou van.
+- [x] O domínio não importa FastAPI, React, Cargoloader, componentes de ERP ou solver.
+- [x] Todas as entidades expõem somente nomenclatura inglesa.
+- [x] `GET /api/v1/health` responde com sucesso.
+- [x] `POST /api/v1/container-templates/validate` canonicaliza um container e devolve seus decimais exatos como strings.
+- [x] `POST /api/v1/compositions/validate` canonicaliza uma composição válida e devolve totais.
+- [x] O contrato HTTP envia centímetros e quilogramas como números JSON e devolve decimais canônicos exatos como strings.
+- [x] A API devolve erros estruturados e status `422` para uma composição inválida.
+- [x] O frontend executa a jornada de configuração de container e cargas contra a API real.
+- [x] O frontend permite adicionar, editar e remover um tipo de carga com quantidade.
+- [x] O frontend exibe totais e matriz dimensional completa das orientações permitidas.
+- [x] O frontend alterna integralmente entre `en` e `pt-BR`.
+- [x] O frontend apresenta estados acessíveis e distintos de carregamento, vazio, sucesso e erro para container e composição.
+- [x] Os controles principais possuem rótulos acessíveis, podem ser operados por teclado e o layout não exige rolagem horizontal no viewport móvel.
+- [x] A wheel Python instalada contém o frontend de produção e a aplicação serve a interface e a API na mesma origem.
+- [x] `docs/specs.md` contém o roadmap completo e a interface frontend de cada capacidade futura.
+- [x] O template e o validador obrigam uma seção de execução frontend e uma estratégia de commits atômicos em cada nova spec, exceto `001`.
+- [x] A suíte backend, a suíte frontend, a integração real, o smoke de browser, a suíte de governança, os validadores local e remoto, a CI e as verificações Git passam.

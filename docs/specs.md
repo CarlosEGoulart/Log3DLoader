@@ -46,7 +46,7 @@ Uma spec posterior pode evoluir uma tela já entregue, mas deve incluir a primei
 
 | Spec | Estado | Issue | Capacidade | Dependências | Entrega backend/API | Frontend incluído na própria spec | Foco REA obrigatório |
 |---|---|---|---|---|---|---|---|
-| `002` | Em implementação | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | Editor inicial de cargas e containers | `001` | Domínio, API de validação e totais | Fundação React/TypeScript, formulário de container e cadastro manual de cargas | Editor de carga, grandezas e limitações da análise estática |
+| `002` | Validada | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | Editor inicial de cargas e containers | `001` | Domínio, API de validação e totais | Fundação React/TypeScript, formulário de container e cadastro manual de cargas | Editor de carga, grandezas e limitações da análise estática |
 | `003` | Planejada | — | Validação física de uma composição | `002` | Bounds, colisão, apoio, payload, empilhamento e ciclos | Painel de diagnósticos e workspace de composição validada | Overrides, drag e erros de factibilidade |
 | `004` | Planejada | — | Semântica LIFO por grupo de parada | `002`, `003` | Regras de dependência e descarga por `Loading Order` | Controle de grupo de parada, edição e avisos de dependência | Controle LIFO e `stop_group` |
 | `005` | Planejada | — | Solver alocador inicial determinístico | `002`–`004` | Packing inicial factível em `1..N` containers idênticos | Ação **Run packing**, progresso, resultado por container e métricas | Fluxo Pack, `/api/pack` e tie-breaking observável |
