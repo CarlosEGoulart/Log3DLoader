@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
-- **Estado:** Aprovada
+- **Estado:** Em implementação
 
 ## Objetivo
 
@@ -47,7 +47,9 @@ A spec `002` entregou `CargoItem` com quantidade, seis orientações canônicas,
 - Investigar especificamente overrides, drag e erros de factibilidade do oracle com a skill REA antes de afirmar correspondências. Registrar Evidence IDs, alvo, cobertura e limitações como **observado**, **inferido** e **desconhecido**.
 - **Observado em `002`:** o editor do oracle apresenta campos de carga e a ação de adicionar item (`ev_aa663974f09fd08db3505700fea3022135db526f7764d625f9828e654976df4f`, `ev_6b1f3daf6a1e8830322357c8f59e606b913470be23b8bcb2b13a5eab5acc9855`); isso não estabelece a semântica de validação física.
 - **Inferido:** não se infere algoritmo nem política de apoio do oracle a partir da tela de cadastro.
-- **Desconhecido até a investigação da `003`:** cobertura do comportamento de overrides/drag, formato dos erros e semântica de suporte do oracle. A política do core abaixo é própria, não uma promessa de compatibilidade.
+- **Observado na Etapa 2:** em um caso sintético, o oracle retornou HTTP 200 e `OVERWEIGHT_ITEM` para uma peça de 2.000 kg em container de 1.200 kg; a UI exibiu o motivo e a peça não alocada (`ev_8fb2a9d0c967b8436e1f13ee15b8ec109a126731db6f0aa69a689a3817281741`, `ev_76f214912da61c1c2874ad74644c668b190900337d82978b30ff20e50790582f`).
+- **Inferido:** a apresentação de diagnósticos por peça pode inspirar a UI, mas não prova correspondência de regras, contrato ou códigos.
+- **Desconhecido após a Etapa 2:** overrides, drag no canvas, erros geométricos e semântica de suporte. Um clique no centro do canvas não selecionou a peça no cenário observado (`ev_c8389377d8bfb0c86d6f7cf9fa80395ebc2dbe926fc6c6ff17609f369be67110`); isso não demonstra ausência do recurso. Alvo, cobertura, comparação e limitações constam de [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md). A política do core abaixo é própria, não uma promessa de compatibilidade.
 
 ## Fora de escopo
 
@@ -107,12 +109,12 @@ A spec `002` entregou `CargoItem` com quantidade, seis orientações canônicas,
 
 ## Decisões pendentes
 
-- Nenhuma política geométrica bloqueia a materialização. O comportamento exato do oracle permanece desconhecido até a etapa REA e não substituirá as políticas confirmadas sem nova aprovação.
-- O plano materializado e esta spec aguardam revisão do usuário antes de iniciar código; a aprovação desta rodada autorizou apenas a criação da issue e dos documentos.
+- Nenhuma política geométrica bloqueia o planejamento. As lacunas da investigação REA em overrides e drag não substituirão as políticas confirmadas sem nova aprovação.
+- O usuário autorizou a execução da Etapa 2, não a escrita de testes/código das Etapas 3 em diante.
 
 ## Perguntas em aberto
 
-- A investigação REA encontrará evidência verificável para overrides, drag e erros de factibilidade? Caso contrário, registrar cobertura parcial ou ausência, sem inferir equivalência.
+- Com acesso e fluxo adequados, será possível observar overrides e drag futuramente? Permanecem desconhecidos nesta etapa; somente um erro de factibilidade por peso foi observado.
 
 ## Critérios de aceite
 

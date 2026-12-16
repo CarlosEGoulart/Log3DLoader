@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Aprovada para planejamento documental; implementação aguarda aprovação explícita desta versão de `spec.md` e `plan.md`.
+- **Estado:** Em implementação; Etapa 2 autorizada, Etapas 3 em diante aguardam pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- Confirmação explícita do usuário para **implementar** este plano materializado antes da Etapa 2; a aprovação inicial autorizou somente materializar issue e documentos.
+- O usuário autorizou executar a Etapa 2 após a materialização; não antecipar as Etapas 3 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -48,12 +48,12 @@
 
 ## Etapa 2 — Investigação REA e baseline da capacidade
 
-- [ ] Investigar overrides, drag e erros de factibilidade no oracle quando o alvo estiver disponível.
+- [x] Investigar overrides, drag e erros de factibilidade no oracle quando o alvo estiver disponível.
   - Ação: carregar a skill REA, delimitar alvo e tempo, observar somente comportamento realmente acessível; registrar Evidence IDs, cobertura e limitações.
-  - Verificação: registro separa observado, inferido e desconhecido; análise estática não é tratada como execução.
-- [ ] Confirmar diferenças entre oracle e política própria da `003`.
+  - Verificação: [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md) identifica os cenários de runtime público, Evidence IDs e cobertura parcial: peso acima do payload observado (`ev_8fb2a9d0c967b8436e1f13ee15b8ec109a126731db6f0aa69a689a3817281741`, `ev_76f214912da61c1c2874ad74644c668b190900337d82978b30ff20e50790582f`); canvas observado e click sem seleção (`ev_0ec063c4db328cf47ecb32df080499a7fe469eb27dad197d6ac98ec1b4bdf508`, `ev_c8389377d8bfb0c86d6f7cf9fa80395ebc2dbe926fc6c6ff17609f369be67110`); overrides e drag permanecem desconhecidos. Bundle REA exportado fora do Git.
+- [x] Confirmar diferenças entre oracle e política própria da `003`.
   - Ação: comparar somente comportamentos sustentados pelas evidências; não incorporar regra operacional ou pacote externo ao core.
-  - Verificação: `spec.md` aponta evidências reproduzíveis ou limitações e não declara compatibilidade não observada.
+  - Verificação: tabela comparativa no relatório separa observado/inferido/desconhecido; `spec.md` registra IDs e limitações. A política própria de apoio integral, placements manuais e violations não é atribuída ao oracle. Validadores local/remoto e 35 testes de governança aprovados após a documentação.
 
 ## Etapa 3 — Testes RED do domínio físico
 
