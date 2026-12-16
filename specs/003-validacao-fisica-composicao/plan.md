@@ -4,13 +4,13 @@
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
 - **Especificação:** `specs/003-validacao-fisica-composicao/spec.md`
-- **Estado:** Em implementação; Etapas 2–5 autorizadas, Etapa 6 em diante aguarda pedido explícito.
+- **Estado:** Em implementação; Etapas 2–6 autorizadas, Etapa 7 em diante aguarda pedido explícito.
 
 ## Pré-requisitos
 
 - `002` validada, PR mergeada, issue #3 fechada e `main` limpa.
 - Issue #5 criada antes de `spec.md` e `plan.md`; branch `feat/003-validacao-fisica-composicao` criada a partir de `main`.
-- O usuário autorizou executar as Etapas 2–5 após a materialização; não antecipar as Etapas 6 em diante.
+- O usuário autorizou executar as Etapas 2–6 após a materialização; não antecipar as Etapas 7 em diante.
 - Disponibilidade do oracle/artefato para REA ou registro explícito da limitação; não assumir política do oracle como regra do core.
 
 ## Dependências
@@ -99,12 +99,12 @@
 
 ## Etapa 6 — Implementação GREEN da API
 
-- [ ] Implementar schemas, mappers e rota `POST /api/v1/compositions/validate-placements`.
+- [x] Implementar schemas, mappers e rota `POST /api/v1/compositions/validate-placements`.
   - Ação: mapear cm/kg para mm/g, validar schema, converter IDs/suportes e serializar relatório, mantendo `/api/v1/compositions/validate` intacto.
-  - Verificação: contrato OpenAPI e testes HTTP passam.
-- [ ] Garantir erros estáveis e independência da camada.
+  - Verificação: schemas de request/response e rota documentados no OpenAPI; mappers reutilizam conversões exatas da `002` e chamam `validate_placements` no domínio. `python -X utf8 -m unittest discover -s backend/tests -p "test_*.py" -q`: 90 testes passaram, incluindo o contrato da Etapa 5 e um teste RED→GREEN adicional de ordenação de suportes.
+- [x] Garantir erros estáveis e independência da camada.
   - Ação: distinguir `422` estrutural de `200` com violations e preservar os caminhos/reasons em inglês.
-  - Verificação: backend completo e testes de arquitetura passam.
+  - Verificação: casos `200` válido/inválido, `422` de schema e domínio, caminhos por peça/campo/suporte, `total_weight_kg`/`unit_weight_kg`, diagnósticos ingleses, respostas canônicas e regressões das rotas da `002` passaram; verificação RED→GREEN específica dos paths de peso. 35 testes de governança e validadores local/remoto passaram; frontend existente: 22 Vitest, 3 browser, lint, type-check e build passaram; npm audit: zero vulnerabilidades. Workspace novo permanece reservado às Etapas 7–8.
 
 ## Etapa 7 — Testes RED do workspace frontend
 

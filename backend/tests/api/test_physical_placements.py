@@ -220,6 +220,17 @@ class PhysicalPlacementsApiTests(unittest.TestCase):
             {"piece_unplaced", "piece_over_payload", "total_over_payload"},
             {v["code"] for v in data["violations"]},
         )
+        self.assertEqual(
+            "totals.total_weight_kg",
+            next(v["field"] for v in data["violations"] if v["code"] == "total_over_payload"),
+        )
+        self.assertEqual(
+            "cargo_items[A].unit_weight_kg",
+            next(
+                v["field"] for v in data["violations"]
+                if v["code"] == "piece_over_payload" and v["piece"]["piece_index"] == 1
+            ),
+        )
         self.assertEqual("0.25", data["totals"]["total_weight_kg"])
 
     def test_support_violation_paths_identify_piece_and_related_support(self):
@@ -240,6 +251,28 @@ class PhysicalPlacementsApiTests(unittest.TestCase):
             missing["related_pieces"],
         )
         self.assertIn("insufficient_support", {v["code"] for v in body["violations"]})
+
+    def test_support_order_does_not_change_canonical_response(self):
+        payload = composition()
+        upper = deepcopy(payload["cargo_items"][0])
+        upper.update({"id": "B", "length_cm": 40, "quantity": 1})
+        payload["cargo_items"].append(upper)
+        first = {"cargo_item_id": "A", "piece_index": 1}
+        second = {"cargo_item_id": "A", "piece_index": 2}
+        payload["placements"] = [
+            placement(index=1),
+            placement(index=2, x_mm=200),
+            placement("B", z_mm=50, supports=[second, first]),
+        ]
+        response = self.post(payload)
+        self.assertEqual(200, response.status_code, response.text)
+        self.assertTrue(response.json()["valid"], response.text)
+        reversed_supports = deepcopy(payload)
+        reversed_supports["placements"][2]["supports"] = [first, second]
+        self.assertEqual(response.json(), self.post(reversed_supports).json())
+        self.assertEqual(
+            [first, second], response.json()["placements"][2]["supports"]
+        )
 
     def test_request_schema_errors_include_nested_field_paths_and_values(self):
         invalid = (

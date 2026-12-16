@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictInt, field_validator
 
 from log3dloader.domain.orientation import Orientation
 
@@ -57,6 +57,25 @@ class CompositionRequest(ApiModel):
         return cargo_items
 
 
+class PieceRefRequest(ApiModel):
+    cargo_item_id: str = Field(min_length=1, max_length=100)
+    piece_index: StrictInt
+
+
+class PlacementRequest(ApiModel):
+    piece: PieceRefRequest
+    container_index: StrictInt
+    orientation: Orientation
+    x_mm: StrictInt
+    y_mm: StrictInt
+    z_mm: StrictInt
+    supports: list[PieceRefRequest] = Field(default_factory=list)
+
+
+class PhysicalCompositionRequest(CompositionRequest):
+    placements: list[PlacementRequest]
+
+
 class ContainerTemplateResponse(ApiModel):
     id: str
     length_cm: ExactDecimal
@@ -97,6 +116,42 @@ class CompositionResponse(ApiModel):
     container_template: ContainerTemplateResponse
     cargo_items: list[CargoItemResponse]
     totals: CompositionTotalsResponse
+
+
+class PieceRefResponse(ApiModel):
+    cargo_item_id: str
+    piece_index: int
+
+
+class PlacementDimensionsResponse(ApiModel):
+    x_mm: int
+    y_mm: int
+    z_mm: int
+
+
+class PlacementResponse(ApiModel):
+    piece: PieceRefResponse
+    container_index: int
+    orientation: Orientation
+    x_mm: int
+    y_mm: int
+    z_mm: int
+    supports: list[PieceRefResponse]
+    dimensions: PlacementDimensionsResponse
+
+
+class PhysicalViolationResponse(ApiModel):
+    code: str
+    reason: str
+    field: str
+    piece: PieceRefResponse | None
+    related_pieces: list[PieceRefResponse]
+
+
+class PhysicalCompositionResponse(CompositionResponse):
+    valid: bool
+    placements: list[PlacementResponse]
+    violations: list[PhysicalViolationResponse]
 
 
 class HealthResponse(ApiModel):

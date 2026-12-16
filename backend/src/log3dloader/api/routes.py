@@ -6,10 +6,13 @@ from fastapi import APIRouter
 
 from log3dloader import __version__
 from log3dloader.domain.errors import DomainValidationError
+from log3dloader.domain.physical import validate_placements
 
 from .mappers import (
     composition_to_domain,
     composition_to_response,
+    physical_to_response,
+    placements_to_domain,
     template_to_domain,
     template_to_response,
 )
@@ -20,6 +23,8 @@ from .schemas import (
     ContainerTemplateRequest,
     ContainerTemplateResponse,
     HealthResponse,
+    PhysicalCompositionRequest,
+    PhysicalCompositionResponse,
 )
 
 
@@ -63,3 +68,21 @@ def validate_composition(request: CompositionRequest) -> CompositionResponse:
     except DomainValidationError as error:
         raise error from None
     return composition_to_response(composition)
+
+
+@router.post(
+    "/compositions/validate-placements",
+    response_model=PhysicalCompositionResponse,
+    responses={422: {"model": ApiErrorResponse}},
+    tags=["compositions"],
+)
+def validate_physical_composition(
+    request: PhysicalCompositionRequest,
+) -> PhysicalCompositionResponse:
+    """Validate an explicit piece-level placement without solving an arrangement."""
+
+    composition = composition_to_domain(request)
+    placements = placements_to_domain(request.placements)
+    return physical_to_response(
+        composition, validate_placements(composition, placements)
+    )
