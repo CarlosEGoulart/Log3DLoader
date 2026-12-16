@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5)
-- **Estado:** Em implementação
+- **Estado:** Validada — PR [#6](https://github.com/CarlosEGoulart/Log3DLoader/pull/6) mergeada; issue #5 fechada automaticamente.
 
 ## Objetivo
 
@@ -110,7 +110,7 @@ A spec `002` entregou `CargoItem` com quantidade, seis orientações canônicas,
 ## Decisões pendentes
 
 - Nenhuma política geométrica bloqueia o planejamento. As lacunas da investigação REA em overrides e drag não substituirão as políticas confirmadas sem nova aprovação.
-- O usuário autorizou a Etapa 10 após as Etapas 2–9; PR #6 aberta, CI remota em verificação. Roadmap/issue permanecem em implementação/aberta até merge e verificação final.
+- A Etapa 10 e os 17 critérios foram verificados; a [CI final](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/49854762774) passou na SHA `692580e5d4548898e9e428ab6b7be341f2baa99a`. A PR #6 foi mergeada em `0dc6e4daf04c76666b1f9fc6c79f380972470bdc` e a issue #5 fechou automaticamente.
 
 ## Perguntas em aberto
 

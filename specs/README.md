@@ -18,7 +18,7 @@ Este diretório é a fonte canônica das especificações materializadas do Log3
 |---|-------|---------------|----------|--------------|---------|---------|-------|
 | 001 | [#1](https://github.com/CarlosEGoulart/Log3DLoader/issues/1) | [001-estrutura-AGENTS](./001-estrutura-AGENTS/) | Estabelecer a governança SDD/TDD, a rastreabilidade por issue e a skill REA portátil | — | [spec.md](./001-estrutura-AGENTS/spec.md) | [plan.md](./001-estrutura-AGENTS/plan.md) | Validada |
 | 002 | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | [002-editor-cargas-containers](./002-editor-cargas-containers/) | Entregar o editor vertical inicial de cargas e containers com domínio, API e frontend | 001 | [spec.md](./002-editor-cargas-containers/spec.md) | [plan.md](./002-editor-cargas-containers/plan.md) | Validada |
-| 003 | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | [003-validacao-fisica-composicao](./003-validacao-fisica-composicao/) | Validar placements físicos por peça com API e workspace bilíngue | 002 | [spec.md](./003-validacao-fisica-composicao/spec.md) | [plan.md](./003-validacao-fisica-composicao/plan.md) | Em implementação |
+| 003 | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | [003-validacao-fisica-composicao](./003-validacao-fisica-composicao/) | Validar placements físicos por peça com API e workspace bilíngue | 002 | [spec.md](./003-validacao-fisica-composicao/spec.md) | [plan.md](./003-validacao-fisica-composicao/plan.md) | Validada |
 
 ## Regras do índice
 
