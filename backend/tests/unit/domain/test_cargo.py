@@ -6,6 +6,14 @@ from log3dloader.domain.orientation import Orientation
 
 
 class CargoItemTests(unittest.TestCase):
+    def test_domain_error_allows_python_to_attach_traceback(self):
+        error = DomainValidationError("quantity", "must be at least one", 0)
+        try:
+            raise error
+        except DomainValidationError as caught:
+            self.assertIsNotNone(caught.__traceback__)
+            caught.__traceback__ = caught.__traceback__
+
     def make_item(self, **overrides):
         values = {
             "id": "ITEM-1",

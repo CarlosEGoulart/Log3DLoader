@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class DomainValidationError(ValueError):
     """A domain value that cannot represent a valid entity."""
 
