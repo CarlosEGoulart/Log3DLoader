@@ -16,7 +16,7 @@
 
 1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
 2. Implementar o mínimo para GREEN, refatorar e executar suites completas, inclusive regressão da `002`/`003`/`004`.
-3. Usar fixtures determinísticas: composição vazia, peça única, múltiplos tipos com quantidades, empates de orientação/posição, containers que comportam e não comportam a carga, payload excedente, empilhamento permitido/bloqueado e permutação da entrada (reproduzibilidade).
+3. Usar fixtures determinísticas: composição vazia, peça única, múltiplos tipos com quantidades, empates de orientação/posição, containers que comportam e não comportam a carga, peça maior que o container (alojada fora), payload excedente, empilhamento permitido/bloqueado e permutação da entrada (reproduzibilidade).
 4. Testar contrato OpenAPI, `422` de shape, resposta por container com peso/ocupação e status de optimalidade não provada; browser móvel/desktop com backend real e wheel instalada; CI com backend, frontend, integração e governança.
 5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
 
@@ -33,7 +33,7 @@
   - Ação: criar `feat/005-solver-alocador-inicial` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: issue criada e branch publicada antes de `spec.md`/`plan.md`.
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: responder pendências (algoritmo/escala, infactibilidade, integração com o workspace físico), apresentar decisões e riscos para aprovação.
+  - Ação: rodada 1 respondida e registrada como regra confirmada: first-fit decrescente por volume com edição manual em spec futura; peças que não cabem são alocadas fora do container (comportamento do `cargoloader.pl` informado pelo usuário, a verificar na Etapa 2); resultado preenche os placements do workspace físico. Pendências: política de orientação/empilhamento do solver, marcação/destaque das peças fora do container e apresentação de `N` containers no planejador. Apresentar decisões e riscos para aprovação.
   - Verificação: respostas registradas como regra confirmada e aprovação explícita antes de qualquer implementação.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
