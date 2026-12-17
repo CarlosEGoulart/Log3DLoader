@@ -105,6 +105,23 @@ export interface PhysicalValidation extends ValidatedComposition {
   violations: PhysicalViolation[];
 }
 
+export interface UnloadingDependency {
+  piece: PieceRef;
+  target: PieceRef;
+}
+
+export interface UnloadingGroup {
+  loading_order: number;
+  pieces: PieceRef[];
+}
+
+export interface UnloadingValidation extends ValidatedComposition {
+  unloading_groups: UnloadingGroup[];
+  coverage: "complete" | "partial";
+  valid: boolean;
+  violations: PhysicalViolation[];
+}
+
 export interface CargoEntry {
   key: string;
   item: CargoItem;

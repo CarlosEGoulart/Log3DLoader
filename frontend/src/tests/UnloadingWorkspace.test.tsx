@@ -167,6 +167,27 @@ describe("unloading workspace (SPEC 004) — RED", () => {
     expect(after.placements[0].supports).toEqual([a2]);
   });
 
+  it("edits a declared dependency without changing a saved placement", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(partial));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(screen.getByRole("button", { name: "Edit placement A #1" }));
+    await user.click(screen.getByRole("button", { name: "Save placement A #1" }));
+    await user.click(within(panel()).getByRole("button", { name: "Add unloading dependency" }));
+    await user.click(within(panel()).getByRole("button", { name: "Save unloading dependency" }));
+    await user.click(within(panel()).getByRole("button", {
+      name: "Edit unloading dependency A #1 → A #2",
+    }));
+    await user.selectOptions(within(panel()).getByRole("combobox", { name: "Unload first" }), "A:2");
+    await user.selectOptions(within(panel()).getByRole("combobox", { name: "Keep until unloaded" }), "A:1");
+    await user.click(within(panel()).getByRole("button", { name: "Save unloading dependency" }));
+    await user.click(within(panel()).getByRole("button", { name: "Validate unloading" }));
+    await within(panel()).findByText("Unloading coverage is partial.");
+    const sent = JSON.parse(callsForUnloading(fetchMock)[0][1]?.body as string);
+    expect(sent.dependencies).toEqual([{ piece: a2, target: a1 }]);
+    expect(sent.placements).toMatchObject([{ piece: a1 }]);
+  });
+
   it("shows partial coverage and a known conflict simultaneously with a focusable piece warning", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(conflict));
     renderPlanner();

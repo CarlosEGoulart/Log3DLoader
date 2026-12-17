@@ -5,6 +5,8 @@ import {
   type ContainerTemplate,
   type PhysicalValidation,
   type Placement,
+  type UnloadingDependency,
+  type UnloadingValidation,
   type ValidatedComposition,
   type ValidatedContainerTemplate,
 } from "./types";
@@ -75,4 +77,23 @@ export async function validatePlacements(
   });
   if (!response.ok) throw await parseError(response);
   return (await response.json()) as PhysicalValidation;
+}
+
+export async function validateUnloading(
+  payload: {
+    container_template: ContainerTemplate;
+    cargo_items: CargoItem[];
+    placements: Placement[];
+    dependencies: UnloadingDependency[];
+  },
+  signal?: AbortSignal,
+): Promise<UnloadingValidation> {
+  const response = await fetch("/api/v1/compositions/validate-unloading", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as UnloadingValidation;
 }

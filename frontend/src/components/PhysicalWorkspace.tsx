@@ -12,6 +12,7 @@ import {
   type Placement,
 } from "../api/types";
 import { localizedErrorReason } from "./apiErrors";
+import { UnloadingWorkspace } from "./UnloadingWorkspace";
 import { useI18n } from "../i18n/provider";
 
 interface Props {
@@ -344,6 +345,13 @@ export function PhysicalWorkspace({ container, entries, revision }: Props) {
           <Views report={report} selected={selected} t={t} />
         </>
       )}
+      <UnloadingWorkspace
+        container={container}
+        entries={entries}
+        placements={pieces.flatMap((ref) => placements[pieceKey(ref)] ? [placements[pieceKey(ref)]] : [])}
+        revision={revision}
+        onSelect={(ref) => setSelected(pieceKey(ref))}
+      />
     </section>
   );
 }

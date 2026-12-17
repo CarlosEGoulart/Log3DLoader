@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–7 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–8 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -80,9 +80,9 @@
 
 ## Etapa 8 — Implementação GREEN do frontend
 
-- [ ] Integrar painel LIFO e cliente HTTP ao editor/workspace existente.
+- [x] Integrar painel LIFO e cliente HTTP ao editor/workspace existente.
   - Ação: permitir declarar par origem/alvo por peça, manter rascunho e suportes independentes, i18n en/pt-BR, seleção de grupos/peças e descarte de resposta obsoleta.
-  - Verificação: Vitest, lint, type-check e build verdes; API como autoridade.
+  - Verificação: `UnloadingWorkspace.tsx` integra ao `PhysicalWorkspace` os placements existentes com dependências declaradas separadas (incluir/editar/remover), invalidação e descarte de respostas antigas após edição de item, container, placement ou dependência, ordem e violations exibidas exclusivamente da resposta da API; aviso seleciona a peça da tabela. `client.ts`/`types.ts` adicionam contrato tipado do endpoint dedicado; `CargoItemEditor.tsx` rotula e explica grupo de parada; `messages.ts` inclui textos `en`/`pt-BR`, `styles.css` adapta painel e controles à largura móvel. `npm test -- --reporter=dot --silent`: **45 OK** (10 RED da Etapa 7 ficaram GREEN, 1 teste novo de edição independente e 34 regressões); `npm run lint`, `npm run type-check`, `npm run build` passaram. Backend: **116 OK**; governança: **35 OK**; `validate_specs.py`, `validate_issue_links.py` e `git diff --check` passaram. Integração em browser com API real/wheel, auditoria, CI remoto e prova visual de ausência de overflow continuam reservadas à Etapa 9.
 
 ## Etapa 9 — Integração e CI
 
