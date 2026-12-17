@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapa 1 verificada após aprovação explícita do plano; iniciar Etapa 2 em seguida.
+- **Estado:** Em implementação; Etapas 1 e 2 verificadas; Etapa 3 RED verificada, sem implementação do domínio.
 
 ## Pré-requisitos e dependências
 
@@ -50,9 +50,9 @@
 
 ## Etapa 3 — Testes RED do domínio LIFO
 
-- [ ] Cobrir grupos, desempates, dependências, ciclos e cobertura incompleta conforme decisões aprovadas.
+- [x] Cobrir grupos, desempates, dependências, ciclos e cobertura incompleta conforme decisões aprovadas.
   - Ação: testar arestas de apoio e pares declarados separadamente, conflito entre grupos, empate sem precedência implícita, ciclo intra/intergrupo, refs inexistentes/self/duplicadas, parcial com arestas conhecidas, permutação da entrada, imutabilidade e núcleo independente.
-  - Verificação: falha RED esperada e registrada; testes existentes da `002`/`003` continuam verdes.
+  - Verificação: `backend/tests/unit/domain/test_unloading.py` contém 15 testes do contrato `UnloadingDependency(piece, target)`, `validate_unloading(composition, placements, dependencies)`, grupos, `coverage` e violations. Com `PYTHONPATH=backend/src`, `python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -v` executou **106 testes: 91 anteriores OK, 15 novos ERROR** exclusivamente por `ModuleNotFoundError: No module named 'log3dloader.domain.unloading'` no `setUp` (falha RED esperada, sem módulo falso ou falha ambiental). Execução independente das suítes anteriores por `python -X utf8 -m unittest api.test_compositions api.test_physical_placements unit.domain.test_architecture unit.domain.test_cargo unit.domain.test_composition unit.domain.test_container unit.domain.test_orientation unit.domain.test_physical_validation unit.domain.test_units -q` com `PYTHONPATH=backend/src;backend/tests`: **91 testes OK**. Validação local/remota das specs, 35 testes de governança e `git diff --check` passaram. Não há implementação GREEN nesta etapa; os testes novos só passarão na Etapa 4.
 
 ## Etapa 4 — Implementação GREEN do domínio
 
