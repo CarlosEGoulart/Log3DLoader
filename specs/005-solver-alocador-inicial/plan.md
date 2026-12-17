@@ -33,7 +33,7 @@
   - Ação: criar `feat/005-solver-alocador-inicial` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: issue criada e branch publicada antes de `spec.md`/`plan.md`.
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: rodada 1 respondida e registrada como regra confirmada: first-fit decrescente por volume com edição manual em spec futura; peças que não cabem são alocadas fora do container (comportamento do `cargoloader.pl` informado pelo usuário, a verificar na Etapa 2); resultado preenche os placements do workspace físico. Pendências: política de orientação/empilhamento do solver, marcação/destaque das peças fora do container e apresentação de `N` containers no planejador. Apresentar decisões e riscos para aprovação.
+  - Ação: rodada 1 registrada: first-fit decrescente por volume com edição manual em spec futura; peças que não cabem são alocadas fora do container (comportamento do `cargoloader.pl` informado pelo usuário, a verificar na Etapa 2); resultado preenche os placements do workspace físico. Rodada 2 registrada: orientações permitidas + empilhamento da `003`; marcação `container_index` `0`/flag + `piece_outside_container`; seletor por container no workspace. Pendente: aprovação explícita do plano materializado antes da implementação.
   - Verificação: respostas registradas como regra confirmada e aprovação explícita antes de qualquer implementação.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.

@@ -63,18 +63,20 @@ Distribuir todas as peças declaradas em `1..N` containers idênticos de forma d
 1. **Algoritmo:** first-fit decrescente por volume (maior peça primeiro no container com espaço), com ordem canônica de item, container, posição e orientação nos empates. Edição manual do resultado é capacidade de spec futura; nesta spec o resultado do solver é somente leitura no workspace.
 2. **Infactibilidade (comportamento do oracle, observado pelo usuário em `https://cargoloader.pl/`):** caixas que não cabem em nenhum container são alocadas **fora do container** (apoio no chão, ao lado, destacadas visualmente), sem perda silenciosa nem recusa global da composição. A posição externa é determinística e a resposta marca explicitamente as peças fora do container. A observação da imagem do usuário é registro de comportamento do oracle informado na entrevista; a verificação do `/api/pack` nesta spec pertence à Etapa 2 (REA).
 3. **Integração:** o resultado do Run packing **preenche os placements do rascunho no `PhysicalWorkspace`** existente, reaproveitando inspeção, seleção e correção; peças fora do container ficam destacadas como no oracle.
+4. **Orientação/empilhamento:** o solver usa todas as orientações permitidas de cada peça e empilha respeitando `allow_items_above`/`allow_items_below`, reaproveitando as regras físicas da `003` como política de factibilidade.
+5. **Marcação do excedente:** placements fora do container usam `container_index` `0` com flag explícita e código estável `piece_outside_container`; o workspace destaca essas peças (apoio no chão, cor distinta), sem misturá-las às peças internas nos totais de ocupação.
+6. **Múltiplos containers:** o `PhysicalWorkspace` ganha seletor por container exibindo um container por vez com esquemas 2D; o solver abre containers conforme necessário (`1..N` idênticos).
 
 ## Perguntas em aberto
 
-- Política de orientação e empilhamento do solver: permitir qualquer orientação permitida e empilhar respeitando `allow_items_above`/`allow_items_below`, ou iniciar com orientação padrão e apoio no piso?
-- Marcação das peças fora do container na resposta da API (flag por peça/violation) e destaque visual no workspace.
-- Apresentação de `N` containers no planejador: seletor/abas por container no workspace, já que o core atual opera com container de índice 1.
+_(nenhuma; decisões desta rodada registradas acima antes da aprovação final do plano)_
 
 ## Critérios de aceite
 
 - [ ] Mesma entrada normalizada produz exatamente a mesma distribuição de peças, posições e orientação, com testes de reproduzibilidade.
 - [ ] Todas as peças declaradas recebem posição sem perda nem duplicação; as que não couberem em nenhum container ficam fora, destacadas e sem exceder o payload de nenhum container.
-- [ ] Cada peça dentro de um container respeita limites, payload, colisão e políticas de empilhamento da validação física da `003`.
+- [ ] Cada peça dentro de um container respeita limites, payload, colisão e políticas de empilhamento da validação física da `003`, usando as orientações permitidas da peça.
+- [ ] Peças fora do container são marcadas com `container_index` `0`/flag e código estável `piece_outside_container`, destacadas no workspace e excluídas da ocupação dos containers.
 - [ ] Quando o mínimo não é demonstrado, o resultado informa explicitamente que a optimalidade não foi provada, sem promessa de mínimo.
 - [ ] A API expõe o solver em rota versionada com contrato documentado em OpenAPI, sem alterar as rotas das specs anteriores.
 - [ ] O frontend oferece a ação Run packing com estados de loading, vazio, sucesso e erro, resumo por container e i18n en/pt-BR acessível.
