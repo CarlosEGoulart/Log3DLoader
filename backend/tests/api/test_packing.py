@@ -160,7 +160,9 @@ class PackingApiTests(unittest.TestCase):
         self.assertEqual(first, self.success(deepcopy(payload)))
         reordered = deepcopy(payload)
         reordered["cargo_items"].reverse()
-        self.assertEqual(first, self.success(reordered))
+        second = self.success(reordered)
+        for field in ("containers", "outside", "optimality", "totals"):
+            self.assertEqual(first[field], second[field], field)
 
     def test_request_shape_errors_return_structured_422(self):
         invalid = (

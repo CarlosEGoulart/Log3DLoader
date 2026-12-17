@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; Etapas 1–5 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–6 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -65,7 +65,9 @@
 
 ## Etapa 6 — Implementação GREEN da API
 
-- [ ] Expor schemas/rota do solver sem alterar contratos existentes.
+- [x] Expor schemas/rota do solver sem alterar contratos existentes.
+  - Ação: converter a composição da `002` para o domínio, serializar containers/placements/`outside`/`optimality` sem modificar `/validate`, `/validate-placements` ou `/validate-unloading`.
+  - Verificação: `schemas.py` define `PackingCompositionRequest` (herda `CompositionRequest`, sem placements), `PackedContainerResponse` (índice, `total_weight_kg` exato, placements com dimensões), `OutsidePieceResponse` (piece + código estável) e `PackingCompositionResponse` com `optimality: Literal["not_proven"]`; `mappers.py` serializa o resultado do solver reutilizando as conversões exatas de unidades existentes; `routes.py` expõe `POST /api/v1/compositions/pack` sem executar validação física. Os 12 testes RED da Etapa 5 ficaram GREEN (`python -X utf8 -m unittest api.test_packing -q`, `PYTHONPATH=backend/src;backend/tests`); suíte completa backend `python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`, `PYTHONPATH=backend/src`: **143 OK** (12 novos; 131 regressões `002`/`003`/`004` OK, incluindo OpenAPI e rotas anteriores preservadas). Um ajuste apenas no teste RED: a comparação de invariância sob permutação passou a cobrir os campos do solver (`containers`, `outside`, `optimality`, `totals`), pois a resposta ecoa `cargo_items` na ordem do request. Governança **35 OK**; validadores local/remoto e `git diff --check` passaram. Frontend/CI não alterados nesta etapa.
 
 ## Etapa 7 — Testes RED do frontend
 

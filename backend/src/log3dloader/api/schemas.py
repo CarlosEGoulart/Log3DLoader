@@ -193,6 +193,31 @@ class UnloadingCompositionResponse(CompositionResponse):
     violations: list[UnloadingViolationResponse]
 
 
+class PackingCompositionRequest(CompositionRequest):
+    """Composition input for the deterministic solver; no placements are sent."""
+
+
+class PackedContainerResponse(ApiModel):
+    index: int = Field(description="1-based copy of the container template.")
+    total_weight_kg: ExactDecimal
+    placements: list[PlacementResponse]
+
+
+class OutsidePieceResponse(ApiModel):
+    piece: PieceRefResponse
+    code: str = Field(description="Stable diagnostic code, e.g. piece_outside_container.")
+
+
+class PackingCompositionResponse(CompositionResponse):
+    """Deterministic first-fit result; optimality is never claimed proven."""
+
+    containers: list[PackedContainerResponse]
+    outside: list[OutsidePieceResponse]
+    optimality: Literal["not_proven"] = Field(
+        description="The minimum container count is never proven by this solver."
+    )
+
+
 class HealthResponse(ApiModel):
     status: str
     version: str
