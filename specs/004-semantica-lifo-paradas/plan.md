@@ -44,9 +44,9 @@
 
 ## Etapa 2 — Investigação REA focalizada
 
-- [ ] Observar controle LIFO/`stop_group` no oracle, se acessível.
+- [x] Observar controle LIFO/`stop_group` no oracle, se acessível.
   - Ação: carregar skill REA; definir cenários sintéticos e limites, registrar Evidence IDs sem dados operacionais.
-  - Verificação: documento de evidência separa **observado**, **inferido** e **desconhecido**; não afirma paridade sem prova.
+  - Verificação: [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md) registra alvo público, dois cenários sintéticos de packing, Evidence IDs `ev_18b7c1fbfe79940f42ad6cd2348d414df57010f49ca56de1d6ab3be7988075e3`, `ev_ee3bcf26ad0dcea77a13366a985241a6cc6559fcc5d71469938af501ac0a7088`, `ev_58221acab0aea79544305ca39f83daedf3e1e4f98d773be855933f8b5d71ff0c` e `ev_c0dea36ac0fa10c625bbff51fbe08027fa7b85e6b7e48f9b02fa918384d53f5f`, cobertura/limites e separação **observado/inferido/desconhecido**. `/api/pack` recebeu `lifo_enabled=true` e `stop_group` 1/2 nos itens; não se observou regra temporal de descarga, dependências/ciclos nem paridade com o core. Bundle REA exportado fora do Git, processo de browser encerrado; validadores local/remoto, 35 testes de governança e `git diff --check` passaram antes de marcar.
 
 ## Etapa 3 — Testes RED do domínio LIFO
 
