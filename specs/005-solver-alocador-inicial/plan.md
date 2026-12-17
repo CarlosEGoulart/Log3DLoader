@@ -47,7 +47,9 @@
 
 ## Etapa 3 — Testes RED do domínio do solver
 
-- [ ] Cobrir reproduzibilidade, conservação, factibilidade física e optimalidade não provada conforme decisões aprovadas.
+- [x] Cobrir reproduzibilidade, conservação, factibilidade física e optimalidade não provada conforme decisões aprovadas.
+  - Ação: testar first-fit decrescente por volume com ordem canônica (invariância sob permutação da entrada, decisão deliberadamente diferente do oracle observado na Etapa 2), empilhamento respeitando `allow_items_above`/`allow_items_below`, orientações restritas, abertura de containers subsequentes, peça maior que o container e payload excedente alocados fora com `container_index=0` + código estável `piece_outside_container`, invariantes físicos (limites, colisão, apoio com contato e flags), conservação de peso sem perda, `optimality="not_proven"` sempre, erros de domínio para entrada inválida e modelos imutáveis.
+  - Verificação: `backend/tests/unit/domain/test_packing.py` contém **15 testes** do contrato `pack(composition) -> PackingResult` com `containers` (`PackedContainer(index, placements, total_weight_g)`), `outside` (`UnplacedPiece(placement, code)`) e `optimality`. Com `PYTHONPATH=backend/src`, `python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q` executou **131 testes: 116 anteriores OK, 15 novos ERROR** exclusivamente por `ModuleNotFoundError: No module named 'log3dloader.domain.packing'` no `setUp` (falha RED esperada, sem módulo falso ou falha ambiental). Execução isolada das suítes anteriores (`api.test_compositions`, `api.test_physical_placements`, `api.test_unloading` e todos os módulos `unit.domain.test_*` existentes): **116 OK**. Validação local/remota das specs, 35 testes de governança e `git diff --check` passaram. Nenhuma implementação GREEN nesta etapa; os testes novos só passarão na Etapa 4.
 
 ## Etapa 4 — Implementação GREEN do domínio
 
