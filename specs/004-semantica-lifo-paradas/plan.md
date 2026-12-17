@@ -92,6 +92,8 @@
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
+Padrão da `002`: toda a evidência (matriz, aceite, estados `Validada`) é registrada em commits na própria branch `feat/004-semantica-lifo-paradas`, sem branch separada de encerramento. Merge, fechamento da issue e sincronização de `main` são controles administrativos posteriores.
+
 - [ ] Executar suíte completa, validadores e matriz individual de aceite.
   - Ação: verificar cada caixa de `spec.md` com teste/inspeção e evidência.
   - Verificação: resultados e limites registrados em matriz, incluindo REA.
@@ -101,6 +103,11 @@
 - [ ] Merge e encerramento administrativo.
   - Ação: merge preservando commits, verificar issue #9 fechada, sincronizar `main` com `git pull --ff-only` e árvore limpa; atualizar estados de spec/índice/roadmap somente após confirmação.
   - Verificação: PR mergeada, issue fechada e validadores local/remoto passando; consultar roadmap sem criar issue futura.
+
+### Verificação da Etapa 10
+
+- Matriz [`matriz-aceite.md`](./matriz-aceite.md) cobre os 9 critérios de `spec.md` na ordem original, ligando cada um a testes de domínio, API, UI, browser e à evidência REA da Etapa 2, com limites explícitos (CI remota pendente na última linha; semântica interna do solver LIFO do oracle permanece desconhecida).
+- Gates locais reexecutados nesta etapa: backend **116 OK**, Vitest **45 OK**, browser/wheel **6 OK**, governança **35 OK**, `npm run lint`, `npm run type-check`, `npm run build` verdes, `npm audit --audit-level=high` **0 vulnerabilidades**, `validate_specs.py` e `validate_issue_links.py` OK, `git fsck --no-reflogs` sem corrupção (somente objetos pendentes inofensivos).
 
 ## Plano de execução frontend
 
