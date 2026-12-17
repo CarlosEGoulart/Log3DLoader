@@ -10,13 +10,13 @@
 
 - `002` e `003` validadas, PRs mergeadas, issues #3/#5 fechadas; `main` limpa após PR #8 (reversão do commit documental indevido `7e1bf5b`).
 - Branch `feat/004-semantica-lifo-paradas` criada a partir dessa `main`; issue #9 criada antes destes arquivos.
-- Entrevista guiada em curso sobre origem das dependências, empates, cobertura parcial e contrato da API. Este plano é **proposta para revisão**, não autorização para código.
+- O usuário confirmou dependências declaradas separadamente, apoiada `>=` suporte com empates permitidos, análise parcial com placements ausentes e endpoint dedicado. O formato por pares de peças e os detalhes de `coverage`/`valid` são **propostas técnicas para aprovação**, não autorização para código.
 
 ## Estratégia de testes
 
 1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
 2. Implementar o mínimo para GREEN, refatorar e executar suites completas, inclusive regressão da `002`/`003`.
-3. Usar fixtures de grupos iguais/distintos, arestas na ordem certa/errada, ciclo explícito, composição vazia, peças não alocadas e permutação da entrada (após decisões da entrevista).
+3. Usar fixtures de grupos iguais/distintos, apoios e dependências declaradas independentes, arestas na ordem certa/errada, ciclo intra/intergrupo, referências inválidas, composição vazia, peças não alocadas e permutação da entrada (após aprovação do modelo de pares).
 4. Testar contrato OpenAPI, `200`/`422`, browser móvel/desktop com backend real e wheel instalada; CI com backend, frontend, integração e governança.
 5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
 
@@ -36,8 +36,8 @@
   - Ação: criar `feat/004-semantica-lifo-paradas` da `main` corrigida e criar/reutilizar issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: `git status --short --branch` confirmou a branch limpa; API retornou [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) aberta, com título `[SPEC 004]` e marcador `log3dloader-spec-id: 004`; os arquivos foram criados depois.
 - [ ] Confirmar decisões pendentes e obter aprovação explícita do plano materializado.
-  - Ação: registrar respostas à entrevista e revisar regras, critérios, testes e contrato frontend/API; apresentar escopo, riscos e plano para aprovação.
-  - Verificação: aprovação explícita do usuário; até lá spec/índice/roadmap permanecem `Em refinamento`, nenhum teste RED ou código da funcionalidade.
+  - Ação: respostas registradas: dependências adicionais, regra `apoiada >= suporte`, empates permitidos, análise parcial e rota dedicada. Apresentar modelo proposto de arestas por peças, resultado `coverage`/`valid`, testes, riscos e plano para aprovação.
+  - Verificação: as três respostas constam da spec; falta aprovação explícita do modelo detalhado e do plano. Até lá spec/índice/roadmap permanecem `Em refinamento`, nenhum teste RED ou código da funcionalidade.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch, sem alterações de implementação.
   - Verificação: validadores local/remoto, testes de governança, diff staged revisado e PR documental de refinamento ou revisão da branch conforme aprovação.
@@ -51,7 +51,7 @@
 ## Etapa 3 — Testes RED do domínio LIFO
 
 - [ ] Cobrir grupos, desempates, dependências, ciclos e cobertura incompleta conforme decisões aprovadas.
-  - Ação: escrever casos de critério, permutação da entrada, imutabilidade e arquitetura de núcleo independente.
+  - Ação: testar arestas de apoio e pares declarados separadamente, conflito entre grupos, empate sem precedência implícita, ciclo intra/intergrupo, refs inexistentes/self/duplicadas, parcial com arestas conhecidas, permutação da entrada, imutabilidade e núcleo independente.
   - Verificação: falha RED esperada e registrada; testes existentes da `002`/`003` continuam verdes.
 
 ## Etapa 4 — Implementação GREEN do domínio
@@ -63,25 +63,25 @@
 ## Etapa 5 — Testes RED da API
 
 - [ ] Testar contrato aprovado, OpenAPI, validação recuperável e erro `422`.
-  - Ação: comparar a resposta proposta com rotas existentes e campos ingleses; preservar schema prévio.
+  - Ação: testar `POST /api/v1/compositions/validate-unloading` com campos separados de placements/dependências, grupos, `coverage`, `valid` e violations; comparar com rotas existentes e preservar schema prévio.
   - Verificação: falha RED específica da rota/resultado novo; regressões antigas verdes.
 
 ## Etapa 6 — Implementação GREEN da API
 
 - [ ] Adicionar schemas/mappers/rota e atualizar OpenAPI.
-  - Ação: converter request para domínio, serializar grupos e violations sem quebrar `/validate-placements`.
+  - Ação: converter pares de `PieceRef` e placements para domínio, serializar grupos/coverage/violations sem quebrar `/validate-placements`.
   - Verificação: testes de API e backend completos verdes, inclusive `200`/`422`.
 
 ## Etapa 7 — Testes RED do frontend
 
 - [ ] Testar jornada de edição, ordem e warnings nos dois locales, estados, acessibilidade e concorrência.
-  - Ação: escrever testes de componentes com respostas da API, viewport móvel e teclado.
+  - Ação: escrever testes da edição de dependências separadas dos suportes, correção de grupos, parcial+conflito simultâneos, respostas da API, viewport móvel e teclado.
   - Verificação: falha RED por ausência da UI/integração, sem mocks inconsistentes.
 
 ## Etapa 8 — Implementação GREEN do frontend
 
 - [ ] Integrar painel LIFO e cliente HTTP ao editor/workspace existente.
-  - Ação: manter rascunho, i18n en/pt-BR, seleção de grupos/peças e descarte de resposta obsoleta.
+  - Ação: permitir declarar par origem/alvo por peça, manter rascunho e suportes independentes, i18n en/pt-BR, seleção de grupos/peças e descarte de resposta obsoleta.
   - Verificação: Vitest, lint, type-check e build verdes; API como autoridade.
 
 ## Etapa 9 — Integração e CI
@@ -106,19 +106,19 @@
 
 ### Jornada do usuário
 
-Editar `Loading Order` como grupo de parada no cadastro existente, revisar sequência de descarga, posicionar peças quando necessário, validar LIFO, localizar avisos e corrigir o grupo ou a dependência, sem perder rascunho.
+Editar `Loading Order` como grupo de parada no cadastro existente, declarar dependências de descarga entre peças (separadas dos suportes), revisar sequência de descarga, posicionar peças quando necessário, validar LIFO, localizar avisos e corrigir o grupo ou a dependência, sem perder rascunho.
 
 ### Telas e componentes
 
-Editor existente com explicação do campo; painel de ordem efetiva, resumo por grupo e lista de violations com ação de foco na peça/grupo. Não apresentar animação de porta ou promessa de ordem física de carregamento.
+Editor existente com explicação do campo; formulário acessível de pares de peças para dependências adicionais, painel de ordem efetiva, resumo por grupo e lista de violations com ação de foco na peça/grupo. Não apresentar animação de porta ou promessa de ordem física de carregamento.
 
 ### Estados de loading, vazio, sucesso e erro
 
-Composição vazia, grupo sem dependência validada, análise pendente/parcial quando aplicável, loading, ordem válida, conflitos recuperáveis e falha HTTP/rede. Invalidar resultados após editar composição, grupo ou placement; descartar resposta antiga.
+Composição vazia, grupo sem dependência validada, `coverage=partial` com aviso de placements ausentes (inclusive se há conflito conhecido), loading, ordem válida, conflitos recuperáveis e falha HTTP/rede. Invalidar resultados após editar composição, grupo, dependência ou placement; descartar resposta antiga.
 
 ### Contrato com a API
 
-Proposta: `POST /api/v1/compositions/validate-unloading` recebe composição da `002` e placements da `003`; `200` com grupos/refs/status/violations e `422` para shape. Contrato final depende da entrevista; não recalcular LIFO localmente.
+Endpoint confirmado: `POST /api/v1/compositions/validate-unloading` recebe composição da `002`, placements da `003` e lista de pares de dependência separada; proposta de `200` com grupos/refs/`coverage`/`valid`/violations, `422` para shape. Formato exato dos pares e resultado depende de aprovação do plano; não recalcular LIFO localmente.
 
 ### Internationalização
 
@@ -130,7 +130,7 @@ Labels do grupo, leitura da sequência em texto, foco em aviso acionável, statu
 
 ### Testes frontend
 
-Componentes para edição, ordem, conflitos, estados, i18n e concorrência; browser com API real e wheel instalada, incluindo viewport móvel/desktop e regressão da edição da `002`/`003`.
+Componentes para edição de pares de dependência, ordem, parcial, conflitos, estados, i18n e concorrência; browser com API real e wheel instalada, incluindo viewport móvel/desktop e regressão da edição da `002`/`003`.
 
 ### Type-check, lint e build
 

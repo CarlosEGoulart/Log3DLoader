@@ -97,10 +97,12 @@ A ordem canônica de execução é `002`, `003`, `004`, `005`, `006`, `007`, `00
 
 - Interpretar `Loading Order` como grupo de parada.
 - Descarregar grupos maiores antes dos menores.
+- Permitir dependências de descarga declaradas separadamente dos apoios; empates de grupo não criam precedência implícita.
 - Impedir dependências circulares entre cargas e grupos.
 - Preservar a distinção entre ordem de entrega e ordem física de carregamento.
+- Mostrar ordem de grupos com aviso de análise parcial enquanto houver peças sem placement; validar por endpoint dedicado sem alterar o da `003`.
 
-**Frontend incluído:** editor do grupo de parada, visualização da ordem efetiva de descarga e avisos contra dependências circulares.
+**Frontend incluído:** editor do grupo de parada e de dependências declaradas, visualização da ordem efetiva de descarga e avisos de análise parcial/conflitos/ciclos.
 
 **Fora de escopo:** porta de container e rota física de acesso, pois o core atual usa caixa e payload apenas.
 
