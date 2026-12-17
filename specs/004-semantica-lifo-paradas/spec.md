@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
-- **Estado:** Em refinamento; escopo detalhado e plano aguardam aprovação explícita.
+- **Estado:** Em implementação; modelo de dependências por pares de peças e plano aprovados explicitamente pelo usuário antes da Etapa 2.
 
 ## Objetivo
 
@@ -45,7 +45,7 @@ Interpretar `loading_order` como grupo de parada e entregar uma vertical slice d
 - Solver e stuffing em `1..N` containers (`005`), prova de mínimo (`006`), rota pela porta, acessibilidade física ao corredor de descarga e simulação de ordem de carregamento.
 - Persistência, planilha, 3D, PDF, regras de ERP/Millpar e alterações em `SCRIPTS_P2P`.
 
-## Entradas e saídas propostas
+## Entradas e saídas
 
 - **Entradas:** template de container, itens com quantidade e `loading_order`, placements opcionais com referências de suporte do contrato da `003` e lista de dependências de descarga declaradas separadamente.
 - **Saídas:** grupos presentes em ordem decrescente, refs canônicas por grupo, estado da avaliação, violations determinísticas por dependência/grupo/peça e distinção explícita entre ordem de descarga e de carregamento.
@@ -60,23 +60,23 @@ Interpretar `loading_order` como grupo de parada e entregar uma vertical slice d
 - O contrato usará endpoint dedicado `POST /api/v1/compositions/validate-unloading`, sem alterar a semântica do endpoint físico da `003`.
 - Uma mesma spec entrega domínio, API, UI executável, integração real, testes das duas camadas e CI.
 
-## Propostas técnicas sujeitas a aprovação
+## Decisões técnicas aprovadas
 
 - Grupos iguais partilham a mesma parada; desempate apenas determinístico de apresentação por `cargo_item_id` e `piece_index`, sem criar precedência entre peças pelo mesmo número de grupo. Uma dependência *explicitamente declarada* ainda impõe sua relação dentro do grupo.
 - Representar cada dependência declarada como aresta `piece -> must_remain_until_piece_unloaded` por duas `PieceRef`; a peça na origem deve descarregar antes da peça-alvo. Cada suporte explícito cria a mesma relação (apoiada -> suporte); deduplicar arestas idênticas sem perder a distinção da origem para diagnóstico. A regra de grupos para qualquer aresta é `loading_order(origem) >= loading_order(alvo)`.
 - Detectar ciclos no grafo de peças (inclusive no mesmo grupo) independentemente da geometria; projetar grupos no resultado sem inventar uma ordem entre peças de mesma parada. Diagnosticar referências inválidas/autorreferências e conflitos, sem alterar os códigos já devolvidos pela `003`.
 - Quando houver placements ausentes, devolver grupos de **todas as peças declaradas** e avaliar dependências declaradas e suportes conhecidos; `coverage=partial` informa que faltam arestas físicas possíveis e não se afirma descarregabilidade completa. Composição vazia: ordem vazia, `coverage=complete` e resultado válido.
-- Propor resposta com `unloading_groups` ordenados, `coverage` (`complete`/`partial`), `valid` falso se parcial ou houver violation LIFO, e `violations` LIFO; a avaliação física completa continua autoritativa no endpoint da `003`. A UI diferencia parcial e conflito simultâneos.
+- Retornar `unloading_groups` ordenados, `coverage` (`complete`/`partial`), `valid` falso se parcial ou houver violation LIFO, e `violations` LIFO; a avaliação física completa continua autoritativa no endpoint da `003`. A UI diferencia parcial e conflito simultâneos.
 - Não supor que estar à frente ou atrás no eixo X prove acesso pela porta.
 
-## Decisões pendentes — entrevista guiada
+## Decisões da entrevista — confirmadas
 
-1. **Respondida:** dependências podem ser declaradas separadamente; confirmar apenas a proposta técnica de modelá-las por *pares de peças* (`PieceRef` origem/alvo), e não como relações diretamente entre grupos inteiros.
-2. **Respondida:** apoiada `>=` suporte; empates aceitos; ciclos serão detectados entre peças por dependências explícitas/apoio, sem criar precedência automática entre peças de mesmo grupo.
-3. **Respondida:** exibir ordem com análise parcial na ausência de placements; confirmar modelo de resposta `coverage`/`valid` proposto acima.
-4. **Respondida:** endpoint dedicado de descarga; confirmar o contrato detalhado na aprovação do plano.
+1. Dependências declaradas separadamente dos suportes, por pares de `PieceRef` (origem descarrega antes do alvo), não relações diretas entre grupos inteiros.
+2. Apoiadas têm grupo `>=` ao do suporte; empates aceitos; ciclos são detectados entre peças por dependências explícitas/apoio, sem precedência automática entre peças do mesmo grupo.
+3. Mostrar a ordem com análise parcial quando faltarem placements; `coverage=partial` e `valid=false` sem omitir conflitos conhecidos.
+4. Endpoint dedicado de descarga; preservar o endpoint da validação física. Modelo e plano aprovados explicitamente pelo usuário antes de iniciar a Etapa 2.
 
-## Critérios de aceite propostos (a confirmar)
+## Critérios de aceite
 
 - [ ] Composição vazia devolve ordem vazia e estado documentado; grupos presentes são exibidos do maior para o menor, sem renumeração, com refs estáveis sob permutação do request.
 - [ ] Mesmo grupo não implica precedência pelo número; suportes e dependências declaradas entre peças seguem `origem >= alvo`; violações por grupo incompatível são localizáveis, estáveis e corrigíveis.

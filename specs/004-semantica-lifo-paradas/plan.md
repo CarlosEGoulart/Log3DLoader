@@ -4,13 +4,13 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em refinamento; nenhuma implementação antes de aprovação explícita do plano revisado.
+- **Estado:** Em implementação; Etapa 1 verificada após aprovação explícita do plano; iniciar Etapa 2 em seguida.
 
 ## Pré-requisitos e dependências
 
 - `002` e `003` validadas, PRs mergeadas, issues #3/#5 fechadas; `main` limpa após PR #8 (reversão do commit documental indevido `7e1bf5b`).
 - Branch `feat/004-semantica-lifo-paradas` criada a partir dessa `main`; issue #9 criada antes destes arquivos.
-- O usuário confirmou dependências declaradas separadamente, apoiada `>=` suporte com empates permitidos, análise parcial com placements ausentes e endpoint dedicado. O formato por pares de peças e os detalhes de `coverage`/`valid` são **propostas técnicas para aprovação**, não autorização para código.
+- O usuário confirmou dependências declaradas separadamente, apoiada `>=` suporte com empates permitidos, análise parcial com placements ausentes e endpoint dedicado; aprovou explicitamente o modelo por pares de peças, o contrato `coverage`/`valid` e o plano antes da Etapa 2.
 
 ## Estratégia de testes
 
@@ -35,12 +35,12 @@
 - [x] Criar branch e issue canônica #9 antes dos documentos.
   - Ação: criar `feat/004-semantica-lifo-paradas` da `main` corrigida e criar/reutilizar issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: `git status --short --branch` confirmou a branch limpa; API retornou [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) aberta, com título `[SPEC 004]` e marcador `log3dloader-spec-id: 004`; os arquivos foram criados depois.
-- [ ] Confirmar decisões pendentes e obter aprovação explícita do plano materializado.
+- [x] Confirmar decisões pendentes e obter aprovação explícita do plano materializado.
   - Ação: respostas registradas: dependências adicionais, regra `apoiada >= suporte`, empates permitidos, análise parcial e rota dedicada. Apresentar modelo proposto de arestas por peças, resultado `coverage`/`valid`, testes, riscos e plano para aprovação.
-  - Verificação: as três respostas constam da spec; falta aprovação explícita do modelo detalhado e do plano. Até lá spec/índice/roadmap permanecem `Em refinamento`, nenhum teste RED ou código da funcionalidade.
-- [ ] Validar e publicar documentação de refinamento.
+  - Verificação: após as três respostas da entrevista, o usuário respondeu “aprovo! marque os campos da Etapa 1 como concluído antes de iniciar a Etapa 2” à proposta explícita de pares de peças, `coverage=partial/complete`, `valid=false` em parcial e plano. Spec/índice/roadmap passam juntos a `Em implementação`; nenhuma tarefa da Etapa 2 foi marcada.
+- [x] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch, sem alterações de implementação.
-  - Verificação: validadores local/remoto, testes de governança, diff staged revisado e PR documental de refinamento ou revisão da branch conforme aprovação.
+  - Verificação: commits `bfbd853` (issue, plano e roadmap) e `02ff822` (decisões) foram publicados apenas na branch; revisão e aprovação explícitas na conversa. Em `02ff822`, `validate_specs.py`, `validate_issue_links.py`, 35 testes de governança e `git diff --check` passaram; repetidos antes de marcar esta etapa. A atualização aprovada da Etapa 1 será publicada na mesma branch após revisão do índice, sem push direto em `main`.
 
 ## Etapa 2 — Investigação REA focalizada
 
@@ -118,7 +118,7 @@ Composição vazia, grupo sem dependência validada, `coverage=partial` com avis
 
 ### Contrato com a API
 
-Endpoint confirmado: `POST /api/v1/compositions/validate-unloading` recebe composição da `002`, placements da `003` e lista de pares de dependência separada; proposta de `200` com grupos/refs/`coverage`/`valid`/violations, `422` para shape. Formato exato dos pares e resultado depende de aprovação do plano; não recalcular LIFO localmente.
+Endpoint aprovado: `POST /api/v1/compositions/validate-unloading` recebe composição da `002`, placements da `003` e pares de `PieceRef` de dependência separados; `200` com grupos/refs/`coverage`/`valid`/violations, `422` para shape. Campos técnicos serão estabilizados pelos testes RED e OpenAPI sem alterar a semântica aprovada; não recalcular LIFO localmente.
 
 ### Internationalização
 
