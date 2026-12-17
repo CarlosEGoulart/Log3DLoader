@@ -44,7 +44,7 @@ def template(*, length=1000, width=1000, height=1000, payload=100_000):
     return ContainerTemplate("BOX", length, width, height, payload)
 
 
-def draft(items, *, container=None):
+def draft(items=(), *, container=None):
     return CompositionDraft(container or template(), tuple(items))
 
 
@@ -179,14 +179,18 @@ class PackingTests(unittest.TestCase):
 
     def test_stacking_respects_allow_flags(self):
         # A forbids items above and B forbids items below, so B can never be
-        # stacked on A and has no other feasible position: it goes outside.
+        # stacked on A; first-fit opens a second container for B instead.
         composition = draft([
             cargo("A", length=1000, width=1000, height=300, above=False, below=False),
             cargo("B", length=1000, width=1000, height=300, above=False, below=False),
         ], container=template(height=600))
         result = self.pack(composition)
-        self.assertEqual({"A"}, {p.piece.cargo_item_id for p in self.placed(result)})
-        self.assertEqual([PieceRef("B", 1)], [u.placement.piece for u in result.outside])
+        placed = {p.piece.cargo_item_id: p for p in self.placed(result)}
+        self.assertEqual({"A", "B"}, set(placed))
+        self.assertEqual(0, placed["A"].z_mm)
+        self.assertEqual(0, placed["B"].z_mm)
+        self.assertEqual(2, len(result.containers))
+        self.assertEqual((), result.outside)
 
     def test_restricted_orientation_is_respected(self):
         composition = draft([
@@ -236,7 +240,7 @@ class PackingTests(unittest.TestCase):
                         and item.allow_items_below
                     ]
                     self.assertTrue(supporters, placement.piece)
-            pieces = sorted(boxes)
+            pieces = sorted(boxes, key=lambda ref: (ref.cargo_item_id, ref.piece_index))
             for index, piece in enumerate(pieces):
                 for other in pieces[index + 1:]:
                     self.assertFalse(

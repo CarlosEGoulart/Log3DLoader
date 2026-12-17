@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário antes da Etapa 2.
+- **Estado:** Em implementação; Etapas 1–4 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -53,7 +53,9 @@
 
 ## Etapa 4 — Implementação GREEN do domínio
 
-- [ ] Implementar solver determinístico puro reutilizando a validação física da `003`.
+- [x] Implementar solver determinístico puro reutilizando a validação física da `003`.
+  - Ação: reutilizar `CompositionDraft`, `PieceRef`, `Placement`, `Orientation`, `_covered`/`_overlap` da camada física e as flags de empilhamento; não duplicar validação física nem interpretar coordenadas como acesso pela porta.
+  - Verificação: `backend/src/log3dloader/domain/packing.py` implementa `pack(composition) -> PackingResult` com first-fit decrescente por volume (ordem canônica `(-volume, cargo_item_id, piece_index)`, garantindo invariância sob permutação da entrada — diferença deliberada do oracle observado na Etapa 2), posições candidatas em z/x/y derivadas das bordas das caixas já alocadas, orientação escolhida na ordem canônica entre as permitidas, empilhamento só com `allow_items_above`/`allow_items_below` e cobertura integral da base via `_covered`, suportes gravados no `Placement`, abertura de container subsequente quando o atual não comportar, peça infactível (maior que o container ou acima do payload) alocada fora com `container_index=0` e código estável `piece_outside_container`, payload por container nunca excedido, modelos imutáveis e `optimality="not_proven"` sempre. Exportações em `domain/__init__.py`. Os 15 testes RED da Etapa 3 ficaram GREEN; dois ajustes apenas no arquivo de teste, sem alterar comportamento aprovado: o helper `draft()` passou a aceitar composição vazia e a ordenação de `PieceRef` no teste de invariantes usa chave canônica (a classe não é ordenável). O teste `test_stacking_respects_allow_flags` foi corrigido para refletir a decisão aprovada de abrir container subsequente (B vai para o container 2, não para fora). `PYTHONPATH=backend/src; python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`: **131 OK** (15 novos GREEN; 116 regressões `002`/`003`/`004` OK, incluindo arquitetura do domínio). Governança **35 OK**; `validate_specs.py`, `validate_issue_links.py` e `git diff --check` passaram. Nenhuma API, frontend ou CI alterados nesta etapa.
 
 ## Etapa 5 — Testes RED da API
 
