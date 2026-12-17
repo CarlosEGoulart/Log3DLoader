@@ -41,9 +41,9 @@
 
 ## Etapa 2 — Investigação REA focalizada
 
-- [ ] Observar fluxo Pack, `/api/pack` e tie-breaking observável do oracle, se acessível.
+- [x] Observar fluxo Pack, `/api/pack` e tie-breaking observável do oracle, se acessível.
   - Ação: carregar skill REA; definir cenários sintéticos e limites, registrar Evidence IDs sem dados operacionais.
-  - Verificação: evidência registra alvo, cenários, cobertura/limites e separação observado/inferido/desconhecido.
+  - Verificação: [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md) registra alvo público, contrato de request/response de `POST /api/pack` (cm/kg, `items[]` com `stackable/count/stop_group`, `placements[]` por instância), empilhamento por `stackable`, diagnósticos observados `OVERSIZE_ITEM`/`OVERWEIGHT_TOTAL`/`NO_SPACE_LEFT` com `placed:false` e `suggested_vehicle`, determinismo byte a byte para a mesma request e **não** invariância sob permutação da entrada; Evidence IDs `ev_6cd2de316f89496800d8aa9ddedcaa31dbe3a843bb8ae317137d67831cb7c477`, `ev_96838038087da3afade2cfe3ed8f213ca2c1e15dc974c277aa65b5cf3c204cdb`, `ev_fbb77b8fe951f40854979aee8c493cc79140cc25642fac1b1d41aba48a2d98d6`, `ev_b6a55df88eb0c4335655409b409a342aa01aa41245a4693ef45a86bb1c69d999`, `ev_6b3925fe9f44a957c4808ea386488da7f716aabb1f3011160e6e782e7453a196` e outros listados no relatório, com cobertura/limites e separação **observado/inferido/desconhecido**. A observação do usuário (caixas fora do container) é compatível com a UI renderizando `placed:false`, mas a API não dá coordenada externa; o placement fora com `container_index 0` é decisão própria do Log3DLoader. Bundle REA exportado para `%LOCALAPPDATA%\Temp\opencode\log3dloader-spec005-rea-stage2.json` (fora do Git); processos Chrome encerrados. Consequência registrada para a Etapa 3: o core exige invariância canônica sob permutação (diferença deliberada do oracle).
 
 ## Etapa 3 — Testes RED do domínio do solver
 
