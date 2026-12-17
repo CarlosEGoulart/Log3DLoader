@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; Etapas 1–4 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–5 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -59,7 +59,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Testar rota dedicada, OpenAPI, `200`/`422` e regressão das rotas anteriores.
+- [x] Testar rota dedicada, OpenAPI, `200`/`422` e regressão das rotas anteriores.
+  - Ação: testar `POST /api/v1/compositions/pack` com composição da `002`, resposta por container (índice, placements com dimensões exatas, `total_weight_kg`), `outside` com código estável `piece_outside_container`, `optimality="not_proven"`, empilhamento por flags com suportes, reproduzibilidade/invariância sob permutação, `422` de shape/domínio com paths prefixados, OpenAPI e regressão das rotas `002`/`003`/`004`.
+  - Verificação: `backend/tests/api/test_packing.py` contém **12 testes** HTTP do contrato acima. `PYTHONPATH=backend/src;backend/tests; python -X utf8 -m unittest api.test_packing -q` falhou **RED**: 11 testes falharam chamando o novo `POST` com **405 Method Not Allowed** (incluindo subcasos `422`) e 1 falhou com `KeyError` da rota ausente em OpenAPI; nenhuma falha de fixture/ambiente (um erro de teste meu que enviava `dependencies` a `/validate-placements` foi corrigido antes da contagem). A descoberta completa `PYTHONPATH=backend/src; python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`: **143 testes, 13 falhas + 1 erro** restritos aos 12 novos testes/subcasos. Execução isolada das suítes anteriores (`api.test_compositions`, `api.test_physical_placements`, `api.test_unloading`, `unit.domain.test_packing` e módulos `unit.domain.test_*` existentes): **131 OK**. Governança **35 OK**, validadores local/remoto e `git diff --check` passaram. Nenhuma rota/schema/mapper GREEN foi implementado nesta etapa.
 
 ## Etapa 6 — Implementação GREEN da API
 
