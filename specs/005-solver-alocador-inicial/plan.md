@@ -1,0 +1,127 @@
+# Plano de execução — 005
+
+## Rastreabilidade
+
+- **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
+- **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
+- **Estado:** Em refinamento; entrevista guiada iniciada após aprovação do usuário para materializar issue, spec e plano.
+
+## Pré-requisitos e dependências
+
+- `002`, `003` e `004` validadas, PRs mergeadas e issues fechadas; `main` limpa em `00206e9` (merge da PR #10).
+- Branch `feat/005-solver-alocador-inicial` criada da `main`; issue #11 criada antes destes documentos pelo `create_spec_issue.py`.
+- A implementação só inicia após a entrevista guiada e a aprovação explícita do plano materializado.
+
+## Estratégia de testes
+
+1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
+2. Implementar o mínimo para GREEN, refatorar e executar suites completas, inclusive regressão da `002`/`003`/`004`.
+3. Usar fixtures determinísticas: composição vazia, peça única, múltiplos tipos com quantidades, empates de orientação/posição, containers que comportam e não comportam a carga, payload excedente, empilhamento permitido/bloqueado e permutação da entrada (reproduzibilidade).
+4. Testar contrato OpenAPI, `422` de shape, resposta por container com peso/ocupação e status de optimalidade não provada; browser móvel/desktop com backend real e wheel instalada; CI com backend, frontend, integração e governança.
+5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
+
+## Estratégia de commits
+
+- Cada etapa **concluída** corresponde a commit atômico `[SPEC 005][Etapa N] descrição` com escopo explícito; testes RED e implementação GREEN em commits separados.
+- Adicionar apenas caminhos explícitos da etapa, nunca `git add -A`; revisar `git diff --cached --check` e `git diff --cached --stat` antes de cada commit.
+- Marcar checklist somente após a verificação correspondente e registrar a evidência no mesmo commit. Não misturar alterações de specs futuras, nem fazer push direto em `main`.
+- CI e evidência remota só são marcadas após execução na SHA publicada; merge preserva commits por etapa, issue #11 fecha pelo `Closes #11` e estado `Validada` só após merge/fechamento.
+
+## Etapa 1 — Issue, branch, refinamento e rastreabilidade
+
+- [ ] Criar branch e issue canônica #11 antes dos documentos.
+  - Ação: criar `feat/005-solver-alocador-inicial` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
+  - Verificação: issue criada e branch publicada antes de `spec.md`/`plan.md`.
+- [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
+  - Ação: responder pendências (algoritmo/escala, infactibilidade, integração com o workspace físico), apresentar decisões e riscos para aprovação.
+  - Verificação: respostas registradas como regra confirmada e aprovação explícita antes de qualquer implementação.
+- [ ] Validar e publicar documentação de refinamento.
+  - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
+  - Verificação: validadores local/remoto, 35 testes de governança e `git diff --check` passando.
+
+## Etapa 2 — Investigação REA focalizada
+
+- [ ] Observar fluxo Pack, `/api/pack` e tie-breaking observável do oracle, se acessível.
+  - Ação: carregar skill REA; definir cenários sintéticos e limites, registrar Evidence IDs sem dados operacionais.
+  - Verificação: evidência registra alvo, cenários, cobertura/limites e separação observado/inferido/desconhecido.
+
+## Etapa 3 — Testes RED do domínio do solver
+
+- [ ] Cobrir reproduzibilidade, conservação, factibilidade física e optimalidade não provada conforme decisões aprovadas.
+
+## Etapa 4 — Implementação GREEN do domínio
+
+- [ ] Implementar solver determinístico puro reutilizando a validação física da `003`.
+
+## Etapa 5 — Testes RED da API
+
+- [ ] Testar rota dedicada, OpenAPI, `200`/`422` e regressão das rotas anteriores.
+
+## Etapa 6 — Implementação GREEN da API
+
+- [ ] Expor schemas/rota do solver sem alterar contratos existentes.
+
+## Etapa 7 — Testes RED do frontend
+
+- [ ] Testar jornada Run packing: estados, resumo por container, i18n, acessibilidade e integração com o workspace.
+
+## Etapa 8 — Implementação GREEN do frontend
+
+- [ ] Integrar ação Run packing, resumo por container e cliente tipado ao planejador.
+
+## Etapa 9 — Integração e CI
+
+- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+
+## Etapa 10 — Gates locais, PR e evidências remotas
+
+- [ ] Executar suíte completa, validadores e matriz individual de aceite.
+- [ ] Abrir PR para `main` com `Closes #11` e confirmar jobs na SHA final.
+- [ ] Merge e encerramento administrativo no padrão da `002`/`004` (evidência na própria branch, sem branch separada de encerramento).
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+Validar a composição no editor existente, executar **Run packing**, revisar o resumo por container (peças, peso, ocupação), inspecionar os placements resultantes no workspace físico e, quando infactível, corrigir a carga e reexecutar.
+
+### Telas e componentes
+
+Planejador com ação Run packing junto às validações existentes; painel de resultado com lista de containers, métricas por container e avisos do solver (inclusive optimalidade não provada); integração com o workspace físico da `003` conforme decisão da entrevista.
+
+### Estados de loading, vazio, sucesso e erro
+
+Composição vazia bloqueia ou informa a execução; loading com anúncio acessível; sucesso com resumo por container; infactibilidade reportada sem perda silenciosa; erro HTTP/rede distinguível; resultado obsoleto descartado após editar a composição.
+
+### Contrato com a API
+
+Endpoint dedicado do solver recebendo a composição validada; resposta com containers, peças alocadas, peso, ocupação e status de optimalidade não provada; `422` estruturado para shape inválido. Campos técnicos estabilizados pelos testes RED e OpenAPI; frontend não recalcula alocação localmente.
+
+### Internationalização
+
+Textos `en`/`pt-BR` com paridade de chaves; códigos técnicos estáveis; explicações de ocupação, avisos e infactibilidade localizadas.
+
+### Acessibilidade e responsividade
+
+Labels, status anunciados, foco visível, operação por teclado; largura móvel 375px e desktop sem overflow horizontal.
+
+### Testes frontend
+
+Componentes para estados, resumo por container, i18n e concorrência; browser com API real e wheel instalada, incluindo viewport móvel/desktop e regressão da edição da `002`/`003`/`004`.
+
+### Type-check, lint e build
+
+`npm test`, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high`; backend `unittest`, validadores e CI com jobs das duas camadas e integração.
+
+### Critérios de aceite visuais e funcionais
+
+Resumo por container inequívoco e estável, avisos de optimalidade não provada visíveis, tela bilíngue acessível; API como autoridade; nenhuma promessa de mínimo ou de rota física de descarga.
+
+## Componentes e arquivos esperados
+
+- `backend/src/log3dloader/domain/`: solver determinístico puro reutilizando a validação física.
+- `backend/src/log3dloader/api/`: schemas, mappers e rota versionada do solver.
+- `backend/tests/unit/domain/` e `backend/tests/api/`: reproduzibilidade, conservação, factibilidade e regressões.
+- `frontend/src/`: ação Run packing, resumo por container, cliente tipado e i18n; `frontend/src/tests/` e `frontend/tests/`: componentes e browser/wheel.
+- `.github/workflows/spec-governance.yml`: preservar gates e acrescentar verificações da 005 se necessário.
+- `specs/005-solver-alocador-inicial/`: spec, plano, matriz e evidência REA quando verificadas.

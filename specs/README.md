@@ -20,6 +20,7 @@ Este diretório é a fonte canônica das especificações materializadas do Log3
 | 002 | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | [002-editor-cargas-containers](./002-editor-cargas-containers/) | Entregar o editor vertical inicial de cargas e containers com domínio, API e frontend | 001 | [spec.md](./002-editor-cargas-containers/spec.md) | [plan.md](./002-editor-cargas-containers/plan.md) | Validada |
 | 003 | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | [003-validacao-fisica-composicao](./003-validacao-fisica-composicao/) | Validar placements físicos por peça com API e workspace bilíngue | 002 | [spec.md](./003-validacao-fisica-composicao/spec.md) | [plan.md](./003-validacao-fisica-composicao/plan.md) | Validada |
 | 004 | [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) | [004-semantica-lifo-paradas](./004-semantica-lifo-paradas/) | Interpretar grupos de parada e diagnosticar dependências LIFO em domínio, API e workspace | 002, 003 | [spec.md](./004-semantica-lifo-paradas/spec.md) | [plan.md](./004-semantica-lifo-paradas/plan.md) | Validada |
+| 005 | [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11) | [005-solver-alocador-inicial](./005-solver-alocador-inicial/) | Distribuir peças em 1..N containers idênticos com solver determinístico e factível | 002, 003, 004 | [spec.md](./005-solver-alocador-inicial/spec.md) | [plan.md](./005-solver-alocador-inicial/plan.md) | Em refinamento |
 
 ## Regras do índice
 
