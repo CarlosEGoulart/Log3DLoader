@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1 e 2 verificadas; Etapa 3 RED verificada, sem implementação do domínio.
+- **Estado:** Em implementação; Etapas 1–4 verificadas, com testes RED e domínio GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -56,9 +56,9 @@
 
 ## Etapa 4 — Implementação GREEN do domínio
 
-- [ ] Implementar tipos e validador puros com ordenação/diagnósticos determinísticos.
+- [x] Implementar tipos e validador puros com ordenação/diagnósticos determinísticos.
   - Ação: reutilizar `CargoItem`, `PieceRef` e `Placement`, evitar duplicar validação física e não inferir acesso pela porta.
-  - Verificação: novos testes GREEN e toda suíte backend verde; revisar canonicalização e casos de ciclo.
+  - Verificação: `backend/src/log3dloader/domain/unloading.py` implementa arestas declaradas e de suporte deduplicadas por origem, grupos descendentes/refs canônicas, diagnóstico de referências e ciclos por componentes fortemente conexos reaproveitando `_cycles` da camada de domínio físico (sem executar `validate_placements`), `coverage` completo/parcial e `valid=false` em parcial ou violation. Exportações em `domain/__init__.py`; não interpreta coordenadas como acesso pela porta. `PYTHONPATH=backend/src; python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -v`: **106 testes OK** (15 testes da Etapa 3 GREEN; 91 regressões da `002`/`003` OK). `python -X utf8 -m unittest discover -s .agents/tests -p 'test_*.py' -v`: **35 OK**; `validate_specs.py`, `validate_issue_links.py` e `git diff --check` passaram. Nenhum endpoint ou UI foi alterado nesta etapa.
 
 ## Etapa 5 — Testes RED da API
 
