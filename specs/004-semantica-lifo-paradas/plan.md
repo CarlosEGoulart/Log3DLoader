@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–4 verificadas, com testes RED e domínio GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–5 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -62,9 +62,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Testar contrato aprovado, OpenAPI, validação recuperável e erro `422`.
+- [x] Testar contrato aprovado, OpenAPI, validação recuperável e erro `422`.
   - Ação: testar `POST /api/v1/compositions/validate-unloading` com campos separados de placements/dependências, grupos, `coverage`, `valid` e violations; comparar com rotas existentes e preservar schema prévio.
-  - Verificação: falha RED específica da rota/resultado novo; regressões antigas verdes.
+  - Verificação: `backend/tests/api/test_unloading.py` contém 10 testes HTTP: composição vazia, grupos/refs canônicos, conflito corrigível, suporte separado de dependência com deduplicação, parcial com conflito conhecido, refs inválidas/self/ciclo, `422` de shape/domínio, OpenAPI de request/response/erro e regressões da `002`/`003`. `PYTHONPATH=backend/src;backend/tests; python -X utf8 -m unittest api.test_unloading -q` falhou **RED**: 9 testes falharam ao chamar o novo `POST` com **405 Method Not Allowed** (incluindo 6 subcasos `422`) e 1 falhou com `KeyError` da rota ausente em OpenAPI; nenhuma falha de fixture/ambiente. A descoberta completa `PYTHONPATH=backend/src; python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`: **116 testes, 14 falhas + 1 erro** restritos aos 10 novos testes/subcasos. Execução isolada das suítes anteriores (`api.test_compositions`, `api.test_physical_placements` e módulos `unit.domain.test_*` existentes): **106 OK**. Governança **35 OK**, validadores local/remoto e `git diff --check` passaram. Nenhuma rota/schema/mapeamento GREEN foi implementado nesta etapa.
 
 ## Etapa 6 — Implementação GREEN da API
 
