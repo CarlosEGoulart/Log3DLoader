@@ -48,7 +48,7 @@ Uma spec posterior pode evoluir uma tela já entregue, mas deve incluir a primei
 |---|---|---|---|---|---|---|---|
 | `002` | Validada | [#3](https://github.com/CarlosEGoulart/Log3DLoader/issues/3) | Editor inicial de cargas e containers | `001` | Domínio, API de validação e totais | Fundação React/TypeScript, formulário de container e cadastro manual de cargas | Editor de carga, grandezas e limitações da análise estática |
 | `003` | Validada | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | Validação física de uma composição | `002` | Bounds, colisão, apoio, payload, empilhamento e ciclos | Painel de diagnósticos, placements por peça e esquemas 2D de planta/elevação | Overrides, drag e erros de factibilidade |
-| `004` | Planejada | — | Semântica LIFO por grupo de parada | `002`, `003` | Regras de dependência e descarga por `Loading Order` | Controle de grupo de parada, edição e avisos de dependência | Controle LIFO e `stop_group` |
+| `004` | Validada | [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) | Semântica LIFO por grupo de parada | `002`, `003` | Regras de dependência e descarga por `Loading Order` | Controle de grupo de parada, edição e avisos de dependência | Controle LIFO e `stop_group` |
 | `005` | Planejada | — | Solver alocador inicial determinístico | `002`–`004` | Packing inicial factível em `1..N` containers idênticos | Ação **Run packing**, progresso, resultado por container e métricas | Fluxo Pack, `/api/pack` e tie-breaking observável |
 | `006` | Planejada | — | Prova do mínimo em casos pequenos | `003`, `005` | `optimality=proven` quando o mínimo é demonstrado | Indicador `proven`/`not_proven` e explicação no resultado | Limites e status de optimalidade do oracle |
 | `007` | Planejada | — | Exportação de `load-plan.xlsx` | `002` | Workbook genérico PDA1006-like e determinístico | Ação de download, nome do arquivo e feedback de exportação | Download/export e semântica de colunas |
@@ -97,10 +97,12 @@ A ordem canônica de execução é `002`, `003`, `004`, `005`, `006`, `007`, `00
 
 - Interpretar `Loading Order` como grupo de parada.
 - Descarregar grupos maiores antes dos menores.
+- Permitir dependências de descarga declaradas separadamente dos apoios; empates de grupo não criam precedência implícita.
 - Impedir dependências circulares entre cargas e grupos.
 - Preservar a distinção entre ordem de entrega e ordem física de carregamento.
+- Mostrar ordem de grupos com aviso de análise parcial enquanto houver peças sem placement; validar por endpoint dedicado sem alterar o da `003`.
 
-**Frontend incluído:** editor do grupo de parada, visualização da ordem efetiva de descarga e avisos contra dependências circulares.
+**Frontend incluído:** editor do grupo de parada e de dependências declaradas, visualização da ordem efetiva de descarga e avisos de análise parcial/conflitos/ciclos.
 
 **Fora de escopo:** porta de container e rota física de acesso, pois o core atual usa caixa e payload apenas.
 

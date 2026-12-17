@@ -12,6 +12,13 @@ from .physical import (
     Placement,
     validate_placements,
 )
+from .unloading import (
+    UnloadingDependency,
+    UnloadingGroup,
+    UnloadingValidationResult,
+    UnloadingViolation,
+    validate_unloading,
+)
 
 __all__ = [
     "CargoItem",
@@ -26,4 +33,9 @@ __all__ = [
     "PieceRef",
     "Placement",
     "validate_placements",
+    "UnloadingDependency",
+    "UnloadingGroup",
+    "UnloadingValidationResult",
+    "UnloadingViolation",
+    "validate_unloading",
 ]

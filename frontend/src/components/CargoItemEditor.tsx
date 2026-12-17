@@ -145,7 +145,9 @@ export function CargoItemEditor({
           {t.loadingOrder}
           <input
             aria-invalid={Boolean(errorState("loading_order").detail)}
-            aria-describedby={errorState("loading_order").describedBy}
+            aria-describedby={`stop-group-help${errorState("loading_order").describedBy
+              ? ` ${errorState("loading_order").describedBy}` : ""}`}
+            min="1"
             step="1"
             type="number"
             value={draft.loading_order}
@@ -153,6 +155,7 @@ export function CargoItemEditor({
           />
         </label>
       </div>
+      <p id="stop-group-help">{t.stopGroupHelp}</p>
       {(["id", "length_cm", "width_cm", "height_cm", "unit_weight_kg", "quantity", "loading_order"] as const).map(
         (field) => {
           const detail = errorState(field).detail;

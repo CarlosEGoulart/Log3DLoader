@@ -65,6 +65,16 @@ th:first-child { text-align: left; }
 .physical-legend { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .physical-legend p { margin: 0.25rem 0; }
 .physical-selected { background: #fef3c7; font-weight: 700; }
+.unloading-workspace { min-width: 0; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #cbd5e1; }
+.unloading-workspace > p { color: #475569; }
+.unloading-workspace ol, .unloading-workspace ul { padding-left: 1.5rem; overflow-wrap: anywhere; }
+.unloading-workspace li { margin: 0.55rem 0; }
+.unloading-workspace li button { margin: 0.25rem; white-space: normal; overflow-wrap: anywhere; }
+.unloading-editor { padding: 1rem; margin: 0.8rem 0; border: 1px solid #cbd5e1; border-radius: 0.6rem; }
+.unloading-editor button { margin-right: 0.5rem; margin-bottom: 0.5rem; }
+.unloading-violations { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.unloading-violations > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
+.unloading-violations button { white-space: normal; text-align: left; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .visually-hidden {
   position: absolute;

@@ -7,14 +7,17 @@ from fastapi import APIRouter
 from log3dloader import __version__
 from log3dloader.domain.errors import DomainValidationError
 from log3dloader.domain.physical import validate_placements
+from log3dloader.domain.unloading import validate_unloading
 
 from .mappers import (
     composition_to_domain,
     composition_to_response,
+    dependencies_to_domain,
     physical_to_response,
     placements_to_domain,
     template_to_domain,
     template_to_response,
+    unloading_to_response,
 )
 from .schemas import (
     ApiErrorResponse,
@@ -25,6 +28,8 @@ from .schemas import (
     HealthResponse,
     PhysicalCompositionRequest,
     PhysicalCompositionResponse,
+    UnloadingCompositionRequest,
+    UnloadingCompositionResponse,
 )
 
 
@@ -85,4 +90,22 @@ def validate_physical_composition(
     placements = placements_to_domain(request.placements)
     return physical_to_response(
         composition, validate_placements(composition, placements)
+    )
+
+
+@router.post(
+    "/compositions/validate-unloading",
+    response_model=UnloadingCompositionResponse,
+    responses={422: {"model": ApiErrorResponse}},
+    tags=["compositions"],
+)
+def validate_unloading_composition(
+    request: UnloadingCompositionRequest,
+) -> UnloadingCompositionResponse:
+    """Validate declared unloading precedence, without asserting physical accessibility."""
+    composition = composition_to_domain(request)
+    placements = placements_to_domain(request.placements)
+    dependencies = dependencies_to_domain(request.dependencies)
+    return unloading_to_response(
+        composition, validate_unloading(composition, placements, dependencies)
     )

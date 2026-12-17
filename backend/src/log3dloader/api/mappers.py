@@ -12,6 +12,10 @@ from log3dloader.domain.physical import (
     PieceRef,
     Placement,
 )
+from log3dloader.domain.unloading import (
+    UnloadingDependency,
+    UnloadingValidationResult,
+)
 from log3dloader.domain.units import (
     centimeters_to_millimeters,
     cubic_millimeters_to_cubic_centimeters,
@@ -36,6 +40,10 @@ from .schemas import (
     PlacementDimensionsResponse,
     PlacementRequest,
     PlacementResponse,
+    UnloadingCompositionResponse,
+    UnloadingDependencyRequest,
+    UnloadingGroupResponse,
+    UnloadingViolationResponse,
 )
 
 
@@ -186,6 +194,30 @@ def placements_to_domain(requests: list[PlacementRequest]) -> tuple[Placement, .
     return tuple(placements)
 
 
+def dependencies_to_domain(
+    requests: list[UnloadingDependencyRequest],
+) -> tuple[UnloadingDependency, ...]:
+    """Convert declared pairs separately from supports, retaining nested paths."""
+    dependencies = []
+    for index, request in enumerate(requests):
+        try:
+            source = piece_ref_to_domain(request.piece)
+        except DomainValidationError as error:
+            raise DomainValidationError(
+                f"dependencies.{index}.piece.{error.field}",
+                error.reason, error.value, error.code,
+            ) from error
+        try:
+            target = piece_ref_to_domain(request.target)
+        except DomainValidationError as error:
+            raise DomainValidationError(
+                f"dependencies.{index}.target.{error.field}",
+                error.reason, error.value, error.code,
+            ) from error
+        dependencies.append(UnloadingDependency(piece=source, target=target))
+    return tuple(dependencies)
+
+
 def piece_ref_to_response(reference: PieceRef) -> PieceRefResponse:
     return PieceRefResponse(
         cargo_item_id=reference.cargo_item_id, piece_index=reference.piece_index
@@ -250,5 +282,44 @@ def physical_to_response(
         **base.model_dump(),
         valid=report.valid,
         placements=placements,
+        violations=violations,
+    )
+
+
+def unloading_to_response(
+    composition: CompositionDraft, report: UnloadingValidationResult
+) -> UnloadingCompositionResponse:
+    """Serialize the declared group order and only the unloading diagnostics."""
+    base = composition_to_response(composition)
+    violations = []
+    for violation in report.violations:
+        field = violation.field
+        if violation.piece:
+            reference = f"{violation.piece.cargo_item_id}:{violation.piece.piece_index}"
+            field = (
+                f"placements[{reference}].supports"
+                if violation.field == "supports"
+                else f"{violation.field}[{reference}]"
+            )
+        violations.append(
+            UnloadingViolationResponse(
+                code=violation.code,
+                reason=violation.reason,
+                field=field,
+                piece=piece_ref_to_response(violation.piece) if violation.piece else None,
+                related_pieces=[piece_ref_to_response(ref) for ref in violation.related_pieces],
+            )
+        )
+    return UnloadingCompositionResponse(
+        **base.model_dump(),
+        unloading_groups=[
+            UnloadingGroupResponse(
+                loading_order=group.loading_order,
+                pieces=[piece_ref_to_response(ref) for ref in group.pieces],
+            )
+            for group in report.unloading_groups
+        ],
+        coverage=report.coverage,
+        valid=report.valid,
         violations=violations,
     )
