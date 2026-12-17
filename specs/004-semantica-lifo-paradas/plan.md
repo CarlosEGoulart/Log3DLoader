@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–6 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–7 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -74,9 +74,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Testar jornada de edição, ordem e warnings nos dois locales, estados, acessibilidade e concorrência.
+- [x] Testar jornada de edição, ordem e warnings nos dois locales, estados, acessibilidade e concorrência.
   - Ação: escrever testes da edição de dependências separadas dos suportes, correção de grupos, parcial+conflito simultâneos, respostas da API, viewport móvel e teclado.
-  - Verificação: falha RED por ausência da UI/integração, sem mocks inconsistentes.
+  - Verificação: `frontend/src/tests/UnloadingWorkspace.test.tsx` contém 10 testes de vazio, grupos em ordem da API e correção no editor, dependências separadas de suportes, parcial e conflito simultâneos com foco, preservação de placements, cobertura completa, loading/422/rede, `pt-BR`, respostas obsoletas e teclado em 375 px. `npm test -- --run src/tests/UnloadingWorkspace.test.tsx --reporter=dot`: **10 falhas RED**, todas na busca pela região acessível `Unloading order` ausente; não houve erro de compilação ou fixture. `npm test -- --run src/tests/App.test.tsx src/tests/PhysicalWorkspace.test.tsx`: **34 testes anteriores OK**; execução da suíte frontend completa: **34 OK + 10 falhas RED** restritas ao arquivo novo. `npm run type-check`, `npm run lint`, 35 testes de governança, validadores local/remoto e `git diff --check` passaram. Nenhuma UI, cliente HTTP ou i18n GREEN foi implementado nesta etapa. O teste DOM em 375 px cobre teclado, não comprova ausência de overflow visual; isso permanece para a Etapa 9.
 
 ## Etapa 8 — Implementação GREEN do frontend
 
