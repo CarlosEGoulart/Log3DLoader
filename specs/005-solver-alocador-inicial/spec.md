@@ -1,9 +1,9 @@
-# Especificação 005 — Solver alocador inicial determinístico
+﻿# Especificação 005 — Solver alocador inicial determinístico
 
 ## Rastreabilidade
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
-- **Estado:** Em refinamento; entrevista guiada iniciada após aprovação do usuário para materializar issue, spec e plano.
+- **Estado:** Em implementação; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário antes da Etapa 2.
 
 ## Objetivo
 

@@ -1,10 +1,10 @@
-# Plano de execução — 005
+﻿# Plano de execução — 005
 
 ## Rastreabilidade
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em refinamento; entrevista guiada iniciada após aprovação do usuário para materializar issue, spec e plano.
+- **Estado:** Em implementação; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário antes da Etapa 2.
 
 ## Pré-requisitos e dependências
 
@@ -29,15 +29,15 @@
 
 ## Etapa 1 — Issue, branch, refinamento e rastreabilidade
 
-- [ ] Criar branch e issue canônica #11 antes dos documentos.
+- [x] Criar branch e issue canônica #11 antes dos documentos.
   - Ação: criar `feat/005-solver-alocador-inicial` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
-  - Verificação: issue criada e branch publicada antes de `spec.md`/`plan.md`.
-- [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
+  - Verificação: issue [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11) criada pelo `create_spec_issue.py` (marcador `log3dloader-spec-id: 005`) antes dos documentos; branch criada da `main` limpa em `00206e9` e publicada.
+- [x] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
   - Ação: rodada 1 registrada: first-fit decrescente por volume com edição manual em spec futura; peças que não cabem são alocadas fora do container (comportamento do `cargoloader.pl` informado pelo usuário, a verificar na Etapa 2); resultado preenche os placements do workspace físico. Rodada 2 registrada: orientações permitidas + empilhamento da `003`; marcação `container_index` `0`/flag + `piece_outside_container`; seletor por container no workspace. Pendente: aprovação explícita do plano materializado antes da implementação.
-  - Verificação: respostas registradas como regra confirmada e aprovação explícita antes de qualquer implementação.
-- [ ] Validar e publicar documentação de refinamento.
+  - Verificação: após as duas rodadas da entrevista, o usuário respondeu “Aprovo, iniciar implementação” à proposta consolidada; spec, plano, índice e roadmap passam a `Em implementação`. Nenhuma tarefa da Etapa 2 foi marcada.
+- [x] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
-  - Verificação: validadores local/remoto, 35 testes de governança e `git diff --check` passando.
+  - Verificação: commits `487c107` (issue, spec, plano, índice e roadmap), `5ed11d2` (rodada 1) e `64f0383` (rodada 2) publicados apenas na branch; `validate_specs.py`, `validate_issue_links.py`, 35 testes de governança e `git diff --check` OK; a atualização da aprovação passa a `Em implementação` neste commit, sem push em `main`.
 
 ## Etapa 2 — Investigação REA focalizada
 
