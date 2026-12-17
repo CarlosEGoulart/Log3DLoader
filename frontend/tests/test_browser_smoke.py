@@ -214,6 +214,94 @@ class BrowserSmokeTests(unittest.TestCase):
                 finally:
                     page.close()
 
+    def test_unloading_workspace_detects_conflict_and_corrects_against_installed_wheel(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_role("heading", name="Load planner").wait_for()
+                    unloading = page.get_by_role("region", name="Unloading order")
+                    unloading.get_by_text("No stop groups yet.").wait_for()
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    page.get_by_label("Item ID").fill("B")
+                    page.get_by_label("Stop group").fill("5")
+                    page.get_by_role("button", name="Add item").click()
+                    unloading.get_by_role("button", name="Add unloading dependency").click()
+                    unloading.get_by_label("Unload first").select_option("A:1")
+                    unloading.get_by_label("Keep until unloaded").select_option("B:1")
+                    unloading.get_by_role("button", name="Save unloading dependency").click()
+                    with page.expect_response(
+                        "**/api/v1/compositions/validate-unloading"
+                    ) as request:
+                        unloading.get_by_role("button", name="Validate unloading").click()
+                    self.assertEqual(200, request.value.status)
+                    payload = request.value.json()
+                    self.assertEqual("partial", payload["coverage"])
+                    self.assertFalse(payload["valid"])
+                    self.assertIn("group_order_conflict", {
+                        violation["code"] for violation in payload["violations"]
+                    })
+                    unloading.get_by_text("Unloading coverage is partial.").wait_for()
+                    unloading.get_by_text("Stop group conflict.").wait_for()
+                    self.assertIn("group_order_conflict", unloading.inner_text())
+                    order = unloading.get_by_role("list", name="Unload groups, highest first")
+                    self.assertIn("Group 5", order.inner_text())
+                    self.assertIn("Group 1", order.inner_text())
+                    self.assertLessEqual(
+                        order.evaluate(
+                            "(element) => element.getBoundingClientRect().right"
+                        ),
+                        width,
+                        "The group order must remain visible within the viewport",
+                    )
+
+                    # Correcting the stop group invalidates the result and keeps draft data.
+                    page.get_by_role("button", name="Edit item A").click()
+                    page.get_by_label("Stop group").fill("5")
+                    page.get_by_role("button", name="Save item").click()
+                    unloading.get_by_text("Unloading coverage is partial.").wait_for(
+                        state="detached"
+                    )
+                    self.assertEqual(0, unloading.get_by_text("Stop group conflict.").count())
+                    with page.expect_response(
+                        "**/api/v1/compositions/validate-unloading"
+                    ) as request:
+                        unloading.get_by_role("button", name="Validate unloading").click()
+                    self.assertEqual(200, request.value.status)
+                    unloading.get_by_text("Unloading coverage is partial.").wait_for()
+                    self.assertEqual(0, unloading.get_by_text("Stop group conflict.").count())
+
+                    # Positioning every piece upgrades coverage to a complete valid result.
+                    physical = page.get_by_role("region", name="Physical workspace")
+                    for label in ("A #1", "A #2", "B #1"):
+                        physical.get_by_role("button", name=f"Edit placement {label}").click()
+                        physical.get_by_role("button", name=f"Save placement {label}").click()
+                    with page.expect_response(
+                        "**/api/v1/compositions/validate-unloading"
+                    ) as request:
+                        unloading.get_by_role("button", name="Validate unloading").click()
+                    self.assertEqual(200, request.value.status)
+                    self.assertTrue(request.value.json()["valid"])
+                    unloading.get_by_text("Unloading groups are valid.").wait_for()
+                    self.assertEqual(0, unloading.get_by_text(
+                        "Unloading coverage is partial.").count())
+
+                    # The localized panel keeps technical codes and the valid status.
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Ordem de descarga")
+                    translated.get_by_text("Grupos de descarga válidos.").wait_for()
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width,
+                        "The unloading panel must not cause horizontal scrolling",
+                    )
+                finally:
+                    page.close()
+
     def test_multiple_physical_violations_are_accessible_and_localized_in_both_viewports(self):
         for width, height in ((375, 812), (1280, 800)):
             with self.subTest(width=width):

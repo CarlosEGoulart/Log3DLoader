@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–8 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–9 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -86,9 +86,9 @@
 
 ## Etapa 9 — Integração e CI
 
-- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+- [x] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
   - Ação: cobrir correção de conflito, ordem, estados e regressão da `003`.
-  - Verificação: testes browser/wheel, backend/frontend, audit, CI e governança sem regressão.
+  - Verificação: `frontend/tests/test_browser_smoke.py` acrescenta `test_unloading_workspace_detects_conflict_and_corrects_against_installed_wheel`, que em 375 px e 1280 px contra backend real com wheel instalada percorre: estado vazio, grupos 5/1 decrescentes com refs, conflito `group_order_conflict` com `coverage=partial` e HTTP 200, correção do grupo de A sem perder rascunho (resultado obsoleto descartado), segunda validação parcial sem conflito, placements das três peças promovendo para `valid=true` e painel pt-BR sem overflow horizontal. A primeira execução da suíte falhou de forma intermitente na contagem do conflito após `Save item` (React ainda não desmontara o relatório obsoleto); corrigido com `wait_for(state="detached")` na mensagem anterior, sem alterar produção. `python -X utf8 -m unittest discover -s tests -p 'test_*.py' -q` em `frontend`: **6 testes OK** (5 regressões `002`/`003` + 1 novo). CI: `spec-governance.yml` acrescenta o step `Verify unloading workspace contract` no job `frontend` e renomeia o step de integração para incluir o workspace de descarga. Demais gates: frontend **45 OK**, lint, type-check e build verdes, `npm audit --audit-level=high` **0 vulnerabilidades**, backend **116 OK**, governança **35 OK**, `validate_specs.py`, `validate_issue_links.py` e `git diff --check` passaram. Confirmação dos jobs na SHA publicada fica na Etapa 10.
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
