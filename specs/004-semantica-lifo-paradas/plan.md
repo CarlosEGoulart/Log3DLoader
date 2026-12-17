@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–5 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–6 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -68,9 +68,9 @@
 
 ## Etapa 6 — Implementação GREEN da API
 
-- [ ] Adicionar schemas/mappers/rota e atualizar OpenAPI.
+- [x] Adicionar schemas/mappers/rota e atualizar OpenAPI.
   - Ação: converter pares de `PieceRef` e placements para domínio, serializar grupos/coverage/violations sem quebrar `/validate-placements`.
-  - Verificação: testes de API e backend completos verdes, inclusive `200`/`422`.
+  - Verificação: `schemas.py` define request de descarga com `placements` da `003` e `dependencies` separadas obrigatórias, response tipado com grupos, `coverage`, `valid`, violations e descrições OpenAPI sem alegar ordem física de carregamento; `mappers.py` converte pares e preserva paths de erro, serializa refs/fields por origem; `routes.py` expõe `POST /api/v1/compositions/validate-unloading` sem executar a validação física nem modificar `/validate-placements`. Os 10 testes RED da Etapa 5 ficaram GREEN (`python -X utf8 -m unittest api.test_unloading -v`, `PYTHONPATH=backend/src;backend/tests`); suíte completa backend `python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`, `PYTHONPATH=backend/src`: **116 OK**, inclusive regressões `002`/`003`, `200` de conflitos/partial e `422` estruturado para shape/domínio. Governança **35 OK**; validadores local/remoto e `git diff --check` passaram antes da marcação. Frontend/CI não alterados nesta etapa.
 
 ## Etapa 7 — Testes RED do frontend
 

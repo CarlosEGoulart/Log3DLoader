@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StrictInt, field_validator
 
@@ -74,6 +74,19 @@ class PlacementRequest(ApiModel):
 
 class PhysicalCompositionRequest(CompositionRequest):
     placements: list[PlacementRequest]
+
+
+class UnloadingDependencyRequest(ApiModel):
+    """Unload `piece` before `target`, independently of placement supports."""
+
+    piece: PieceRefRequest
+    target: PieceRefRequest
+
+
+class UnloadingCompositionRequest(PhysicalCompositionRequest):
+    dependencies: list[UnloadingDependencyRequest] = Field(
+        description="Declared piece-to-piece unloading precedence, separate from placement supports."
+    )
 
 
 class ContainerTemplateResponse(ApiModel):
@@ -152,6 +165,32 @@ class PhysicalCompositionResponse(CompositionResponse):
     valid: bool
     placements: list[PlacementResponse]
     violations: list[PhysicalViolationResponse]
+
+
+class UnloadingGroupResponse(ApiModel):
+    loading_order: int = Field(
+        description="Stop group as declared; higher groups unload first, not a loading sequence."
+    )
+    pieces: list[PieceRefResponse]
+
+
+class UnloadingViolationResponse(ApiModel):
+    code: str
+    reason: str
+    field: str
+    piece: PieceRefResponse | None
+    related_pieces: list[PieceRefResponse]
+
+
+class UnloadingCompositionResponse(CompositionResponse):
+    """Stop-group precedence only; physical feasibility remains on validate-placements."""
+
+    unloading_groups: list[UnloadingGroupResponse]
+    coverage: Literal["complete", "partial"] = Field(
+        description="Partial if any declared piece has no placement; no physical access is inferred."
+    )
+    valid: bool = Field(description="False when coverage is partial or an unloading violation exists.")
+    violations: list[UnloadingViolationResponse]
 
 
 class HealthResponse(ApiModel):
