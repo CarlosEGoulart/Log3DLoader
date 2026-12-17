@@ -1,9 +1,9 @@
-# Especificação 004 — Semântica LIFO por grupo de parada
+﻿# Especificação 004 — Semântica LIFO por grupo de parada
 
 ## Rastreabilidade
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
-- **Estado:** Em implementação; modelo de dependências por pares de peças e plano aprovados explicitamente pelo usuário antes da Etapa 2.
+- **Estado:** Validada; modelo de dependências por pares de peças e plano aprovados explicitamente pelo usuário antes da Etapa 2. PR #10 mergeada com `Closes #9`; todos os critérios verificados localmente e pela CI remota (run 50068141482 verde em `a3230b8`).
 
 ## Objetivo
 
@@ -78,15 +78,15 @@ Interpretar `loading_order` como grupo de parada e entregar uma vertical slice d
 
 ## Critérios de aceite
 
-- [ ] Composição vazia devolve ordem vazia e estado documentado; grupos presentes são exibidos do maior para o menor, sem renumeração, com refs estáveis sob permutação do request.
-- [ ] Mesmo grupo não implica precedência pelo número; suportes e dependências declaradas entre peças seguem `origem >= alvo`; violações por grupo incompatível são localizáveis, estáveis e corrigíveis.
-- [ ] Referências explícitas desconhecidas/fora de faixa, autorreferências e ciclos (inclusive entre peças do mesmo grupo) produzem diagnósticos determinísticos; arestas de apoio da `003` não são confundidas com dependências de descarga declaradas.
-- [ ] Com placements ausentes, a resposta conserva grupos de todas as peças, avalia arestas conhecidas e informa `coverage=partial` e `valid=false` sem afirmar descarga factível; vazio produz ordem vazia e cobertura completa.
-- [ ] Nenhuma resposta promete percurso pela porta, solver ou uma ordem física de carregamento derivada da ordem de entrega.
-- [ ] `POST /api/v1/compositions/validate-unloading` aceita lista separada de dependências, retorna grupos/cobertura/violations com `200` para conflitos recuperáveis e `422` estruturado para entrada malformada; OpenAPI e rotas da `002`/`003` permanecem compatíveis.
-- [ ] O editor/workspace mostra e permite corrigir grupos e dependências separadas com a API real, em `en`/`pt-BR`, com estados acessíveis, teclado, mobile/desktop e respostas obsoletas descartadas.
-- [ ] Evidência REA de LIFO/`stop_group` separa observado, inferido e desconhecido, com IDs e limitações.
-- [ ] Testes backend/frontend/browser com wheel, lint, type-check, build, audit, validadores e CI remota passam; cada critério tem evidência individual antes de ser marcado.
+- [x] Composição vazia devolve ordem vazia e estado documentado; grupos presentes são exibidos do maior para o menor, sem renumeração, com refs estáveis sob permutação do request.
+- [x] Mesmo grupo não implica precedência pelo número; suportes e dependências declaradas entre peças seguem `origem >= alvo`; violações por grupo incompatível são localizáveis, estáveis e corrigíveis.
+- [x] Referências explícitas desconhecidas/fora de faixa, autorreferências e ciclos (inclusive entre peças do mesmo grupo) produzem diagnósticos determinísticos; arestas de apoio da `003` não são confundidas com dependências de descarga declaradas.
+- [x] Com placements ausentes, a resposta conserva grupos de todas as peças, avalia arestas conhecidas e informa `coverage=partial` e `valid=false` sem afirmar descarga factível; vazio produz ordem vazia e cobertura completa.
+- [x] Nenhuma resposta promete percurso pela porta, solver ou uma ordem física de carregamento derivada da ordem de entrega.
+- [x] `POST /api/v1/compositions/validate-unloading` aceita lista separada de dependências, retorna grupos/cobertura/violations com `200` para conflitos recuperáveis e `422` estruturado para entrada malformada; OpenAPI e rotas da `002`/`003` permanecem compatíveis.
+- [x] O editor/workspace mostra e permite corrigir grupos e dependências separadas com a API real, em `en`/`pt-BR`, com estados acessíveis, teclado, mobile/desktop e respostas obsoletas descartadas.
+- [x] Evidência REA de LIFO/`stop_group` separa observado, inferido e desconhecido, com IDs e limitações.
+- [x] Testes backend/frontend/browser com wheel, lint, type-check, build, audit, validadores e CI remota passam; cada critério tem evidência individual antes de ser marcado.
 
 ## Plano de execução frontend
 

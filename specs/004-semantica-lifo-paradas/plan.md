@@ -4,7 +4,7 @@
 
 - **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
 - **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
-- **Estado:** Em implementação; Etapas 1–9 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Validada; Etapas 1–10 verificadas com testes RED e implementações GREEN em commits separados, CI remota verde e PR #10 mergeada com `Closes #9`.
 
 ## Pré-requisitos e dependências
 
@@ -94,15 +94,15 @@
 
 Padrão da `002`: toda a evidência (matriz, aceite, estados `Validada`) é registrada em commits na própria branch `feat/004-semantica-lifo-paradas`, sem branch separada de encerramento. Merge, fechamento da issue e sincronização de `main` são controles administrativos posteriores.
 
-- [ ] Executar suíte completa, validadores e matriz individual de aceite.
+- [x] Executar suíte completa, validadores e matriz individual de aceite.
   - Ação: verificar cada caixa de `spec.md` com teste/inspeção e evidência.
-  - Verificação: resultados e limites registrados em matriz, incluindo REA.
-- [ ] Abrir PR para `main` com `Closes #9` e confirmar jobs na SHA final.
+  - Verificação: [`matriz-aceite.md`](./matriz-aceite.md) liga os 9 critérios de `spec.md`, na ordem original, a testes de domínio, API, UI, browser e à evidência REA da Etapa 2; os 9 critérios foram marcados em `spec.md` após a CI verde de `a3230b8`.
+- [x] Abrir PR para `main` com `Closes #9` e confirmar jobs na SHA final.
   - Ação: publicar apenas commits das etapas verificadas; não alterar estado para `Validada` antes do merge/fechamento.
-  - Verificação: jobs `validate`, `backend`, `frontend` e `integration` verdes, SHA coincidente com a PR.
-- [ ] Merge e encerramento administrativo.
+  - Verificação: [PR #10](https://github.com/CarlosEGoulart/Log3DLoader/pull/10) aberta com `Closes #9` em `a3230b8`; [run 50068141482](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50068141482) verde nos quatro jobs `validate`, `backend`, `frontend` e `integration` na SHA coincidente com a PR.
+- [x] Merge e encerramento administrativo.
   - Ação: merge preservando commits, verificar issue #9 fechada, sincronizar `main` com `git pull --ff-only` e árvore limpa; atualizar estados de spec/índice/roadmap somente após confirmação.
-  - Verificação: PR mergeada, issue fechada e validadores local/remoto passando; consultar roadmap sem criar issue futura.
+  - Verificação: PR #10 mergeada preservando os commits por etapa; issue #9 fechada pelo `Closes #9`; `main` sincronizada com árvore limpa; estados de `spec.md`, `specs/README.md` e `docs/specs.md` atualizados para `Validada` após a confirmação; roadmap consultado sem criar issue futura.
 
 ### Verificação da Etapa 10
 
