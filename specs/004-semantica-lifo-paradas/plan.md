@@ -1,0 +1,150 @@
+# Plano de execução — 004
+
+## Rastreabilidade
+
+- **Issue:** [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9)
+- **Especificação:** `specs/004-semantica-lifo-paradas/spec.md`
+- **Estado:** Em refinamento; nenhuma implementação antes de aprovação explícita do plano revisado.
+
+## Pré-requisitos e dependências
+
+- `002` e `003` validadas, PRs mergeadas, issues #3/#5 fechadas; `main` limpa após PR #8 (reversão do commit documental indevido `7e1bf5b`).
+- Branch `feat/004-semantica-lifo-paradas` criada a partir dessa `main`; issue #9 criada antes destes arquivos.
+- Entrevista guiada em curso sobre origem das dependências, empates, cobertura parcial e contrato da API. Este plano é **proposta para revisão**, não autorização para código.
+
+## Estratégia de testes
+
+1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
+2. Implementar o mínimo para GREEN, refatorar e executar suites completas, inclusive regressão da `002`/`003`.
+3. Usar fixtures de grupos iguais/distintos, arestas na ordem certa/errada, ciclo explícito, composição vazia, peças não alocadas e permutação da entrada (após decisões da entrevista).
+4. Testar contrato OpenAPI, `200`/`422`, browser móvel/desktop com backend real e wheel instalada; CI com backend, frontend, integração e governança.
+5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
+
+## Estratégia de commits
+
+- Cada etapa **concluída** corresponde a commit atômico `[SPEC 004][Etapa N] descrição` com escopo explícito; testes RED e implementação GREEN em commits separados.
+- Adicionar apenas caminhos explícitos da etapa, nunca `git add -A`; revisar `git diff --cached --check` e `git diff --cached --stat` antes de cada commit.
+- Marcar checklist somente após a verificação correspondente e registrar a evidência no mesmo commit. Não misturar alterações de specs futuras, nem fazer push direto em `main`.
+- CI e evidência remota só são marcadas após execução na SHA publicada; merge preserva commits por etapa, issue #9 fecha pelo `Closes #9` e estado `Validada` só após merge/fechamento.
+
+## Etapa 1 — Issue, branch, refinamento e rastreabilidade
+
+- [x] Reverter o commit indevido da `main` pelo processo de PR.
+  - Ação: reverter exclusivamente `7e1bf5b`, executar validadores e publicar/mergear a PR #8.
+  - Verificação: [CI 50039705929](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50039705929) verde (4/4); PR #8 mergeada em `208a68984a9c3f778d0f5895edc2a23d3f5f63d4`; `git pull --ff-only` e `git status` confirmaram `main` limpa.
+- [x] Criar branch e issue canônica #9 antes dos documentos.
+  - Ação: criar `feat/004-semantica-lifo-paradas` da `main` corrigida e criar/reutilizar issue com objetivo, escopo, limites, frontend e critérios reais.
+  - Verificação: `git status --short --branch` confirmou a branch limpa; API retornou [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) aberta, com título `[SPEC 004]` e marcador `log3dloader-spec-id: 004`; os arquivos foram criados depois.
+- [ ] Confirmar decisões pendentes e obter aprovação explícita do plano materializado.
+  - Ação: registrar respostas à entrevista e revisar regras, critérios, testes e contrato frontend/API; apresentar escopo, riscos e plano para aprovação.
+  - Verificação: aprovação explícita do usuário; até lá spec/índice/roadmap permanecem `Em refinamento`, nenhum teste RED ou código da funcionalidade.
+- [ ] Validar e publicar documentação de refinamento.
+  - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch, sem alterações de implementação.
+  - Verificação: validadores local/remoto, testes de governança, diff staged revisado e PR documental de refinamento ou revisão da branch conforme aprovação.
+
+## Etapa 2 — Investigação REA focalizada
+
+- [ ] Observar controle LIFO/`stop_group` no oracle, se acessível.
+  - Ação: carregar skill REA; definir cenários sintéticos e limites, registrar Evidence IDs sem dados operacionais.
+  - Verificação: documento de evidência separa **observado**, **inferido** e **desconhecido**; não afirma paridade sem prova.
+
+## Etapa 3 — Testes RED do domínio LIFO
+
+- [ ] Cobrir grupos, desempates, dependências, ciclos e cobertura incompleta conforme decisões aprovadas.
+  - Ação: escrever casos de critério, permutação da entrada, imutabilidade e arquitetura de núcleo independente.
+  - Verificação: falha RED esperada e registrada; testes existentes da `002`/`003` continuam verdes.
+
+## Etapa 4 — Implementação GREEN do domínio
+
+- [ ] Implementar tipos e validador puros com ordenação/diagnósticos determinísticos.
+  - Ação: reutilizar `CargoItem`, `PieceRef` e `Placement`, evitar duplicar validação física e não inferir acesso pela porta.
+  - Verificação: novos testes GREEN e toda suíte backend verde; revisar canonicalização e casos de ciclo.
+
+## Etapa 5 — Testes RED da API
+
+- [ ] Testar contrato aprovado, OpenAPI, validação recuperável e erro `422`.
+  - Ação: comparar a resposta proposta com rotas existentes e campos ingleses; preservar schema prévio.
+  - Verificação: falha RED específica da rota/resultado novo; regressões antigas verdes.
+
+## Etapa 6 — Implementação GREEN da API
+
+- [ ] Adicionar schemas/mappers/rota e atualizar OpenAPI.
+  - Ação: converter request para domínio, serializar grupos e violations sem quebrar `/validate-placements`.
+  - Verificação: testes de API e backend completos verdes, inclusive `200`/`422`.
+
+## Etapa 7 — Testes RED do frontend
+
+- [ ] Testar jornada de edição, ordem e warnings nos dois locales, estados, acessibilidade e concorrência.
+  - Ação: escrever testes de componentes com respostas da API, viewport móvel e teclado.
+  - Verificação: falha RED por ausência da UI/integração, sem mocks inconsistentes.
+
+## Etapa 8 — Implementação GREEN do frontend
+
+- [ ] Integrar painel LIFO e cliente HTTP ao editor/workspace existente.
+  - Ação: manter rascunho, i18n en/pt-BR, seleção de grupos/peças e descarte de resposta obsoleta.
+  - Verificação: Vitest, lint, type-check e build verdes; API como autoridade.
+
+## Etapa 9 — Integração e CI
+
+- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+  - Ação: cobrir correção de conflito, ordem, estados e regressão da `003`.
+  - Verificação: testes browser/wheel, backend/frontend, audit, CI e governança sem regressão.
+
+## Etapa 10 — Gates locais, PR e evidências remotas
+
+- [ ] Executar suíte completa, validadores e matriz individual de aceite.
+  - Ação: verificar cada caixa de `spec.md` com teste/inspeção e evidência.
+  - Verificação: resultados e limites registrados em matriz, incluindo REA.
+- [ ] Abrir PR para `main` com `Closes #9` e confirmar jobs na SHA final.
+  - Ação: publicar apenas commits das etapas verificadas; não alterar estado para `Validada` antes do merge/fechamento.
+  - Verificação: jobs `validate`, `backend`, `frontend` e `integration` verdes, SHA coincidente com a PR.
+- [ ] Merge e encerramento administrativo.
+  - Ação: merge preservando commits, verificar issue #9 fechada, sincronizar `main` com `git pull --ff-only` e árvore limpa; atualizar estados de spec/índice/roadmap somente após confirmação.
+  - Verificação: PR mergeada, issue fechada e validadores local/remoto passando; consultar roadmap sem criar issue futura.
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+Editar `Loading Order` como grupo de parada no cadastro existente, revisar sequência de descarga, posicionar peças quando necessário, validar LIFO, localizar avisos e corrigir o grupo ou a dependência, sem perder rascunho.
+
+### Telas e componentes
+
+Editor existente com explicação do campo; painel de ordem efetiva, resumo por grupo e lista de violations com ação de foco na peça/grupo. Não apresentar animação de porta ou promessa de ordem física de carregamento.
+
+### Estados de loading, vazio, sucesso e erro
+
+Composição vazia, grupo sem dependência validada, análise pendente/parcial quando aplicável, loading, ordem válida, conflitos recuperáveis e falha HTTP/rede. Invalidar resultados após editar composição, grupo ou placement; descartar resposta antiga.
+
+### Contrato com a API
+
+Proposta: `POST /api/v1/compositions/validate-unloading` recebe composição da `002` e placements da `003`; `200` com grupos/refs/status/violations e `422` para shape. Contrato final depende da entrevista; não recalcular LIFO localmente.
+
+### Internationalização
+
+Textos `en`/`pt-BR` com paridade de chaves; grupos numéricos e códigos/fields técnicos estáveis, explicações de invalidade e cobertura parcial localizadas.
+
+### Acessibilidade e responsividade
+
+Labels do grupo, leitura da sequência em texto, foco em aviso acionável, status com anúncio acessível, navegação por teclado; largura móvel 375px e desktop sem overflow horizontal.
+
+### Testes frontend
+
+Componentes para edição, ordem, conflitos, estados, i18n e concorrência; browser com API real e wheel instalada, incluindo viewport móvel/desktop e regressão da edição da `002`/`003`.
+
+### Type-check, lint e build
+
+`npm test`, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high`; backend `unittest`, validadores e CI com jobs das duas camadas e integração.
+
+### Critérios de aceite visuais e funcionais
+
+Ordem dos grupos inequívoca e estável, avisos identificam refs e permitem correção, tela bilíngue acessível, API como autoridade; não converter sequência de entrega em geometria de retirada.
+
+## Componentes e arquivos esperados
+
+- `backend/src/log3dloader/domain/`: tipos imutáveis e validador LIFO.
+- `backend/src/log3dloader/api/`: schemas, mappers e rota versionada.
+- `backend/tests/unit/domain/` e `backend/tests/api/`: políticas, ordenação, erros e regressões.
+- `frontend/src/`: editor, painel, cliente tipado e i18n; `frontend/src/tests/` e `frontend/tests/`: componentes e browser/wheel.
+- `.github/workflows/spec-governance.yml`: preservar gates e acrescentar testes da 004 se necessário.
+- `specs/004-semantica-lifo-paradas/`: spec, plano, matriz e evidência REA quando verificadas.
