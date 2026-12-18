@@ -4,13 +4,13 @@
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
 - **Especificação:** `specs/006-prova-do-minimo/spec.md`
-- **Estado:** Aprovada; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista concluída em duas rodadas e plano aprovado explicitamente. Execução da Etapa 1 aguarda nova autorização do usuário.
+- **Estado:** Aprovada; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista concluída em duas rodadas, plano aprovado explicitamente e Etapa 1 de rastreabilidade verificada. Etapa 2 e execução TDD não iniciadas.
 
 ## Pré-requisitos e dependências
 
 - `002`, `003`, `004` e `005` validadas, PRs mergeadas e issues fechadas; `main` limpa em `9e103c8`.
 - Branch `feat/006-prova-do-minimo` criada da `main`; issue [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) criada antes destes documentos.
-- A entrevista guiada e a aprovação explícita do plano estão concluídas; a execução da Etapa 1 e das seguintes aguarda autorização separada do usuário.
+- A entrevista guiada e a aprovação explícita do plano estão concluídas; a Etapa 1 foi autorizada e verificada. A Etapa 2 e a implementação não foram iniciadas.
 
 ## Estratégia de testes
 
@@ -29,15 +29,15 @@
 
 ## Etapa 1 — Issue, branch, refinamento e rastreabilidade
 
-- [ ] Criar branch e issue canônica #13 antes dos documentos.
+- [x] Criar branch e issue canônica #13 antes dos documentos.
   - Ação: criar `feat/006-prova-do-minimo` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
-  - Verificação: a registrar.
-- [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: rodada 1 registrada: budget determinístico de configurações exploradas como critério autoritativo (duração informativa, sem corte por tempo de parede); modo exato automático dentro do benchmark; extensão de `/compositions/pack` sem rota nova. Rodada 2 registrada: benchmark ≤ 12 peças totais (constante nomeada); objeto técnico `proof` (`budget`/`explored`/`completed`) com explicação humanizada via i18n do frontend; resultado provado vem da busca exata, com fallback first-fit + `not_proven` quando o budget esgota. Aprovação explícita recebida; execução aguarda autorização separada.
-  - Verificação: usuário respondeu “Aprovo, iniciar desenvolvimento” à proposta consolidada e confirmou “Plano aprovado”; solicitou aguardar autorização para executar a Etapa 1. Checklist permanece aberto até essa execução e sua verificação.
-- [ ] Validar e publicar documentação de refinamento.
+  - Verificação: issue [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) confirmada pelo validador remoto (título e marcador da SPEC 006); `git merge-base main HEAD` = `9e103c8` e branch `feat/006-prova-do-minimo` publicada em `origin`. A issue foi criada antes dos documentos materializados no commit `1ec1203`.
+- [x] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
+  - Ação: rodada 1 registrada: budget determinístico de configurações exploradas como critério autoritativo (duração informativa, sem corte por tempo de parede); modo exato automático dentro do benchmark; extensão de `/compositions/pack` sem rota nova. Rodada 2 registrada: benchmark ≤ 12 peças totais (constante nomeada); objeto técnico `proof` (`budget`/`explored`/`completed`) com explicação humanizada via i18n do frontend; resultado provado vem da busca exata, com fallback first-fit + `not_proven` quando o budget esgota.
+  - Verificação: respostas registradas em `ee12e26`; usuário respondeu “Aprovo, iniciar desenvolvimento” à proposta consolidada e confirmou “Plano aprovado”; confirmação documental em `ca85f8c`. A execução da Etapa 1 foi autorizada em seguida; nenhuma etapa posterior foi iniciada.
+- [x] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
-  - Verificação: a registrar.
+  - Verificação: commits `1ec1203` (issue, spec, plano, índice e roadmap), `ee12e26` (entrevista) e `ca85f8c` (aprovação) publicados em `origin/feat/006-prova-do-minimo`; `git ls-remote` confirmou `ca85f8c27cc7c0f6e81a6634f254eab93e24a1f4`. `validate_specs.py` e `validate_issue_links.py` OK, 35 testes de governança OK, `git diff --check` OK e árvore limpa antes deste registro de evidências.
 
 ## Etapa 2 — Investigação REA focalizada
 

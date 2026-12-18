@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
-- **Estado:** Aprovada; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário. A execução da Etapa 1 aguarda nova autorização.
+- **Estado:** Aprovada; entrevista concluída em duas rodadas, plano aprovado explicitamente e Etapa 1 de rastreabilidade verificada. Etapa 2 e execução TDD não iniciadas.
 
 ## Objetivo
 
@@ -72,7 +72,7 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 
 ## Perguntas em aberto
 
-_(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explicitamente; execução aguarda autorização separada)_
+_(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explicitamente; Etapa 1 verificada)_
 
 ## Critérios de aceite
 
