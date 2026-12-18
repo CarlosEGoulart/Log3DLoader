@@ -21,19 +21,19 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 
 ### Domínio
 
-- Busca exata determinística que decide a factibilidade de alocar a composição em `k` containers idênticos (prova de infactibilidade para `k-1` e factibilidade para `k`), demonstrando o número mínimo de containers para cargas pequenas.
-- Orçamento de prova explícito com limite documentado e determinístico; quando esgotado, o resultado é `not_proven` sem travar ou falhar.
+- Busca exata determinística que decide a factibilidade de alocar a composição em `k` containers idênticos (prova de infactibilidade para `k-1` e factibilidade para `k`), demonstrando o número mínimo de containers para cargas pequenas (benchmark: no máximo 12 peças totais, constante nomeada e fixada por teste).
+- Orçamento de prova explícito e determinístico (limite documentado de configurações exploradas); quando esgotado, o resultado é `not_proven` sem travar ou falhar; a duração medida é informativa.
 - `optimality`: `proven` somente quando o mínimo é demonstrado; `not_proven` nos demais casos; nenhuma resposta promete mínimo fora da prova.
 - Solução factível e conservação de peças/peso da `005` mantidos em todos os casos; núcleo puro, sem ERP, oracle ou heurísticas de rota física.
 
 ### API
 
-- Extensão documentada em OpenAPI que preserva o contrato da `005`: enum de `optimality` (`proven`/`not_proven`) e parâmetros opcionais de prova/budget conforme decisão da entrevista.
+- Extensão documentada em OpenAPI que preserva o contrato da `005`: enum de `optimality` (`proven`/`not_proven`) e objeto técnico `proof` (`budget`, `explored`, `completed`) na resposta; nenhum parâmetro novo no request.
 - `422` estruturado permanece para composição malformada; rotas das `002`/`003`/`004`/`005` inalteradas.
 
 ### Frontend
 
-- Indicador `proven`/`not_proven` no resultado do empacotamento (painel da `005`) com budget/contagem explorada e explicação do limite da prova.
+- Indicador `proven`/`not_proven` no resultado do empacotamento (painel da `005`) com budget/contagem explorada e explicação do limite da prova gerada pelo frontend via i18n a partir do objeto `proof`.
 - Bilíngue `en`/`pt-BR`, estados acessíveis, teclado, foco/labels e mobile/desktop; frontend não recalcula a prova localmente.
 
 ### Evidência e verificação
@@ -50,26 +50,29 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 
 ## Entradas e saídas
 
-- **Entradas:** composição da `005` (template de container e itens validados pela `002`); parâmetros opcionais de prova/budget conforme decisão da entrevista.
+- **Entradas:** composição da `005` (template de container e itens validados pela `002`); nenhum parâmetro novo no request — o modo exato é automático dentro do benchmark (≤ 12 peças totais).
 - **Saídas:** distribuição por container (índice, peças com posição/orientação, peso e ocupação), peças fora do container com destaque, `optimality` (`proven`/`not_proven`) e dados da prova (orçamento/contagem explorada e explicação do limite) quando aplicável.
 - **Erros:** composição malformada em `422` estruturado (como na `005`); orçamento esgotado produz `not_proven` explícito, nunca erro nem resultado silencioso.
 
 ## Regras confirmadas
 
-- Resultados `proven` e `not_proven` reprodutíveis para a mesma entrada normalizada (budget determinístico; medição de tempo é informativa, não critério de decisão — a confirmar na entrevista).
+- Resultados `proven` e `not_proven` reprodutíveis para a mesma entrada normalizada (budget determinístico de configurações exploradas; a duração medida é informativa, não critério de decisão — confirmado na entrevista).
 - `proven` somente com o número mínimo de containers demonstrado; `not_proven` nunca promete mínimo.
 - Solução factível, conservação de peças/peso e regras físicas da `003` mantidas em todos os casos.
 - Uma mesma spec entrega domínio, API, UI executável, integração real, testes das duas camadas e CI.
 
 ## Decisões da entrevista — confirmadas
 
-_(a preencher durante a entrevista guiada)_
+1. **Orçamento autoritativo (rodada 1):** budget determinístico — limite de configurações exploradas é o critério autoritativo de `proven`/`not_proven`; a duração medida é apenas informativa. Preserva a reprodutibilidade da `005`; o "orçamento de tempo explícito" do roadmap é atendido por limite documentado + duração reportada.
+2. **Gatilho do modo exato (rodada 1):** automático dentro do benchmark de carga pequena definido por teste; fora dele o solver mantém o comportamento da `005` (first-fit + `not_proven`). Sem parâmetro novo no request.
+3. **Contrato da API (rodada 1):** extensão de `POST /api/v1/compositions/pack` — enum de `optimality` ampliado para `proven`/`not_proven` e dados da prova na resposta, compatível retroativamente; nenhuma rota nova.
+4. **Benchmark (rodada 2):** carga pequena = no máximo **12 peças totais**, constante nomeada no domínio e fixada por teste de regressão.
+5. **Dados da prova (rodada 2):** objeto técnico `proof` na resposta com `budget` (limite), `explored` (configurações exploradas) e `completed` (se a prova fechou); a explicação humanizada é gerada pelo frontend via i18n — a API permanece técnica e em inglês.
+6. **Origem do resultado provado (rodada 2):** quando a prova fecha, a distribuição vem da busca exata determinística e canônica usando o mínimo de containers demonstrado; se o budget esgota, recorre ao first-fit da `005` com `not_proven` e dados da prova; peças infactíveis seguem fora do container (conservação da `005`).
 
 ## Perguntas em aberto
 
-- Orçamento autoritativo da prova: contagem determinística de configurações exploradas vs. tempo de parede (o roadmap exige "orçamento de tempo explícito"; a reprodutibilidade da `005` exige determinismo).
-- Gatilho do modo exato e tamanho do benchmark: automático dentro de um limite de peças/containers definido por teste vs. parâmetro explícito da request vs. ambos.
-- Contrato da API: extensão de `POST /api/v1/compositions/pack` (enum `optimality` + parâmetros opcionais) vs. rota dedicada de prova.
+_(nenhuma; decisões das rodadas 1 e 2 registradas acima antes da aprovação final do plano)_
 
 ## Critérios de aceite
 
@@ -86,7 +89,7 @@ _(a preencher durante a entrevista guiada)_
 
 - **Jornada:** cadastrar/validar a composição, executar Run packing, ver o indicador `proven`/`not_proven` com budget e explicação do limite da prova, e corrigir a carga quando infactível.
 - **Telas/estados:** painel de empacotamento da `005` com o novo indicador; estados de vazio, carregando, sucesso, limite da prova alcançado e erro.
-- **Contrato:** rota dedicada ou extensão de `/pack` conforme decisão da entrevista; frontend exibe o status da API sem recalcular a prova.
+- **Contrato:** extensão de `POST /api/v1/compositions/pack` (enum `optimality` `proven`/`not_proven` + objeto `proof` na resposta); frontend exibe o status da API sem recalcular a prova.
 - **i18n e acessibilidade:** `en`/`pt-BR`, status anunciados, labels, teclado e viewport móvel.
 - **Testes e gates:** Vitest, integração API real, browser contra wheel, lint, type-check, build e CI.
 - **Critérios visuais/funcionais:** indicador inequívoco, explicação do limite da prova visível, nunca prometer mínimo em `not_proven`.

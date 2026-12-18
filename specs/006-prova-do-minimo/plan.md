@@ -33,7 +33,7 @@
   - Ação: criar `feat/006-prova-do-minimo` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: a registrar.
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: responder pendências (orçamento autoritativo da prova, gatilho/benchmark do modo exato e contrato da API), registrar decisões como regra confirmada e apresentar o plano consolidado para aprovação.
+  - Ação: rodada 1 registrada: budget determinístico de configurações exploradas como critério autoritativo (duração informativa); modo exato automático dentro do benchmark; extensão de `/compositions/pack` sem rota nova. Rodada 2 registrada: benchmark ≤ 12 peças totais (constante nomeada); objeto técnico `proof` (`budget`/`explored`/`completed`) com explicação humanizada via i18n do frontend; resultado provado vem da busca exata, com fallback first-fit + `not_proven` quando o budget esgota. Pendente: aprovação explícita do plano consolidado antes da implementação.
   - Verificação: a registrar.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
