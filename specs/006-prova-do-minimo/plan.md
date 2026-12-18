@@ -47,9 +47,9 @@
 
 ## Etapa 3 — Testes RED do domínio da prova
 
-- [ ] Cobrir prova exata determinística, budget explícito, `proven`/`not_proven` e conservação conforme decisões aprovadas.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Cobrir prova exata determinística, budget explícito, `proven`/`not_proven` e conservação conforme decisões aprovadas.
+  - Ação: novo `backend/tests/unit/domain/test_packing_proof.py` com 17 testes RED cobrindo benchmark ≤ 12 peças (constante `BENCHMARK_MAX_PIECES`), budget determinístico (`EXACT_PROOF_BUDGET`, parâmetro `proof_budget`), objeto `proof {budget, explored, completed}`, `proven` somente com mínimo demonstrado, fallback first-fit + `not_proven` quando o budget esgota, reprodutibilidade/invariância sob permutação, conservação e invariantes físicos da `003`, peça oversize/payload fora do container e boundary 12/13 peças. Teste da `005` que exigia `not_proven` incondicional alinhado ao enum ampliado.
+  - Verificação: commit `06ca36e`; suíte backend `160` testes com `17` erros RED causados por comportamento ausente (`AttributeError: ... no attribute 'BENCHMARK_MAX_PIECES'`), sem falha ambiental; `git diff --cached --check` OK. Etapa 4 (GREEN) não iniciada.
 
 ## Etapa 4 — Implementação GREEN do domínio
 
