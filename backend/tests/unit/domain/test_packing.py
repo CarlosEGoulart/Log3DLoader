@@ -247,10 +247,12 @@ class PackingTests(unittest.TestCase):
                         self.overlaps(boxes[piece], boxes[other]), (piece, other)
                     )
 
-    def test_optimality_is_never_claimed_as_proven(self):
+    def test_optimality_is_not_proven_outside_the_exact_benchmark(self):
+        # SPEC 006 extended the 005 contract: loads within the exact benchmark
+        # may be proven; only loads outside it (and the empty composition)
+        # remain unconditionally not_proven.
         for composition in (
             draft(),
-            draft([cargo("A")]),
             draft([cargo("A", quantity=50)]),
         ):
             self.assertEqual("not_proven", self.pack(composition).optimality)
