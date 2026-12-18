@@ -41,9 +41,9 @@
 
 ## Etapa 2 — Investigação REA focalizada
 
-- [ ] Observar limites e status de optimalidade do oracle, se acessível.
+- [x] Observar limites e status de optimalidade do oracle, se acessível.
   - Ação: carregar skill REA; definir cenários sintéticos e limites (exposição de optimalidade em `/api/pack`, mensagens da UI sobre mínimo/otimalidade), registrar Evidence IDs sem dados operacionais.
-  - Verificação: a registrar.
+  - Verificação: análise estática do bundle shipped `index-C37qh9z8.js` (2 552 707 bytes, HTTP 200) e das páginas `cargoloader.pl`, registrada em `evidencia-rea-etapa-2.md` com observado/inferido/desconhecido e limitações; sem dados operacionais. Oracle não expõe veredicto `proven`/`not_proven`; expõe `max_time_s` (default 5, máx 10 s) e contagem de `candidates`/`exact runs` como diagnóstico. Decisão de prova do Log3DLoader permanece própria. Etapa 3 não iniciada.
 
 ## Etapa 3 — Testes RED do domínio da prova
 
