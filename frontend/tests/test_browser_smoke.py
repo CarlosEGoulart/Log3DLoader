@@ -1,4 +1,4 @@
-"""Browser-level contract tests against the real API and a built frontend."""
+﻿"""Browser-level contract tests against the real API and a built frontend."""
 
 import contextlib
 import os
@@ -298,6 +298,102 @@ class BrowserSmokeTests(unittest.TestCase):
                         page.evaluate("document.documentElement.scrollWidth"),
                         width,
                         "The unloading panel must not cause horizontal scrolling",
+                    )
+                finally:
+                    page.close()
+
+    def test_packing_workspace_runs_solver_and_reports_outside_pieces_in_both_viewports(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_role("heading", name="Load planner").wait_for()
+                    packing = page.get_by_role("region", name="Packing")
+                    physical = page.get_by_role("region", name="Physical workspace")
+                    packing.get_by_text("No packing result yet.").wait_for()
+
+                    # A single small item packs into one container and fills the draft.
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        packing.get_by_role("button", name="Run packing").click()
+                    self.assertEqual(200, request.value.status)
+                    packing.get_by_text("Packing complete.").wait_for()
+                    self.assertIn("Optimality not proven.", packing.inner_text())
+                    payload = request.value.json()
+                    self.assertEqual(1, len(payload["containers"]))
+                    self.assertEqual([], payload["outside"])
+                    self.assertEqual("not_proven", payload["optimality"])
+                    self.assertEqual(0, packing.get_by_role("combobox", name="Container").count())
+                    for label in ("A #1", "A #2"):
+                        self.assertNotIn(
+                            "Not placed", physical.get_by_role("row", name=label).inner_text()
+                        )
+
+                    # A piece longer than the container is reported outside, never placed.
+                    page.get_by_label("Item ID").fill("TOOLONG")
+                    page.get_by_label("Length (cm)").last.fill("2000")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        packing.get_by_role("button", name="Run packing").click()
+                    self.assertEqual(200, request.value.status)
+                    payload = request.value.json()
+                    self.assertEqual(
+                        [{"piece": {"cargo_item_id": "TOOLONG", "piece_index": 1},
+                          "code": "piece_outside_container"}],
+                        payload["outside"],
+                    )
+                    outside = packing.get_by_role("list", name="Pieces outside containers")
+                    outside.wait_for()
+                    self.assertIn("TOOLONG #1", outside.inner_text())
+                    self.assertIn("piece_outside_container", outside.inner_text())
+                    self.assertIn(
+                        "Not placed", physical.get_by_role("row", name="TOOLONG #1").inner_text()
+                    )
+
+                    # Exact-fit boxes open more containers and enable the selector.
+                    page.get_by_label("Item ID").fill("BOX")
+                    page.get_by_label("Length (cm)").last.fill("1200")
+                    page.get_by_label("Width (cm)").last.fill("240")
+                    page.get_by_label("Height (cm)").last.fill("260")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        packing.get_by_role("button", name="Run packing").click()
+                    self.assertEqual(200, request.value.status)
+                    payload = request.value.json()
+                    selector = packing.get_by_role("combobox", name="Container")
+                    selector.wait_for()
+                    self.assertEqual(
+                        len(payload["containers"]),
+                        selector.locator("option").count(),
+                    )
+                    self.assertGreaterEqual(len(payload["containers"]), 2)
+                    self.assertNotIn(
+                        "TOOLONG",
+                        {placed["piece"]["cargo_item_id"]
+                         for container in payload["containers"]
+                         for placed in container["placements"]},
+                    )
+
+                    # The localized panel keeps technical codes and the unproven status.
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Empacotamento")
+                    translated.get_by_role("button", name="Executar empacotamento").wait_for()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        translated.get_by_role("button", name="Executar empacotamento").click()
+                    self.assertEqual(200, request.value.status)
+                    translated.get_by_text("Empacotamento concluído.").wait_for()
+                    self.assertIn("Optimalidade não provada.", translated.inner_text())
+                    outside_pt = translated.get_by_role("list", name="Peças fora dos containers")
+                    self.assertIn("piece_outside_container", outside_pt.inner_text())
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width,
+                        "The packing panel must not cause horizontal scrolling",
                     )
                 finally:
                     page.close()

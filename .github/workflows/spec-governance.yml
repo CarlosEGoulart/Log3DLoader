@@ -87,6 +87,9 @@ jobs:
       - name: Verify unloading workspace contract
         run: npm test -- --run src/tests/UnloadingWorkspace.test.tsx
 
+      - name: Verify packing workspace contract
+        run: npm test -- --run src/tests/PackingWorkspace.test.tsx
+
       - name: Build frontend
         run: npm run build
 
@@ -121,5 +124,5 @@ jobs:
           python -m pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Browser, real API and installed wheel including physical and unloading workspaces
+      - name: Browser, real API and installed wheel including physical, unloading and packing workspaces
         run: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
