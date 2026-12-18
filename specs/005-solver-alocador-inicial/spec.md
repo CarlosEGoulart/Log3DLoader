@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
-- **Estado:** Em implementação; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário antes da Etapa 2.
+- **Estado:** Validada; solver first-fit decrescente por volume com plano aprovado explicitamente pelo usuário antes da Etapa 2. PR #12 com `Closes #11`; todos os critérios verificados localmente e pela CI remota (run 50307765093 verde em `52b685c`).
 
 ## Objetivo
 
@@ -73,15 +73,15 @@ _(nenhuma; decisões desta rodada registradas acima antes da aprovação final d
 
 ## Critérios de aceite
 
-- [ ] Mesma entrada normalizada produz exatamente a mesma distribuição de peças, posições e orientação, com testes de reproduzibilidade.
-- [ ] Todas as peças declaradas recebem posição sem perda nem duplicação; as que não couberem em nenhum container ficam fora, destacadas e sem exceder o payload de nenhum container.
-- [ ] Cada peça dentro de um container respeita limites, payload, colisão e políticas de empilhamento da validação física da `003`, usando as orientações permitidas da peça.
-- [ ] Peças fora do container são marcadas com `container_index` `0`/flag e código estável `piece_outside_container`, destacadas no workspace e excluídas da ocupação dos containers.
-- [ ] Quando o mínimo não é demonstrado, o resultado informa explicitamente que a optimalidade não foi provada, sem promessa de mínimo.
-- [ ] A API expõe o solver em rota versionada com contrato documentado em OpenAPI, sem alterar as rotas das specs anteriores.
-- [ ] O frontend oferece a ação Run packing com estados de loading, vazio, sucesso e erro, resumo por container e i18n en/pt-BR acessível.
-- [ ] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit e CI passam sem regressão das specs 002–004.
-- [ ] Evidência REA do fluxo Pack/`/api/pack` separa observado, inferido e desconhecido, com IDs e limitações.
+- [x] Mesma entrada normalizada produz exatamente a mesma distribuição de peças, posições e orientação, com testes de reproduzibilidade.
+- [x] Todas as peças declaradas recebem posição sem perda nem duplicação; as que não couberem em nenhum container ficam fora, destacadas e sem exceder o payload de nenhum container.
+- [x] Cada peça dentro de um container respeita limites, payload, colisão e políticas de empilhamento da validação física da `003`, usando as orientações permitidas da peça.
+- [x] Peças fora do container são marcadas com `container_index` `0`/flag e código estável `piece_outside_container`, destacadas no workspace e excluídas da ocupação dos containers.
+- [x] Quando o mínimo não é demonstrado, o resultado informa explicitamente que a optimalidade não foi provada, sem promessa de mínimo.
+- [x] A API expõe o solver em rota versionada com contrato documentado em OpenAPI, sem alterar as rotas das specs anteriores.
+- [x] O frontend oferece a ação Run packing com estados de loading, vazio, sucesso e erro, resumo por container e i18n en/pt-BR acessível.
+- [x] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit e CI passam sem regressão das specs 002–004.
+- [x] Evidência REA do fluxo Pack/`/api/pack` separa observado, inferido e desconhecido, com IDs e limitações.
 
 ## Plano de execução frontend
 

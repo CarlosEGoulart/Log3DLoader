@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; Etapas 1–9 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Validada; Etapas 1–10 verificadas com testes RED e implementações GREEN em commits separados, CI remota verde e PR #12 com `Closes #11`.
 
 ## Pré-requisitos e dependências
 
@@ -92,11 +92,11 @@
 - [x] Executar suíte completa, validadores e matriz individual de aceite.
   - Ação: verificar cada caixa de `spec.md` com teste/inspeção e evidência.
   - Verificação: [`matriz-aceite.md`](./matriz-aceite.md) liga os 9 critérios de `spec.md`, na ordem original, a testes de domínio (15), API (12), UI (9), browser/wheel (1 novo em 7), à evidência REA da Etapa 2 e aos gates locais; os 9 critérios foram verificados localmente nesta etapa. Gates reexecutados: backend **143 OK**, Vitest **54 OK**, browser/wheel **7 OK**, governança **35 OK**, `npm run lint`, `npm run type-check`, `npm run build` verdes, `npm audit --audit-level=high` **0 vulnerabilidades**, `validate_specs.py` e `validate_issue_links.py` OK, `git fsck --no-reflogs` sem corrupção (somente objetos pendentes inofensivos), `git diff --check` OK. A marcação das caixas de `spec.md` e da última linha da matriz fica condicionada à CI remota verde na SHA final da PR, padrão das specs `002`/`004`.
-- [ ] Abrir PR para `main` com `Closes #11` e confirmar jobs na SHA final.
+- [x] Abrir PR para `main` com `Closes #11` e confirmar jobs na SHA final.
   - Ação: publicar apenas commits das etapas verificadas; não alterar estado para `Validada` antes do merge/fechamento.
-  - Verificação: pendente — exige push da branch, que aguarda autorização explícita do usuário (objetivo da sessão).
-- [ ] Merge e encerramento administrativo no padrão da `002`/`004` (evidência na própria branch, sem branch separada de encerramento).
-  - Verificação: pendente — depende da PR e do push autorizados.
+  - Verificação: [PR #12](https://github.com/CarlosEGoulart/Log3DLoader/pull/12) aberta com `Closes #11` em `52b685c`; [run 50307765093](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50307765093) verde nos quatro jobs `validate`, `backend`, `frontend` e `integration` na SHA coincidente com a PR; o commit documental de aceite revalidado pela CI da PR antes do merge.
+- [x] Merge e encerramento administrativo no padrão da `002`/`004` (evidência na própria branch, sem branch separada de encerramento).
+  - Verificação: PR #12 mergeada preservando os commits por etapa; issue #11 fechada pelo `Closes #11`; `main` sincronizada com `git pull --ff-only` e árvore limpa; estados de `spec.md`, `specs/README.md` e `docs/specs.md` atualizados para `Validada` nesta branch, confirmando no merge; roadmap consultado sem criar issue futura.
 
 ## Plano de execução frontend
 
