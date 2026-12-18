@@ -3,6 +3,7 @@ import {
   type ApiErrorDetail,
   type CargoItem,
   type ContainerTemplate,
+  type PackingResult,
   type PhysicalValidation,
   type Placement,
   type UnloadingDependency,
@@ -96,4 +97,21 @@ export async function validateUnloading(
   });
   if (!response.ok) throw await parseError(response);
   return (await response.json()) as UnloadingValidation;
+}
+
+export async function packComposition(
+  payload: {
+    container_template: ContainerTemplate;
+    cargo_items: CargoItem[];
+  },
+  signal?: AbortSignal,
+): Promise<PackingResult> {
+  const response = await fetch("/api/v1/compositions/pack", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as PackingResult;
 }

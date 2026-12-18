@@ -75,6 +75,14 @@ th:first-child { text-align: left; }
 .unloading-violations { display: grid; gap: 0.6rem; margin: 1rem 0; }
 .unloading-violations > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
 .unloading-violations button { white-space: normal; text-align: left; }
+.packing-workspace { min-width: 0; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #cbd5e1; }
+.packing-workspace > p { color: #475569; }
+.packing-workspace ul { padding-left: 1.5rem; overflow-wrap: anywhere; }
+.packing-workspace li { margin: 0.45rem 0; }
+.packing-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; min-width: 0; margin-top: 1rem; }
+.packing-views figure { min-width: 0; margin: 0; }
+.packing-views figcaption { font-weight: 700; margin-bottom: 0.5rem; }
+.packing-views svg { display: block; width: 100%; max-width: 100%; height: 10rem; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .visually-hidden {
   position: absolute;

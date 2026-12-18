@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; Etapas 1–7 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–8 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -77,7 +77,9 @@
 
 ## Etapa 8 — Implementação GREEN do frontend
 
-- [ ] Integrar ação Run packing, resumo por container e cliente tipado ao planejador.
+- [x] Integrar ação Run packing, resumo por container e cliente tipado ao planejador.
+  - Ação: integrar ação Run packing, resumo por container e cliente tipado ao planejador, com estados, i18n, acessibilidade e descarte de resposta obsoleta; API como autoridade.
+  - Verificação: `api/types.ts` e `api/client.ts` adicionam `PackingResult`/`packComposition` tipados para `POST /api/v1/compositions/pack` (sem placements no request); novo `components/PackingWorkspace.tsx` renderiza painel acessível "Packing"/"Empacotamento" dentro do `PhysicalWorkspace`, com estados vazio/carregando (`role="status"`)/sucesso/erro (`role="alert"` com `localizedErrorReason`), resumo por container (`Container N: X pieces; Weight Y kg`), seletor de container somente quando `N > 1`, lista de peças por container com coordenadas, esquemas 2D planta/elevação do container ativo, peças fora com código estável `piece_outside_container` e `optimality` sempre exibida como não provada; o resultado preenche os placements do rascunho físico via `onPacked` (substituindo os anteriores, sem perder peças fora); edição do rascunho (container/entries/revision) descarta resultado obsoleto via serial+abort. `messages.ts` acrescenta 13 chaves com paridade `en`/`pt-BR` (códigos técnicos não traduzidos); `styles.css` adapta o painel à largura móvel. Os 9 testes RED da Etapa 7 ficaram GREEN (um ajuste no componente: motivo da peça fora envolto em `<span>` para o `getByText` do pt-BR). `npm test -- --run`: **54 OK** (9 novos + 45 regressões `002`/`003`/`004`); `npm run lint`, `npm run type-check`, `npm run build` verdes; `npm audit --audit-level=high` **0 vulnerabilidades**; backend **143 OK**; governança **35 OK**; validadores local/remoto e `git diff --check` passaram. Browser com API real/wheel em 375/1280 px permanece para a Etapa 9.
 
 ## Etapa 9 — Integração e CI
 

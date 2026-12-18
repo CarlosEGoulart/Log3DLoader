@@ -12,6 +12,7 @@ import {
   type Placement,
 } from "../api/types";
 import { localizedErrorReason } from "./apiErrors";
+import { PackingWorkspace } from "./PackingWorkspace";
 import { UnloadingWorkspace } from "./UnloadingWorkspace";
 import { useI18n } from "../i18n/provider";
 
@@ -345,6 +346,26 @@ export function PhysicalWorkspace({ container, entries, revision }: Props) {
           <Views report={report} selected={selected} t={t} />
         </>
       )}
+      <PackingWorkspace
+        container={container}
+        entries={entries}
+        revision={revision}
+        onPacked={(placements) => {
+          invalidate();
+          setPlacements(Object.fromEntries(placements.map((placement) => [
+            pieceKey(placement.piece),
+            {
+              piece: placement.piece,
+              container_index: placement.container_index,
+              orientation: placement.orientation,
+              x_mm: placement.x_mm,
+              y_mm: placement.y_mm,
+              z_mm: placement.z_mm,
+              supports: placement.supports,
+            },
+          ])));
+        }}
+      />
       <UnloadingWorkspace
         container={container}
         entries={entries}
