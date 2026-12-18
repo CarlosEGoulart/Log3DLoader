@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
-- **Estado:** Em refinamento; branch criada da `main` e issue canônica materializada antes destes documentos; entrevista guiada iniciada após autorização do usuário para iniciar a spec 006.
+- **Estado:** Aprovada; entrevista concluída em duas rodadas e plano aprovado explicitamente pelo usuário. A execução da Etapa 1 aguarda nova autorização.
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 - `003-validacao-fisica-composicao` (**Validada**, issue #5): regras físicas autoritativas (limites, colisão, apoio, payload, empilhamento e ciclos) como política de factibilidade da busca exata.
 - `004-semantica-lifo-paradas` (**Validada**, issue #9): grupos de parada e dependências de descarga permanecem contexto; a prova não inventa ordem física de carregamento nem rota pela porta.
 - `005-solver-alocador-inicial` (**Validada**, issue #11): solver first-fit decrescente por volume com ordem canônica, `optimality="not_proven"` sempre, peças excedentes fora com `piece_outside_container` e painel "Packing"/"Empacotamento". A `006` estende esse resultado com a prova do mínimo.
-- `docs/specs.md`: modo exato para carga pequena definida por benchmark; orçamento de tempo explícito; `proven` somente com prova do menor número de containers; `not_proven` explícito quando a prova não fechar; solução factível em todos os casos. **Foco REA obrigatório:** limites e status de optimalidade do oracle.
+- `docs/specs.md`: modo exato para carga pequena definida por benchmark; orçamento de tempo explícito previsto originalmente no roadmap, refinado para limite determinístico de configurações como critério autoritativo e duração apenas informativa; `proven` somente com prova do menor número de containers; `not_proven` explícito quando a prova não fechar; solução factível em todos os casos. **Foco REA obrigatório:** limites e status de optimalidade do oracle.
 
 ## Escopo da vertical slice
 
@@ -63,7 +63,7 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 
 ## Decisões da entrevista — confirmadas
 
-1. **Orçamento autoritativo (rodada 1):** budget determinístico — limite de configurações exploradas é o critério autoritativo de `proven`/`not_proven`; a duração medida é apenas informativa. Preserva a reprodutibilidade da `005`; o "orçamento de tempo explícito" do roadmap é atendido por limite documentado + duração reportada.
+1. **Orçamento autoritativo (rodada 1):** budget determinístico — limite de configurações exploradas é o critério autoritativo de `proven`/`not_proven`; a duração medida é apenas informativa. Preserva a reprodutibilidade da `005`. Isto substitui, por decisão explícita da entrevista, o corte por tempo de parede originalmente previsto no roadmap; duração reportada não é limite de tempo.
 2. **Gatilho do modo exato (rodada 1):** automático dentro do benchmark de carga pequena definido por teste; fora dele o solver mantém o comportamento da `005` (first-fit + `not_proven`). Sem parâmetro novo no request.
 3. **Contrato da API (rodada 1):** extensão de `POST /api/v1/compositions/pack` — enum de `optimality` ampliado para `proven`/`not_proven` e dados da prova na resposta, compatível retroativamente; nenhuma rota nova.
 4. **Benchmark (rodada 2):** carga pequena = no máximo **12 peças totais**, constante nomeada no domínio e fixada por teste de regressão.
@@ -72,7 +72,7 @@ Demonstrar, no resultado do solver, se o número de containers usado é o mínim
 
 ## Perguntas em aberto
 
-_(nenhuma; decisões das rodadas 1 e 2 registradas acima antes da aprovação final do plano)_
+_(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explicitamente; execução aguarda autorização separada)_
 
 ## Critérios de aceite
 

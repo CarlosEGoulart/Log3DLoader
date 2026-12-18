@@ -4,13 +4,13 @@
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
 - **Especificação:** `specs/006-prova-do-minimo/spec.md`
-- **Estado:** Em refinamento; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; a implementação só inicia após a entrevista guiada e a aprovação explícita do plano materializado.
+- **Estado:** Aprovada; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista concluída em duas rodadas e plano aprovado explicitamente. Execução da Etapa 1 aguarda nova autorização do usuário.
 
 ## Pré-requisitos e dependências
 
 - `002`, `003`, `004` e `005` validadas, PRs mergeadas e issues fechadas; `main` limpa em `9e103c8`.
 - Branch `feat/006-prova-do-minimo` criada da `main`; issue [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) criada antes destes documentos.
-- A implementação só inicia após a entrevista guiada e a aprovação explícita do plano materializado.
+- A entrevista guiada e a aprovação explícita do plano estão concluídas; a execução da Etapa 1 e das seguintes aguarda autorização separada do usuário.
 
 ## Estratégia de testes
 
@@ -33,8 +33,8 @@
   - Ação: criar `feat/006-prova-do-minimo` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: a registrar.
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: rodada 1 registrada: budget determinístico de configurações exploradas como critério autoritativo (duração informativa); modo exato automático dentro do benchmark; extensão de `/compositions/pack` sem rota nova. Rodada 2 registrada: benchmark ≤ 12 peças totais (constante nomeada); objeto técnico `proof` (`budget`/`explored`/`completed`) com explicação humanizada via i18n do frontend; resultado provado vem da busca exata, com fallback first-fit + `not_proven` quando o budget esgota. Pendente: aprovação explícita do plano consolidado antes da implementação.
-  - Verificação: a registrar.
+  - Ação: rodada 1 registrada: budget determinístico de configurações exploradas como critério autoritativo (duração informativa, sem corte por tempo de parede); modo exato automático dentro do benchmark; extensão de `/compositions/pack` sem rota nova. Rodada 2 registrada: benchmark ≤ 12 peças totais (constante nomeada); objeto técnico `proof` (`budget`/`explored`/`completed`) com explicação humanizada via i18n do frontend; resultado provado vem da busca exata, com fallback first-fit + `not_proven` quando o budget esgota. Aprovação explícita recebida; execução aguarda autorização separada.
+  - Verificação: usuário respondeu “Aprovo, iniciar desenvolvimento” à proposta consolidada e confirmou “Plano aprovado”; solicitou aguardar autorização para executar a Etapa 1. Checklist permanece aberto até essa execução e sua verificação.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
   - Verificação: a registrar.
@@ -109,7 +109,7 @@ Estados da `005` preservados (vazio, carregando, sucesso, erro de rede/`422`); n
 
 ### Contrato com a API
 
-Extensão documentada em OpenAPI do contrato da `005`: enum `optimality` (`proven`/`not_proven`) e dados da prova (budget/contagem explorada e explicação do limite), conforme decisão da entrevista; frontend não recalcula a prova localmente.
+Extensão documentada em OpenAPI do contrato da `005`: enum `optimality` (`proven`/`not_proven`) e objeto técnico `proof` (`budget`, `explored`, `completed`), sem novos parâmetros na requisição; frontend gera a explicação localizada a partir desses dados e não recalcula a prova localmente.
 
 ### Internationalização
 

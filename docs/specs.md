@@ -50,7 +50,7 @@ Uma spec posterior pode evoluir uma tela já entregue, mas deve incluir a primei
 | `003` | Validada | [#5](https://github.com/CarlosEGoulart/Log3DLoader/issues/5) | Validação física de uma composição | `002` | Bounds, colisão, apoio, payload, empilhamento e ciclos | Painel de diagnósticos, placements por peça e esquemas 2D de planta/elevação | Overrides, drag e erros de factibilidade |
 | `004` | Validada | [#9](https://github.com/CarlosEGoulart/Log3DLoader/issues/9) | Semântica LIFO por grupo de parada | `002`, `003` | Regras de dependência e descarga por `Loading Order` | Controle de grupo de parada, edição e avisos de dependência | Controle LIFO e `stop_group` |
 | `005` | Validada | [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11) | Solver alocador inicial determinístico | `002`–`004` | Packing inicial factível em `1..N` containers idênticos | Ação **Run packing**, progresso, resultado por container e métricas | Fluxo Pack, `/api/pack` e tie-breaking observável |
-| `006` | Em refinamento | [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) | Prova do mínimo em casos pequenos | `003`, `005` | `optimality=proven` quando o mínimo é demonstrado | Indicador `proven`/`not_proven` e explicação no resultado | Limites e status de optimalidade do oracle |
+| `006` | Aprovada | [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) | Prova do mínimo em casos pequenos | `003`, `005` | `optimality=proven` quando o mínimo é demonstrado | Indicador `proven`/`not_proven` e explicação no resultado | Limites e status de optimalidade do oracle |
 | `007` | Planejada | — | Exportação de `load-plan.xlsx` | `002` | Workbook genérico PDA1006-like e determinístico | Ação de download, nome do arquivo e feedback de exportação | Download/export e semântica de colunas |
 | `008` | Planejada | — | Importação de `load-plan.xlsx` | `002`, `007` | Round-trip e erros por aba/célula | Upload, preview, erros por célula e aplicação do arquivo | Upload, preview e mensagens de erro |
 | `009` | Planejada | — | Gerência de planos persistidos | `002` | CRUD de planos e container template em SQLite local | Biblioteca de planos, salvar, abrir, duplicar, renomear e excluir | Save plan e limitações de conta |
@@ -122,7 +122,7 @@ A ordem canônica de execução é `002`, `003`, `004`, `005`, `006`, `007`, `00
 ### `006` — Prova do mínimo em casos pequenos
 
 - Executar modo exato para uma carga pequena definida por benchmark.
-- Respeitar orçamento de tempo explícito.
+- Respeitar orçamento explícito e determinístico de configurações exploradas, com duração informativa (decisão do refinamento da issue #13; sem corte por tempo de parede).
 - Retornar `proven` somente com prova do menor número de containers.
 - Retornar `not_proven` de forma explícita quando a prova não fechar.
 - Manter a solução factível em todos os casos.
