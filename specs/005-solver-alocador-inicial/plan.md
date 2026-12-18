@@ -4,7 +4,7 @@
 
 - **Issue:** [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11)
 - **Especificação:** `specs/005-solver-alocador-inicial/spec.md`
-- **Estado:** Em implementação; Etapas 1–6 verificadas, com testes RED e implementações GREEN em commits separados.
+- **Estado:** Em implementação; Etapas 1–7 verificadas, com testes RED e implementações GREEN em commits separados.
 
 ## Pré-requisitos e dependências
 
@@ -71,7 +71,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Testar jornada Run packing: estados, resumo por container, i18n, acessibilidade e integração com o workspace.
+- [x] Testar jornada Run packing: estados, resumo por container, i18n, acessibilidade e integração com o workspace.
+  - Ação: testar envio do rascunho ao `POST /api/v1/compositions/pack` (sem placements), estado loading acessível, preenchimento dos placements no rascunho do `PhysicalWorkspace`, resumo por container com seletor quando `N > 1`, peças fora com código estável `piece_outside_container` sem placement, `422` vs erro de rede, pt-BR sem traduzir códigos técnicos, descarte de resposta obsoleta após edição do rascunho, teclado em 375 px e reexecução após editar a carga.
+  - Verificação: `frontend/src/tests/PackingWorkspace.test.tsx` contém **9 testes** do contrato acima (região acessível "Packing", lista por container, views 2D planta/elevação no painel, `optimality` sempre exibida como não provada). `npm test -- --run src/tests/PackingWorkspace.test.tsx`: **9 falhas RED**, todas na busca pela região `Packing` ausente (falha de comportamento ausente, sem erro de fixture). `npm run type-check` limpo; suítes anteriores `App.test.tsx`, `PhysicalWorkspace.test.tsx`, `UnloadingWorkspace.test.tsx`: **45 OK**; `npm run lint` OK. Governança 35 OK, validadores local/remoto OK. Nenhuma UI, cliente HTTP ou i18n GREEN implementado nesta etapa; a prova visual de ausência de overflow em 375 px permanece para a Etapa 9 (browser).
 
 ## Etapa 8 — Implementação GREEN do frontend
 
