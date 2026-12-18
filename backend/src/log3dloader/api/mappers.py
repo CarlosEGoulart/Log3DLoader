@@ -7,6 +7,7 @@ from log3dloader.domain.composition import CompositionDraft
 from log3dloader.domain.container import ContainerTemplate
 from log3dloader.domain.errors import DomainValidationError
 from log3dloader.domain.orientation import Orientation
+from log3dloader.domain.packing import PackingResult
 from log3dloader.domain.physical import (
     PhysicalValidationResult,
     PieceRef,
@@ -33,6 +34,9 @@ from .schemas import (
     ContainerTemplateRequest,
     ContainerTemplateResponse,
     OrientationDimensionsResponse,
+    OutsidePieceResponse,
+    PackedContainerResponse,
+    PackingCompositionResponse,
     PhysicalCompositionResponse,
     PhysicalViolationResponse,
     PieceRefRequest,
@@ -322,4 +326,61 @@ def unloading_to_response(
         coverage=report.coverage,
         valid=report.valid,
         violations=violations,
+    )
+
+
+def packing_placement_to_response(
+    item: CargoItem, placement: Placement
+) -> PlacementResponse:
+    """Serialize one solver placement with exact orientation dimensions."""
+    x, y, z = placement.orientation.dimensions(
+        item.length_mm, item.width_mm, item.height_mm
+    )
+    return PlacementResponse(
+        piece=piece_ref_to_response(placement.piece),
+        container_index=placement.container_index,
+        orientation=placement.orientation,
+        x_mm=placement.x_mm,
+        y_mm=placement.y_mm,
+        z_mm=placement.z_mm,
+        supports=[
+            piece_ref_to_response(ref)
+            for ref in sorted(
+                placement.supports,
+                key=lambda ref: (ref.cargo_item_id, ref.piece_index),
+            )
+        ],
+        dimensions=PlacementDimensionsResponse(x_mm=x, y_mm=y, z_mm=z),
+    )
+
+
+def packing_to_response(
+    composition: CompositionDraft, report: PackingResult
+) -> PackingCompositionResponse:
+    """Serialize the deterministic solver result without claiming optimality."""
+    base = composition_to_response(composition)
+    items = {item.id: item for item in composition.cargo_items}
+    return PackingCompositionResponse(
+        **base.model_dump(),
+        containers=[
+            PackedContainerResponse(
+                index=container.index,
+                total_weight_kg=grams_to_kilograms(container.total_weight_g),
+                placements=[
+                    packing_placement_to_response(
+                        items[placement.piece.cargo_item_id], placement
+                    )
+                    for placement in container.placements
+                ],
+            )
+            for container in report.containers
+        ],
+        outside=[
+            OutsidePieceResponse(
+                piece=piece_ref_to_response(unplaced.placement.piece),
+                code=unplaced.code,
+            )
+            for unplaced in report.outside
+        ],
+        optimality=report.optimality,
     )

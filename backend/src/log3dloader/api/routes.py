@@ -6,6 +6,7 @@ from fastapi import APIRouter
 
 from log3dloader import __version__
 from log3dloader.domain.errors import DomainValidationError
+from log3dloader.domain.packing import pack
 from log3dloader.domain.physical import validate_placements
 from log3dloader.domain.unloading import validate_unloading
 
@@ -13,6 +14,7 @@ from .mappers import (
     composition_to_domain,
     composition_to_response,
     dependencies_to_domain,
+    packing_to_response,
     physical_to_response,
     placements_to_domain,
     template_to_domain,
@@ -26,6 +28,8 @@ from .schemas import (
     ContainerTemplateRequest,
     ContainerTemplateResponse,
     HealthResponse,
+    PackingCompositionRequest,
+    PackingCompositionResponse,
     PhysicalCompositionRequest,
     PhysicalCompositionResponse,
     UnloadingCompositionRequest,
@@ -109,3 +113,15 @@ def validate_unloading_composition(
     return unloading_to_response(
         composition, validate_unloading(composition, placements, dependencies)
     )
+
+
+@router.post(
+    "/compositions/pack",
+    response_model=PackingCompositionResponse,
+    responses={422: {"model": ApiErrorResponse}},
+    tags=["compositions"],
+)
+def pack_composition(request: PackingCompositionRequest) -> PackingCompositionResponse:
+    """Allocate every piece deterministically; optimality is never claimed proven."""
+    composition = composition_to_domain(request)
+    return packing_to_response(composition, pack(composition))

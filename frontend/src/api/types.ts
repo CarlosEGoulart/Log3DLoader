@@ -122,6 +122,23 @@ export interface UnloadingValidation extends ValidatedComposition {
   violations: PhysicalViolation[];
 }
 
+export interface PackedContainer {
+  index: number;
+  total_weight_kg: string;
+  placements: ValidatedPlacement[];
+}
+
+export interface OutsidePiece {
+  piece: PieceRef;
+  code: string;
+}
+
+export interface PackingResult extends ValidatedComposition {
+  containers: PackedContainer[];
+  outside: OutsidePiece[];
+  optimality: "not_proven";
+}
+
 export interface CargoEntry {
   key: string;
   item: CargoItem;
