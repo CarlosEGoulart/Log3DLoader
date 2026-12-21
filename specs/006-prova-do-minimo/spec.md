@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
-- **Estado:** Em implementação; entrevista e aprovação explícita concluídas, Etapas 1–9 verificadas. Etapa 10 em verificação de CI na SHA final e encerramento administrativo; ainda não `Validada`.
+- **Estado:** Validada tecnicamente; critérios verificados localmente e na CI da PR #14, com commit documental sujeito a nova CI antes do merge e confirmação administrativa da issue #13.
 
 ## Objetivo
 
@@ -76,14 +76,14 @@ _(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explic
 
 ## Critérios de aceite
 
-- [ ] Composições pequenas dentro do benchmark retornam `optimality="proven"` somente quando o número mínimo de containers é demonstrado; caso contrário `"not_proven"` com explicação explícita.
-- [ ] Resultados `proven` e `not_proven` são reprodutíveis para a mesma entrada normalizada (budget determinístico).
-- [ ] Todos os casos conservam peças/peso e a factibilidade física da `003`, sem perda silenciosa.
-- [ ] A prova respeita o orçamento explícito; quando esgotado, o resultado é `not_proven` sem travar ou falhar.
-- [ ] A API documenta a extensão em OpenAPI sem quebrar rotas e contratos das specs `002`–`005`.
-- [ ] O frontend exibe `proven`/`not_proven` com budget e explicação do limite da prova, acessível em `en`/`pt-BR`.
-- [ ] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit, validadores e CI passam sem regressão das specs `002`–`005`.
-- [ ] Evidência REA dos limites de optimalidade do oracle separa observado, inferido e desconhecido, com IDs e limitações.
+- [x] Composições pequenas dentro do benchmark retornam `optimality="proven"` somente quando o número mínimo de containers é demonstrado; caso contrário `"not_proven"` com explicação explícita.
+- [x] Resultados `proven` e `not_proven` são reprodutíveis para a mesma entrada normalizada (budget determinístico).
+- [x] Todos os casos conservam peças/peso e a factibilidade física da `003`, sem perda silenciosa.
+- [x] A prova respeita o orçamento explícito; quando esgotado, o resultado é `not_proven` sem travar ou falhar.
+- [x] A API documenta a extensão em OpenAPI sem quebrar rotas e contratos das specs `002`–`005`.
+- [x] O frontend exibe `proven`/`not_proven` com budget e explicação do limite da prova, acessível em `en`/`pt-BR`.
+- [x] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit, validadores e CI passam sem regressão das specs `002`–`005`.
+- [x] Evidência REA dos limites de optimalidade do oracle separa observado, inferido e desconhecido, com IDs e limitações.
 
 ## Plano de execução frontend
 

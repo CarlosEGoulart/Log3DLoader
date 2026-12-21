@@ -4,7 +4,7 @@
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
 - **Especificação:** `specs/006-prova-do-minimo/spec.md`
-- **Estado:** Em implementação; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista e plano aprovados explicitamente, Etapas 1–9 verificadas. Etapa 10 aguardando CI na SHA final e merge.
+- **Estado:** Validada tecnicamente; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista e plano aprovados explicitamente, Etapas 1–9 verificadas. Etapa 10: CI verde na PR #14, commit documental ainda sujeito à CI final e merge/fechamento pendentes.
 
 ## Pré-requisitos e dependências
 
@@ -89,12 +89,12 @@
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
-- [ ] Executar suíte completa, validadores e matriz individual de aceite.
-  - Ação: matriz em `matriz-aceite.md` criada e cada critério avaliado; revisão REA em `evidencia-rea-etapa-2.md` agora ancora os limites **declarados na documentação** em IDs de inspeção da página pública e delimita o desconhecido sobre o runtime. Aceite integral ainda depende da CI na SHA final.
-  - Verificação local: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas). Os quatro jobs passaram na SHA `ff818c5`; confirmação na SHA final pendente.
-- [ ] Abrir PR para `main` com `Closes #13` e confirmar jobs na SHA final.
-  - Ação: PR draft [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14) aberta para `main` com `Closes #13`. Deixar draft até comprovar os checks na SHA final e revisar o aceite.
-  - Verificação parcial: quatro checks (`validate`, `backend`, `frontend`, `integration`) concluídos com sucesso em `ff818c53ee516455f471998fddc1f1880d48fde8` ([run 50807887904](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50807887904)); confirmação na SHA final pendente.
+- [x] Executar suíte completa, validadores e matriz individual de aceite.
+  - Ação: matriz em `matriz-aceite.md` liga individualmente os oito critérios a testes e evidência; revisão REA ancora os limites **declarados na documentação** em IDs de inspeção da página pública e delimita o desconhecido sobre runtime.
+  - Verificação: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas); CI com quatro jobs verdes em `f43db5fd78521f7a1b3fcd8b84f3f15bd1b7ef05` ([run 50808891699](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50808891699)).
+- [x] Abrir PR para `main` com `Closes #13` e confirmar jobs na SHA publicada.
+  - Ação: PR draft [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14) aberta para `main` com `Closes #13`; removê-la do modo draft somente depois de reconfirmar os checks no último commit documental.
+  - Verificação: quatro checks (`validate`, `backend`, `frontend`, `integration`) concluídos com sucesso em `f43db5fd78521f7a1b3fcd8b84f3f15bd1b7ef05` ([run 50808891699](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50808891699)); o último commit documental requer nova verificação antes do merge.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005` (evidência na própria branch, sem branch separada de encerramento).
 
 ## Plano de execução frontend
