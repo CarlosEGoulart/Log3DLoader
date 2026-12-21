@@ -4,13 +4,13 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Em refinamento; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada não iniciada.
+- **Estado:** Em refinamento; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas; aprovação explícita do plano pendente.
 
 ## Pré-requisitos e dependências
 
 - `002`–`006` validadas, PRs mergeadas e issues fechadas; `main` limpa em `13a20f1`.
 - Branch `feat/007-exportacao-load-plan-xlsx` criada da `main`; issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada antes destes documentos.
-- A entrevista guiada e a aprovação explícita do plano ainda não foram concluídas; nenhuma etapa de implementação foi iniciada.
+- As duas rodadas da entrevista guiada estão registradas; a aprovação explícita do plano ainda não foi concedida. Nenhuma etapa de implementação foi iniciada.
 
 ## Estratégia de testes
 
@@ -35,9 +35,9 @@
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
   - Ação: rodada 1 registrada: `openpyxl` com metadados fixos; reprodutibilidade byte a byte (hash estável); export apenas da composição manual, sem posições do solver. Rodada 2 registrada: aba única `Cargo` com 15 colunas de carga aprovadas (`Max Payload` no cabeçalho do container); rota `POST /api/v1/compositions/export` com anexo binário; composição vazia devolve workbook só com cabeçalhos.
   - Verificação: decisões registradas em `spec.md` (Regras confirmadas 1–6); aprovação explícita do plano ainda pendente.
-- [ ] Validar e publicar documentação de refinamento.
-  - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
-  - Verificação: a registrar.
+- [x] Validar e publicar documentação de refinamento, mantendo pendente a aprovação do plano.
+  - Ação: conferir identidade da issue #15 em `spec.md`, `plan.md`, `specs/README.md` e `docs/specs.md`; registrar as decisões das duas rodadas, corrigir referências de estado e preservar `Em refinamento` até a aprovação explícita. Publicar apenas na branch da SPEC 007, sem iniciar a Etapa 2.
+  - Verificação: `git merge-base main HEAD` = `13a20f170bd05efceb1f5ce76db361d10b846cc7`; branch remota publicada (inicialmente `3e6cd0c`); `validate_specs.py` OK, `validate_issue_links.py` OK para a issue canônica #15, 35 testes de governança OK e `git diff --check` OK. O checklist da aprovação do plano permanece aberto; a documentação final deste registro será publicada em commit da Etapa 1.
 
 ## Etapa 2 — Investigação REA focalizada
 
@@ -59,7 +59,7 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Testar rota de exportação, OpenAPI, `422` binário e regressão das rotas anteriores.
+- [ ] Testar rota de exportação, OpenAPI, workbook binário, `422` estruturado e regressão das rotas anteriores.
   - Ação: a registrar.
   - Verificação: a registrar.
 

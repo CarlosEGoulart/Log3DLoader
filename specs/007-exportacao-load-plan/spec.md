@@ -14,7 +14,7 @@ Exportar o plano atual como arquivo `load-plan.xlsx` determinístico e genérico
 - `002-editor-cargas-containers` (**Validada**, issue #3): itens, canonicalização, totais e template de container que alimentam o workbook.
 - `003-validacao-fisica-composicao` (**Validada**, issue #5): a exportação rejeita composição inválida com `422` estruturado, sem inventar semântica física nova.
 - `004-semantica-lifo-paradas` (**Validada**, issue #9): `Loading Order`/`stop_group` é coluna do workbook, mantendo a semântica de grupo de parada já validada.
-- `005-solver-alocador-inicial` (**Validada**, issue #11): plano empacotado é fonte opcional de posições; exportar sem empacotamento também é válido.
+- `005-solver-alocador-inicial` (**Validada**, issue #11): o empacotamento não é pré-requisito; posições do solver ficam fora do workbook conforme decisão da entrevista.
 - `006-prova-do-minimo` (**Validada**, issue #13): indicador `proven`/`not_proven` permanece contrato da API e não muda com a exportação.
 - `docs/specs.md`: workbook genérico PDA1006-like e determinístico; nomes e semântica de colunas em inglês; 15 colunas de carga, seis orientações, dois controles de empilhamento e `Loading Order`; **foco REA obrigatório:** download/export e semântica de colunas.
 
@@ -22,7 +22,7 @@ Exportar o plano atual como arquivo `load-plan.xlsx` determinístico e genérico
 
 ### Domínio
 
-- Geração determinística do workbook XLSX a partir de container template + itens/quantidades da `002` (+ container template de container), com abas e colunas estáveis.
+- Geração determinística do workbook XLSX a partir do template de container e dos itens/quantidades da `002`, com aba e colunas estáveis.
 - Estrutura PDA1006-like: 15 colunas de carga, seis orientações, dois controles de empilhamento e `Loading Order` (grupo de parada da `004`).
 - Nome de arquivo genérico `load-plan.xlsx`; nenhuma regra de cliente, margem ou nomenclatura operacional.
 - Erros de domínio mapeados para `422` estruturado com caminho de campo não ambíguo.
