@@ -71,9 +71,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Testar indicador `proven`/`not_proven`, budget/explicação, i18n, acessibilidade e integração com o painel da `005`.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Testar indicador `proven`/`not_proven`, budget/explicação, i18n, acessibilidade e integração com o painel da `005`.
+  - Ação: acrescentar seis testes RED em `frontend/src/tests/PackingWorkspace.test.tsx` com respostas `proof` sintéticas: mínimo provado sem texto contraditório, limite esgotado sem promessa de mínimo, prova não tentada, localização `en`/`pt-BR` sem nova requisição, anúncio acessível por `role="status"` com teclado em 375px e descarte de resultado obsoleto após edição com reexecução.
+  - Verificação: `npm test -- src/tests/PackingWorkspace.test.tsx -t "packing proof indicator"`: 6 falhas RED por indicador/budget/explicação ausentes ou status não anunciado; os 9 testes existentes da `005` passaram isoladamente (`-t "SPEC 005"`); `npm run lint`, `npm run type-check` e `git diff --check` OK. Etapa 8 não iniciada.
 
 ## Etapa 8 — Implementação GREEN do frontend
 
