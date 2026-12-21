@@ -4,7 +4,7 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Em implementação; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapas 1–9 verificadas; Etapa 10 em execução.
+- **Estado:** Validada tecnicamente; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões e plano aprovados explicitamente. Etapas 1–9 verificadas, aceite da Etapa 10 e CI em `b73c830` verificados; CI na SHA final e merge/issue ainda pendentes.
 
 ## Pré-requisitos e dependências
 
@@ -91,10 +91,10 @@
 
 - [x] Executar suíte completa, validadores e matriz individual de aceite.
   - Ação: [`matriz-aceite.md`](./matriz-aceite.md) confronta individualmente os sete critérios de `spec.md` com evidências de domínio, API, frontend, wheel instalada/browser, REA e gates. Sem alterar estado global antes do encerramento.
-  - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, build realizado na suíte de browser, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). Critério 6 permanece pendente da CI remota na SHA final.
+  - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). CI quatro jobs verdes em `b73c830` ([run 50861893468](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50861893468)); confirmar novamente na SHA final.
 - [ ] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
   - Ação: PR draft [#16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) aberta para `main` com `Closes #15`, mantendo a issue aberta até o merge.
-  - Verificação: PR criada via API do GitHub (HTTP 201); quatro jobs da CI na SHA final ainda pendentes.
+  - Verificação: PR criada via API do GitHub (HTTP 201); quatro jobs verdes em `b73c830` ([run 50861893468](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50861893468)); quatro jobs da SHA documental final ainda pendentes.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
 
 ## Plano de execução frontend

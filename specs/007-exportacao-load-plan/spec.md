@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
-- **Estado:** Em implementação; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente pelo usuário. Etapas 1–9 verificadas; Etapa 10 em execução, aguardando CI final e merge.
+- **Estado:** Critérios de aceite verificados tecnicamente; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente. PR #16 com quatro checks verdes em `b73c830`; verificar novamente na SHA documental final antes do merge e conferir fechamento da issue.
 
 ## Objetivo
 
@@ -71,13 +71,13 @@ _(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explic
 
 ## Critérios de aceite
 
-- [ ] O arquivo exportado mantém o nome genérico `load-plan.xlsx` e estrutura PDA1006-like com nomes e semântica de colunas em inglês, incluindo 15 colunas de carga, seis orientações, dois controles de empilhamento e `Loading Order`.
-- [ ] A exportação é determinística **byte a byte**: a mesma composição normalizada produz workbook com hash idêntico, com testes de reprodutibilidade fixando SHA-256 estável.
-- [ ] Nenhum dado operacional específico (Millpar, PDA1006, diretórios, margens) aparece no workbook nem no núcleo.
-- [ ] A API documenta a rota de exportação em OpenAPI com `422` estruturado para composição inválida, sem quebrar contratos das specs `002`–`006`.
-- [ ] O frontend oferece a ação de download com feedback de sucesso/erro, bilíngue `en`/`pt-BR` e acessível em teclado e viewport móvel.
-- [ ] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit, validadores e CI passam sem regressão das specs `002`–`006`.
-- [ ] Evidência REA dos fluxos de download/export e semântica de colunas separa observado, inferido e desconhecido, com IDs e limitações.
+- [x] O arquivo exportado mantém o nome genérico `load-plan.xlsx` e estrutura PDA1006-like com nomes e semântica de colunas em inglês, incluindo 15 colunas de carga, seis orientações, dois controles de empilhamento e `Loading Order`.
+- [x] A exportação é determinística **byte a byte**: a mesma composição normalizada produz workbook com hash idêntico, com testes de reprodutibilidade fixando SHA-256 estável.
+- [x] Nenhum dado operacional específico (Millpar, PDA1006, diretórios, margens) aparece no workbook nem no núcleo.
+- [x] A API documenta a rota de exportação em OpenAPI com `422` estruturado para composição inválida, sem quebrar contratos das specs `002`–`006`.
+- [x] O frontend oferece a ação de download com feedback de sucesso/erro, bilíngue `en`/`pt-BR` e acessível em teclado e viewport móvel.
+- [x] Testes de domínio, API, browser com wheel instalada, lint, type-check, build, audit, validadores e CI passam sem regressão das specs `002`–`006`.
+- [x] Evidência REA dos fluxos de download/export e semântica de colunas separa observado, inferido e desconhecido, com IDs e limitações.
 
 ## Plano de execução frontend
 
