@@ -1,0 +1,141 @@
+# Plano de execução — 007
+
+## Rastreabilidade
+
+- **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
+- **Especificação:** `specs/007-exportacao-load-plan/spec.md`
+- **Estado:** Em refinamento; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada não iniciada.
+
+## Pré-requisitos e dependências
+
+- `002`–`006` validadas, PRs mergeadas e issues fechadas; `main` limpa em `13a20f1`.
+- Branch `feat/007-exportacao-load-plan-xlsx` criada da `main`; issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada antes destes documentos.
+- A entrevista guiada e a aprovação explícita do plano ainda não foram concluídas; nenhuma etapa de implementação foi iniciada.
+
+## Estratégia de testes
+
+1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
+2. Implementar o mínimo para GREEN, refatorar e executar suites completas, incluindo regressão da `002`–`006`.
+3. Usar fixtures determinísticas: composição vazia, peça única, várias cargas com quantidades expandidas, grupo de parada (`Loading Order`), peça oversize/payload fora (exportada com status explícito, sem rejeitar silenciosamente), composição inválida (`422`), reprodutibilidade byte a byte da mesma composição e permutação da entrada.
+4. Testar contrato OpenAPI da exportação (binário, headers, `422`), regressão dos contratos da `002`–`006`; browser móvel/desktop com backend real e wheel instalada baixando o arquivo e validando conteúdo determinístico; CI com backend, frontend, integração e governança.
+5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
+
+## Estratégia de commits
+
+- Cada etapa **concluída** corresponde a commit atômico `[SPEC 007][Etapa N] descrição` com escopo explícito; testes RED e implementação GREEN em commits separados.
+- Adicionar apenas caminhos explícitos da etapa, nunca `git add -A`; revisar `git diff --cached --check` e `git diff --cached --stat` antes de cada commit.
+- Marcar checklist somente após a verificação correspondente e registrar a evidência no mesmo commit. Não misturar alterações de specs futuras, nem fazer push direto em `main`.
+- CI e evidência remota só são marcadas após execução na SHA publicada; merge preserva commits por etapa, issue #15 fecha pelo `Closes #15` e estado `Validada` só após merge/fechamento.
+
+## Etapa 1 — Issue, branch, refinamento e rastreabilidade
+
+- [x] Criar branch e issue canônica #15 antes dos documentos.
+  - Ação: criar `feat/007-exportacao-load-plan-xlsx` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
+  - Verificação: issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada pelo `create_spec_issue.py` antes da materialização destes documentos (a resposta `{"number": 15}` antecede a escrita de `spec.md`/`plan.md`); branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1`. Validação local/remoto é registrada na terceira tarefa desta etapa.
+- [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+- [ ] Validar e publicar documentação de refinamento.
+  - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
+  - Verificação: a registrar.
+
+## Etapa 2 — Investigação REA focalizada
+
+- [ ] Observar fluxos de download/export e semântica de colunas do oracle, se acessível.
+  - Ação: carregar skill REA; definir cenários (export/download do oracle, estrutura de colunas e abas documentadas), registrar Evidence IDs sem dados operacionais.
+  - Verificação: a registrar.
+
+## Etapa 3 — Testes RED do domínio de exportação
+
+- [ ] Cobrir workbook determinístico, colunas PDA1006-like, `Loading Order` e reprodutibilidade conforme decisões aprovadas.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 4 — Implementação GREEN do domínio
+
+- [ ] Implementar geração determinística do workbook reutilizando itens, totais e `stop_group` existentes.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 5 — Testes RED da API
+
+- [ ] Testar rota de exportação, OpenAPI, `422` binário e regressão das rotas anteriores.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 6 — Implementação GREEN da API
+
+- [ ] Expor rota de exportação documentada sem alterar contratos existentes.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 7 — Testes RED do frontend
+
+- [ ] Testar ação de download, feedback de sucesso/erro, i18n, acessibilidade e integração com o planejador.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 8 — Implementação GREEN do frontend
+
+- [ ] Integrar ação de exportação ao planejador de carga com estados acessíveis.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 9 — Integração e CI
+
+- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+  - Ação: a registrar.
+  - Verificação: a registrar.
+
+## Etapa 10 — Gates locais, PR e evidências remotas
+
+- [ ] Executar suíte completa, validadores e matriz individual de aceite.
+- [ ] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
+- [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+Montar ou editar a composição no planejador existente, executar **Export xlsx**, ver feedback de sucesso ou erro e baixar o arquivo `load-plan.xlsx` gerado pela API.
+
+### Telas e componentes
+
+Planejador de carga da `002`–`005` acrescido da ação de exportação (botão) e do feedback acessível; nenhuma tela nova.
+
+### Estados de loading, vazio, sucesso e erro
+
+Estados existentes preservados; novo estado informativo ao disparar o download e feedback explícito de sucesso/erro; composição inválida mostra o erro estruturado da API sem gerar arquivo.
+
+### Contrato com a API
+
+Rota de exportação documentada em OpenAPI que retorna o workbook como anexo binário com `Content-Disposition`; frontend dispara o download a partir da resposta e não recalcula o workbook.
+
+### Internationalização
+
+Textos `en`/`pt-BR` com paridade de chaves; botão, feedback de sucesso/erro e mensagens de erro localizados; nomes de colunas do workbook permanecem em inglês.
+
+### Acessibilidade e responsividade
+
+Labels, status anunciados (`role="status"`), foco visível, operação por teclado; largura móvel 375px e desktop sem overflow horizontal.
+
+### Testes frontend
+
+Componentes para ação de download, estados e i18n; browser com API real e wheel instalada validando download e conteúdo, incluindo viewport móvel/desktop e regressão das jornadas da `002`–`006`.
+
+### Type-check, lint e build
+
+`npm test`, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high`; backend `unittest`, validadores e CI com jobs das duas camadas e integração.
+
+### Critérios de aceite visuais e funcionais
+
+Feedback inequívoco de sucesso/erro; arquivo só é anunciado quando a API responde com o workbook; erros da API nunca produzem download.
+
+## Componentes e arquivos esperados
+
+- `backend/src/log3dloader/domain/`: geração determinística do workbook XLSX.
+- `backend/src/log3dloader/api/`: rota de exportação, headers binários e schemas.
+- `backend/tests/unit/domain/` e `backend/tests/api/`: determinismo, colunas, `Loading Order` e regressões.
+- `frontend/src/`: ação de exportação, feedback e i18n; `frontend/src/tests/` e `frontend/tests/`: componentes e browser/wheel.
+- `.github/workflows/spec-governance.yml`: preservar gates e acrescentar verificações da 007 se necessário.
+- `specs/007-exportacao-load-plan/`: spec, plano, matriz e evidência REA quando verificadas.
