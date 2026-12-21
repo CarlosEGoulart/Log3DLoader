@@ -1,6 +1,8 @@
 ﻿"""Browser-level contract tests against the real API and a built frontend."""
 
 import contextlib
+import hashlib
+import io
 import os
 import socket
 import subprocess
@@ -12,6 +14,7 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
 
+from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright
 
 
@@ -112,6 +115,97 @@ class BrowserSmokeTests(unittest.TestCase):
         installation = getattr(cls, "installation", None)
         if installation:
             installation.cleanup()
+
+    def test_export_downloads_deterministic_workbook_from_installed_wheel(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    export = page.get_by_role("button", name="Export xlsx")
+                    export.focus()
+
+                    # A draft with no cargo still exports a valid header-only workbook.
+                    with page.expect_response("**/api/v1/compositions/export") as response:
+                        with page.expect_download() as downloaded:
+                            page.keyboard.press("Enter")
+                    self.assertEqual(200, response.value.status)
+                    self.assertEqual("load-plan.xlsx", downloaded.value.suggested_filename)
+                    self.assertEqual([], response.value.request.post_data_json["cargo_items"])
+                    empty = load_workbook(io.BytesIO(downloaded.value.path().read_bytes()))
+                    self.assertEqual(["Cargo"], empty.sheetnames)
+                    self.assertEqual(2, empty.active.max_row)
+
+                    page.get_by_label("Item ID").fill("BOX-1")
+                    page.get_by_label("Quantity").fill("3")
+                    page.get_by_label("Stop group").fill("4")
+                    page.get_by_role("button", name="Add item").click()
+                    digests = []
+                    for locale in ("en", "pt-BR"):
+                        if locale == "pt-BR":
+                            page.get_by_label("Language").select_option("pt-BR")
+                        button_name = "Export xlsx" if locale == "en" else "Exportar xlsx"
+                        with page.expect_response("**/api/v1/compositions/export") as response:
+                            with page.expect_download() as downloaded:
+                                page.get_by_role("button", name=button_name).click()
+                        self.assertEqual(200, response.value.status)
+                        self.assertEqual("load-plan.xlsx", downloaded.value.suggested_filename)
+                        sent = response.value.request.post_data_json
+                        self.assertEqual("CT-1", sent["container_template"]["id"])
+                        self.assertEqual([("BOX-1", 3, 4)], [
+                            (item["id"], item["quantity"], item["loading_order"])
+                            for item in sent["cargo_items"]
+                        ])
+                        self.assertNotIn("placements", sent)
+                        self.assertNotIn("containers", sent)
+                        payload = downloaded.value.path().read_bytes()
+                        self.assertTrue(payload.startswith(b"PK"))
+                        digests.append(hashlib.sha256(payload).hexdigest())
+                        workbook = load_workbook(io.BytesIO(payload))
+                        self.assertEqual(["Cargo"], workbook.sheetnames)
+                        self.assertEqual(("Container", "CT-1", "Max Payload", 20_000_000),
+                                         tuple(workbook.active[1][i].value for i in range(4)))
+                        self.assertEqual(15, len(tuple(workbook.active.values)[1]))
+                        row = tuple(workbook.active.values)[2]
+                        self.assertEqual(("BOX-1", None, 1000, 800, 600, 10_000, 3, 30_000, 4),
+                                         row[:9])
+                        self.assertEqual(("standard_0", 12000, 2400, 2600), row[11:15])
+                        success = ("load-plan.xlsx downloaded." if locale == "en"
+                                   else "Arquivo load-plan.xlsx baixado.")
+                        page.get_by_role("status").filter(has_text=success).wait_for()
+                    self.assertEqual(digests[0], digests[1])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),
+                                         width, "Export must not cause horizontal page scrolling")
+                finally:
+                    page.close()
+
+    def test_export_rejects_invalid_draft_without_downloading(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Item ID").fill("INVALID")
+                    page.get_by_label("Length (cm)").last.fill("0.001")
+                    page.get_by_role("button", name="Add item").click()
+                    downloads = []
+                    page.on("download", lambda download: downloads.append(download))
+                    with page.expect_response("**/api/v1/compositions/export") as response:
+                        page.get_by_role("button", name="Export xlsx").click()
+                    self.assertEqual(422, response.value.status)
+                    alert = page.get_by_role("alert").filter(has_text="Could not export xlsx.")
+                    alert.wait_for()
+                    self.assertIn("cargo_items.0.length_cm", alert.inner_text())
+                    self.assertIn("must_be_whole_unit", alert.inner_text())
+                    self.assertEqual([], downloads)
+                    self.assertEqual(0, page.get_by_role("status").filter(
+                        has_text="load-plan.xlsx downloaded.").count())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),
+                                         width)
+                finally:
+                    page.close()
 
     def test_real_api_round_trip_in_mobile_and_desktop_browser(self):
         for width, height in ((375, 812), (1280, 800)):

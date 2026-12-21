@@ -83,9 +83,9 @@
 
 ## Etapa 9 — Integração e CI
 
-- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+  - Ação: `frontend/tests/test_browser_smoke.py` acrescenta dois testes Playwright contra a API real de uma wheel construída/instalada isoladamente e o frontend compilado: download via teclado em composição vazia, download com item e `Loading Order` em `en` e `pt-BR`, filename e conteúdo reais (aba `Cargo`, cabeçalho, unidades e 15 colunas), SHA-256 idêntico entre downloads, payload sem posições do solver, viewport 375px/1280px sem scroll horizontal; composição inválida recebe `422` estruturado, alerta acessível e nenhum download. `.github/workflows/spec-governance.yml` passa a executar contratos de exportação explicitamente nos jobs backend/frontend; o job de integração existente descobre os testes novos de browser/wheel.
+  - Verificação: `python -X utf8 -m unittest tests.test_browser_smoke.BrowserSmokeTests.test_export_downloads_deterministic_workbook_from_installed_wheel tests.test_browser_smoke.BrowserSmokeTests.test_export_rejects_invalid_draft_without_downloading -v`: 2/2 OK; `python -X utf8 -m unittest discover -s tests -p 'test_*.py' -v` em `frontend/`: **10/10 OK** (oito cenários de regressão e dois da exportação, móvel/desktop, wheel instalada); build de frontend e wheel durante setup OK. Backend 189/189, frontend Vitest 66/66, lint, type-check, `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Execução remota da CI depende da PR e permanece na Etapa 10; não foi alegada aqui.
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 

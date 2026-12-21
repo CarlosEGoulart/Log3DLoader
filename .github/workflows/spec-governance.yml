@@ -56,6 +56,9 @@ jobs:
       - name: Verify exact packing proof in domain and API
         run: python -X utf8 -m unittest tests.unit.domain.test_packing_proof tests.api.test_packing_proof -v
 
+      - name: Verify deterministic XLSX export in domain and API
+        run: python -X utf8 -m unittest tests.unit.domain.test_export tests.api.test_export -v
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -93,6 +96,9 @@ jobs:
       - name: Verify packing and proof workspace contract
         run: npm test -- --run src/tests/PackingWorkspace.test.tsx
 
+      - name: Verify load-plan download contract
+        run: npm test -- --run src/tests/ExportPlanner.test.tsx
+
       - name: Build frontend
         run: npm run build
 
@@ -127,5 +133,5 @@ jobs:
           python -m pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Browser, real API and installed wheel including packing proof in both viewports
+      - name: Browser, real API and installed wheel including XLSX downloads in both viewports
         run: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
