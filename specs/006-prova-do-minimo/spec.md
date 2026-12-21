@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
-- **Estado:** Aprovada; entrevista concluída em duas rodadas, plano aprovado explicitamente e Etapa 1 de rastreabilidade verificada. Etapa 2 e execução TDD não iniciadas.
+- **Estado:** Em implementação; entrevista e aprovação explícita concluídas, Etapas 1–9 verificadas. Etapa 10 em verificação de CI na SHA final e encerramento administrativo; ainda não `Validada`.
 
 ## Objetivo
 

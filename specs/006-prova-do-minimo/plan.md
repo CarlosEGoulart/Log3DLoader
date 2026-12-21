@@ -4,13 +4,13 @@
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
 - **Especificação:** `specs/006-prova-do-minimo/spec.md`
-- **Estado:** Aprovada; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista concluída em duas rodadas, plano aprovado explicitamente e Etapa 1 de rastreabilidade verificada. Etapa 2 e execução TDD não iniciadas.
+- **Estado:** Em implementação; branch criada da `main` em `9e103c8` (merge da PR #12); issue #13 criada antes destes documentos pelo `create_spec_issue.py`; entrevista e plano aprovados explicitamente, Etapas 1–9 verificadas. Etapa 10 aguardando CI na SHA final e merge.
 
 ## Pré-requisitos e dependências
 
 - `002`, `003`, `004` e `005` validadas, PRs mergeadas e issues fechadas; `main` limpa em `9e103c8`.
 - Branch `feat/006-prova-do-minimo` criada da `main`; issue [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) criada antes destes documentos.
-- A entrevista guiada e a aprovação explícita do plano estão concluídas; a Etapa 1 foi autorizada e verificada. A Etapa 2 e a implementação não foram iniciadas.
+- A entrevista guiada e a aprovação explícita do plano estão concluídas; Etapas 1–9 foram executadas e verificadas. A Etapa 10 está em verificação final.
 
 ## Estratégia de testes
 
@@ -90,11 +90,11 @@
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
 - [ ] Executar suíte completa, validadores e matriz individual de aceite.
-  - Ação: matriz em `matriz-aceite.md` criada e cada critério avaliado; revisão REA em `evidencia-rea-etapa-2.md` declara cobertura insuficiente, portanto o aceite integral ainda não foi verificado.
-  - Verificação local: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas). Critérios 7 (CI) e 8 (REA) pendentes; não marcar concluída.
+  - Ação: matriz em `matriz-aceite.md` criada e cada critério avaliado; revisão REA em `evidencia-rea-etapa-2.md` agora ancora os limites **declarados na documentação** em IDs de inspeção da página pública e delimita o desconhecido sobre o runtime. Aceite integral ainda depende da CI na SHA final.
+  - Verificação local: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas). Os quatro jobs passaram na SHA `ff818c5`; confirmação na SHA final pendente.
 - [ ] Abrir PR para `main` com `Closes #13` e confirmar jobs na SHA final.
-  - Ação: PR draft [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14) aberta para `main` com `Closes #13`. Mantida draft porque o aceite REA permanece pendente.
-  - Verificação parcial: quatro checks (`validate`, `backend`, `frontend`, `integration`) registrados para `b874a415251cf1bda23d06a249f50693d0a86fb0`, ainda em fila/execução na consulta inicial; confirmação de sucesso na SHA final pendente.
+  - Ação: PR draft [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14) aberta para `main` com `Closes #13`. Deixar draft até comprovar os checks na SHA final e revisar o aceite.
+  - Verificação parcial: quatro checks (`validate`, `backend`, `frontend`, `integration`) concluídos com sucesso em `ff818c53ee516455f471998fddc1f1880d48fde8` ([run 50807887904](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50807887904)); confirmação na SHA final pendente.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005` (evidência na própria branch, sem branch separada de encerramento).
 
 ## Plano de execução frontend
