@@ -83,9 +83,9 @@
 
 ## Etapa 9 — Integração e CI
 
-- [ ] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Exercitar API real e wheel instalada em browser móvel/desktop e atualizar CI quando necessário.
+  - Ação: novo cenário em `frontend/tests/test_browser_smoke.py` percorre 375px/1280px contra backend empacotado em wheel e frontend construído: `proven` com `proof`/mínimo e status acessível, edição invalida o resultado, 13 peças retornam `not_proven` sem busca e preservam peças, troca de idioma mantém contagem e status sem nova requisição, sem overflow horizontal. Workflow mantém jobs completos e adiciona teste focal de prova em domínio/API; identifica explicitamente o contrato frontend e browser da prova.
+  - Verificação: browser com wheel 8/8 OK em ambos os viewports; suíte backend 169/169, Vitest 60/60, testes focais de prova backend 26/26 e painel frontend 15/15 OK; lint, type-check, build, `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Configuração CI verificada localmente; execução remota na SHA da PR ainda pendente da Etapa 10.
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
