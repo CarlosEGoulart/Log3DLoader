@@ -133,10 +133,17 @@ export interface OutsidePiece {
   code: string;
 }
 
+export interface PackingProof {
+  budget: number;
+  explored: number;
+  completed: boolean;
+}
+
 export interface PackingResult extends ValidatedComposition {
   containers: PackedContainer[];
   outside: OutsidePiece[];
-  optimality: "not_proven";
+  optimality: "not_proven" | "proven";
+  proof: PackingProof;
 }
 
 export interface CargoEntry {

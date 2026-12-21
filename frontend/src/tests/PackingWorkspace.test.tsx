@@ -32,6 +32,7 @@ const packedOne = {
     placements: [placement("A", 1, 0), placement("A", 2, 1000)],
   }],
   outside: [], optimality: "not_proven",
+  proof: { budget: 200000, explored: 0, completed: false },
 };
 const packedTwo = {
   ...packedOne,
@@ -271,5 +272,116 @@ describe("packing workspace (SPEC 005) — RED", () => {
     expect(await within(panel()).findByText("Packing complete.")).toBeInTheDocument();
     expect(within(workspace()).getByRole("row", { name: /A #3/ })).toHaveTextContent("2000, 0, 0 mm");
     expect(callsForPacking(fetchMock)).toHaveLength(2);
+  });
+});
+
+describe("packing proof indicator (SPEC 006) — RED", () => {
+  const proven = {
+    ...packedOne,
+    optimality: "proven",
+    proof: { budget: 200000, explored: 7, completed: true },
+  };
+  const exhausted = {
+    ...packedOne,
+    proof: { budget: 200000, explored: 200000, completed: false },
+  };
+  const notAttempted = {
+    ...packedOne,
+    proof: { budget: 200000, explored: 0, completed: false },
+  };
+
+  it("announces a proven minimum from the API with its budget and no unproven claim", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(proven));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Packing complete.");
+    const status = within(panel()).getByText("Minimum container count proven.");
+    expect(status.closest('[role="status"]')).not.toBeNull();
+    expect(within(panel()).getByText("Proof search: 7 of 200000 configurations explored.")).toBeInTheDocument();
+    expect(within(panel()).getByText("The exact search established the minimum.")).toBeInTheDocument();
+    expect(within(panel()).queryByText("Optimality not proven.")).toBeNull();
+    expect(within(panel()).queryByText(/minimum number of containers is never proven/)).toBeNull();
+    expect(within(workspace()).getByRole("row", { name: /A #1/ })).toBeInTheDocument();
+  });
+
+  it("shows budget exhaustion without claiming a minimum and keeps the feasible solution", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(exhausted));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Packing complete.");
+    const status = within(panel()).getByText("Optimality not proven.");
+    expect(status.closest('[role="status"]')).not.toBeNull();
+    expect(within(panel()).getByText("Proof search: 200000 of 200000 configurations explored.")).toBeInTheDocument();
+    expect(within(panel()).getByText("Exact search reached its budget; minimum not proven.")).toBeInTheDocument();
+    expect(within(panel()).queryByText("Minimum container count proven.")).toBeNull();
+    expect(within(panel()).getByRole("list", { name: "Container 1" })).toBeInTheDocument();
+  });
+
+  it("distinguishes proof not attempted from an exhausted search", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(notAttempted));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Packing complete.");
+    expect(within(panel()).getByText("Proof search: 0 of 200000 configurations explored.")).toBeInTheDocument();
+    expect(within(panel()).getByText("Exact proof not attempted for this composition.")).toBeInTheDocument();
+    expect(within(panel()).queryByText("Exact search reached its budget; minimum not proven.")).toBeNull();
+  });
+
+  it("localizes the proven status and technical counts without another API request", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(proven));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Minimum container count proven.");
+    await user.selectOptions(screen.getByLabelText("Language"), "pt-BR");
+    const translated = screen.getByRole("region", { name: "Empacotamento" });
+    expect(within(translated).getByText("Número mínimo de containers comprovado.")).toBeInTheDocument();
+    expect(within(translated).getByText("Busca da prova: 7 de 200000 configurações exploradas.")).toBeInTheDocument();
+    expect(within(translated).getByText("A busca exata comprovou o mínimo.")).toBeInTheDocument();
+    expect(callsForPacking(fetchMock)).toHaveLength(1);
+    expect(Object.keys(messages.en).sort()).toEqual(Object.keys(messages["pt-BR"]).sort());
+  });
+
+  it("localizes the exhausted status in pt-BR at a 375px viewport using the keyboard", async () => {
+    const previousWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
+    try {
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(respond(exhausted));
+      renderPlanner();
+      const user = await addCargo();
+      await user.selectOptions(screen.getByLabelText("Language"), "pt-BR");
+      const translated = screen.getByRole("region", { name: "Empacotamento" });
+      const run = within(translated).getByRole("button", { name: "Executar empacotamento" });
+      run.focus();
+      await user.keyboard("{Enter}");
+      const status = await within(translated).findByText("Optimalidade não provada.");
+      expect(status.closest('[role="status"]')).not.toBeNull();
+      expect(within(translated).getByText("Busca da prova: 200000 de 200000 configurações exploradas.")).toBeVisible();
+      expect(within(translated).getByText("A busca exata atingiu o limite; mínimo não comprovado.")).toBeVisible();
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: previousWidth });
+    }
+  });
+
+  it("removes an obsolete proof after editing and exposes the new response on re-run", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respond(proven))
+      .mockResolvedValueOnce(respond(exhausted));
+    renderPlanner();
+    const user = await addCargo();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Minimum container count proven.");
+    await user.click(screen.getByRole("button", { name: "Edit item A" }));
+    await user.clear(screen.getByLabelText("Quantity"));
+    await user.type(screen.getByLabelText("Quantity"), "3");
+    await user.click(screen.getByRole("button", { name: "Save item" }));
+    await waitFor(() => expect(within(panel()).queryByText("Minimum container count proven.")).toBeNull());
+    expect(within(panel()).getByText("No packing result yet.")).toBeInTheDocument();
+    await user.click(within(panel()).getByRole("button", { name: "Run packing" }));
+    await within(panel()).findByText("Exact search reached its budget; minimum not proven.");
+    expect(within(panel()).queryByText("The exact search established the minimum.")).toBeNull();
   });
 });

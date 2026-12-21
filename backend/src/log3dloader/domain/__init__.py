@@ -6,8 +6,11 @@ from .container import Container, ContainerTemplate
 from .errors import DomainValidationError
 from .orientation import Orientation
 from .packing import (
+    BENCHMARK_MAX_PIECES,
+    EXACT_PROOF_BUDGET,
     PackedContainer,
     PackingResult,
+    ProofInfo,
     UnplacedPiece,
     pack,
 )
@@ -27,6 +30,8 @@ from .unloading import (
 )
 
 __all__ = [
+    "BENCHMARK_MAX_PIECES",
+    "EXACT_PROOF_BUDGET",
     "CargoItem",
     "CompositionDraft",
     "CompositionTotals",
@@ -37,6 +42,7 @@ __all__ = [
     "PackedContainer",
     "PackingResult",
     "PhysicalValidationResult",
+    "ProofInfo",
     "PhysicalViolation",
     "PieceRef",
     "Placement",

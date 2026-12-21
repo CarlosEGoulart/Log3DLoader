@@ -322,11 +322,11 @@ class BrowserSmokeTests(unittest.TestCase):
                         packing.get_by_role("button", name="Run packing").click()
                     self.assertEqual(200, request.value.status)
                     packing.get_by_text("Packing complete.").wait_for()
-                    self.assertIn("Optimality not proven.", packing.inner_text())
                     payload = request.value.json()
                     self.assertEqual(1, len(payload["containers"]))
                     self.assertEqual([], payload["outside"])
-                    self.assertEqual("not_proven", payload["optimality"])
+                    self.assertEqual("proven", payload["optimality"])
+                    self.assertIn("Minimum container count proven.", packing.inner_text())
                     self.assertEqual(0, packing.get_by_role("combobox", name="Container").count())
                     for label in ("A #1", "A #2"):
                         self.assertNotIn(
@@ -379,7 +379,8 @@ class BrowserSmokeTests(unittest.TestCase):
                          for placed in container["placements"]},
                     )
 
-                    # The localized panel keeps technical codes and the unproven status.
+                    # The localized panel follows the API verdict, without
+                    # presuming that this larger search always finishes.
                     page.get_by_label("Language").select_option("pt-BR")
                     translated = page.get_by_role("region", name="Empacotamento")
                     translated.get_by_role("button", name="Executar empacotamento").wait_for()
@@ -387,13 +388,127 @@ class BrowserSmokeTests(unittest.TestCase):
                         translated.get_by_role("button", name="Executar empacotamento").click()
                     self.assertEqual(200, request.value.status)
                     translated.get_by_text("Empacotamento concluído.").wait_for()
-                    self.assertIn("Optimalidade não provada.", translated.inner_text())
+                    translated_status = (
+                        "Número mínimo de containers comprovado."
+                        if request.value.json()["optimality"] == "proven"
+                        else "Optimalidade não provada."
+                    )
+                    self.assertIn(translated_status, translated.inner_text())
                     outside_pt = translated.get_by_role("list", name="Peças fora dos containers")
                     self.assertIn("piece_outside_container", outside_pt.inner_text())
                     self.assertLessEqual(
                         page.evaluate("document.documentElement.scrollWidth"),
                         width,
                         "The packing panel must not cause horizontal scrolling",
+                    )
+                finally:
+                    page.close()
+
+    def test_packing_proof_matches_installed_wheel_in_both_viewports_and_locales(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_role("heading", name="Load planner").wait_for()
+                    packing = page.get_by_role("region", name="Packing")
+                    page.get_by_label("Item ID").fill("A")
+                    page.get_by_label("Quantity").fill("2")
+                    page.get_by_role("button", name="Add item").click()
+
+                    # A small composition has a real proof, not a frontend guess.
+                    run = packing.get_by_role("button", name="Run packing")
+                    run.focus()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        page.keyboard.press("Enter")
+                    self.assertEqual(200, request.value.status)
+                    proven = request.value.json()
+                    self.assertEqual("proven", proven["optimality"])
+                    self.assertEqual(1, len(proven["containers"]))
+                    self.assertEqual([], proven["outside"])
+                    self.assertTrue(proven["proof"]["completed"])
+                    self.assertGreater(proven["proof"]["explored"], 0)
+                    self.assertLessEqual(
+                        proven["proof"]["explored"], proven["proof"]["budget"]
+                    )
+                    packing.locator('[role="status"]').filter(
+                        has_text="Minimum container count proven."
+                    ).wait_for()
+                    self.assertIn(
+                        f"Proof search: {proven['proof']['explored']} of "
+                        f"{proven['proof']['budget']} configurations explored.",
+                        packing.inner_text(),
+                    )
+                    self.assertIn(
+                        "The exact search established the minimum.", packing.inner_text()
+                    )
+                    self.assertNotIn("Optimality not proven.", packing.inner_text())
+
+                    # Editing invalidates the old verdict; >12 pieces skip proof.
+                    page.get_by_role("button", name="Edit item A").click()
+                    page.get_by_label("Quantity").fill("13")
+                    page.get_by_role("button", name="Save item").click()
+                    packing.locator('[role="status"]').filter(
+                        has_text="Minimum container count proven."
+                    ).wait_for(state="detached")
+                    packing.get_by_text("No packing result yet.").wait_for()
+                    with page.expect_response("**/api/v1/compositions/pack") as request:
+                        packing.get_by_role("button", name="Run packing").click()
+                    self.assertEqual(200, request.value.status)
+                    unproven = request.value.json()
+                    self.assertEqual("not_proven", unproven["optimality"])
+                    self.assertEqual(
+                        {"budget", "explored", "completed"}, set(unproven["proof"])
+                    )
+                    self.assertFalse(unproven["proof"]["completed"])
+                    self.assertEqual(0, unproven["proof"]["explored"])
+                    self.assertEqual(13, unproven["totals"]["piece_count"])
+                    self.assertEqual(
+                        13,
+                        sum(len(box["placements"]) for box in unproven["containers"]),
+                    )
+                    packing.locator('[role="status"]').filter(
+                        has_text="Optimality not proven."
+                    ).wait_for()
+                    self.assertIn(
+                        f"Proof search: 0 of {unproven['proof']['budget']} "
+                        "configurations explored.",
+                        packing.inner_text(),
+                    )
+                    self.assertIn(
+                        "Exact proof not attempted for this composition.",
+                        packing.inner_text(),
+                    )
+                    self.assertNotIn(
+                        "Minimum container count proven.", packing.inner_text()
+                    )
+
+                    # Localizing an existing result must not submit another pack.
+                    pack_requests = []
+                    page.on(
+                        "request",
+                        lambda request: pack_requests.append(request)
+                        if request.url.endswith("/api/v1/compositions/pack") else None,
+                    )
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Empacotamento")
+                    translated.locator('[role="status"]').filter(
+                        has_text="Optimalidade não provada."
+                    ).wait_for()
+                    self.assertIn(
+                        f"Busca da prova: 0 de {unproven['proof']['budget']} "
+                        "configurações exploradas.",
+                        translated.inner_text(),
+                    )
+                    self.assertIn(
+                        "Prova exata não executada para esta composição.",
+                        translated.inner_text(),
+                    )
+                    self.assertEqual([], pack_requests)
+                    self.assertLessEqual(
+                        page.evaluate("document.documentElement.scrollWidth"),
+                        width, "The proof indicator must not cause horizontal scrolling",
                     )
                 finally:
                     page.close()
