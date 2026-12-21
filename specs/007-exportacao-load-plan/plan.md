@@ -65,9 +65,9 @@
 
 ## Etapa 6 — Implementação GREEN da API
 
-- [ ] Expor rota de exportação documentada sem alterar contratos existentes.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Expor rota de exportação documentada sem alterar contratos existentes.
+  - Ação: `backend/src/log3dloader/api/routes.py` expõe `POST /api/v1/compositions/export` usando o `CompositionRequest` e `composition_to_domain` existentes, entrega os bytes de `build_load_plan` como anexo `load-plan.xlsx` com media type XLSX e documenta o binário `200` e o erro estruturado `422` no OpenAPI. Erros de request e de domínio continuam tratados pelos handlers existentes; nenhum contrato anterior foi alterado.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest backend.tests.api.test_export -v`: 9/9 GREEN; `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py'`: 189/189 OK. `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Etapa 7 (RED do frontend) não iniciada.
 
 ## Etapa 7 — Testes RED do frontend
 
