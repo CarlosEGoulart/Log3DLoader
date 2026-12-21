@@ -53,9 +53,9 @@
 
 ## Etapa 4 — Implementação GREEN do domínio
 
-- [ ] Implementar geração determinística do workbook reutilizando itens, totais e `stop_group` existentes.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Implementar geração determinística do workbook reutilizando itens, totais e `stop_group` existentes.
+  - Ação: novo `backend/src/log3dloader/domain/export.py` com `build_load_plan(draft) -> LoadPlanFile`, `EXPORT_FILENAME`, `CARGO_SHEET_NAME`, `CARGO_COLUMNS` (15 colunas), `ORIENTATIONS` na ordem canônica e bloco de cabeçalho do container com `Max Payload`; `openpyxl` declarado em `backend/pyproject.toml` (`openpyxl>=3.1,<4`). Determinismo byte a byte com metadados fixos (`created`/`modified`/`creator`), congelamento do `dcterms:modified` que o openpyxl carimba no save e reescrita do ZIP com ordem de entradas, `date_time` e `external_attr` fixos. Ajuste único no contrato RED: `Description` vazio round-trip como `None` no openpyxl.
+  - Verificação: `backend.tests.unit.domain.test_export` 11/11 GREEN; suíte backend completa **180/180 OK** (regressão `002`–`006` intacta); `validate_specs.py` e `validate_issue_links.py` OK. Etapa 5 (RED da API) não iniciada.
 
 ## Etapa 5 — Testes RED da API
 

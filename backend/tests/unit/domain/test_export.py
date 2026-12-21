@@ -112,7 +112,7 @@ class ExportDomainTests(unittest.TestCase):
         )
         return (
             item.id,
-            "",
+            None,
             item.length_mm,
             item.width_mm,
             item.height_mm,
@@ -199,8 +199,8 @@ class ExportDomainTests(unittest.TestCase):
         data = rows[header + 1 :]
         self.assertEqual(
             [
-                ("A", "", 100, 100, 100, 100, 1, 100, 2, True, False, "standard_0", 1000, 1000, 1000),
-                ("B", "", 100, 100, 100, 100, 1, 100, 1, False, True, "standard_0", 1000, 1000, 1000),
+                ("A", None, 100, 100, 100, 100, 1, 100, 2, True, False, "standard_0", 1000, 1000, 1000),
+                ("B", None, 100, 100, 100, 100, 1, 100, 1, False, True, "standard_0", 1000, 1000, 1000),
             ],
             data,
         )
