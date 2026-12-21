@@ -17,6 +17,8 @@ interface ErrorPayload {
   details?: ApiErrorDetail[];
 }
 
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 async function parseError(response: Response): Promise<ApiError> {
   const fallback = `Request failed with status ${response.status}`;
   let code = "unknown_api_error";
@@ -60,6 +62,31 @@ export async function validateComposition(
   });
   if (!response.ok) throw await parseError(response);
   return (await response.json()) as ValidatedComposition;
+}
+
+export async function exportComposition(
+  payload: {
+    container_template: ContainerTemplate;
+    cargo_items: CargoItem[];
+  },
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const response = await fetch("/api/v1/compositions/export", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  if (
+    response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== XLSX_TYPE
+    || response.headers.get("Content-Disposition") !== 'attachment; filename="load-plan.xlsx"'
+  ) {
+    throw new Error("invalid_export_response");
+  }
+  const workbook = await response.blob();
+  if (workbook.size === 0) throw new Error("empty_export_response");
+  return workbook;
 }
 
 export async function validatePlacements(

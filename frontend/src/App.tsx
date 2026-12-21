@@ -17,6 +17,7 @@ import { CargoItemEditor } from "./components/CargoItemEditor";
 import { CargoItemList } from "./components/CargoItemList";
 import { CompositionSummary } from "./components/CompositionSummary";
 import { ContainerEditor } from "./components/ContainerEditor";
+import { ExportControl } from "./components/ExportControl";
 import { PhysicalWorkspace } from "./components/PhysicalWorkspace";
 import { useI18n } from "./i18n/provider";
 
@@ -233,6 +234,7 @@ export default function App() {
             success={compositionSuccess}
             successMessage={t.success}
           />
+          <ExportControl container={container} entries={entries} revision={physicalRevision} />
         </section>
         <CompositionSummary totals={validated?.totals} />
         <PhysicalWorkspace container={container} entries={entries} revision={physicalRevision} />

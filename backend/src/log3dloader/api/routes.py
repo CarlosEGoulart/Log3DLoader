@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter
+from fastapi.responses import Response
 
 from log3dloader import __version__
 from log3dloader.domain.errors import DomainValidationError
+from log3dloader.domain.export import build_load_plan
 from log3dloader.domain.packing import pack
 from log3dloader.domain.physical import validate_placements
 from log3dloader.domain.unloading import validate_unloading
@@ -38,6 +40,7 @@ from .schemas import (
 
 
 router = APIRouter(prefix="/api/v1")
+XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @router.get("/health", response_model=HealthResponse, tags=["system"])
@@ -77,6 +80,29 @@ def validate_composition(request: CompositionRequest) -> CompositionResponse:
     except DomainValidationError as error:
         raise error from None
     return composition_to_response(composition)
+
+
+@router.post(
+    "/compositions/export",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Download the load-plan workbook.",
+            "content": {XLSX_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}},
+        },
+        422: {"model": ApiErrorResponse},
+    },
+    tags=["compositions"],
+)
+def export_composition(request: CompositionRequest) -> Response:
+    """Export the validated manual composition as a deterministic XLSX attachment."""
+
+    workbook = build_load_plan(composition_to_domain(request))
+    return Response(
+        content=workbook.content,
+        media_type=XLSX_MEDIA_TYPE,
+        headers={"Content-Disposition": f'attachment; filename="{workbook.filename}"'},
+    )
 
 
 @router.post(
