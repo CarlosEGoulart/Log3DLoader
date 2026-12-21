@@ -1,6 +1,7 @@
 # Matriz de aceite — SPEC 006
 
 - **Issue:** [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13)
+- **PR:** [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14), draft com `Closes #13` (sem merge).
 - **Estado:** verificação local executada; aceite integral e CI remota pendentes.
 
 | Critério de `spec.md` | Evidência | Estado |

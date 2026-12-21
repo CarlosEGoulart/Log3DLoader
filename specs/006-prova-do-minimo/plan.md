@@ -93,6 +93,8 @@
   - Ação: matriz em `matriz-aceite.md` criada e cada critério avaliado; revisão REA em `evidencia-rea-etapa-2.md` declara cobertura insuficiente, portanto o aceite integral ainda não foi verificado.
   - Verificação local: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas). Critérios 7 (CI) e 8 (REA) pendentes; não marcar concluída.
 - [ ] Abrir PR para `main` com `Closes #13` e confirmar jobs na SHA final.
+  - Ação: PR draft [#14](https://github.com/CarlosEGoulart/Log3DLoader/pull/14) aberta para `main` com `Closes #13`. Mantida draft porque o aceite REA permanece pendente.
+  - Verificação parcial: quatro checks (`validate`, `backend`, `frontend`, `integration`) registrados para `b874a415251cf1bda23d06a249f50693d0a86fb0`, ainda em fila/execução na consulta inicial; confirmação de sucesso na SHA final pendente.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005` (evidência na própria branch, sem branch separada de encerramento).
 
 ## Plano de execução frontend
