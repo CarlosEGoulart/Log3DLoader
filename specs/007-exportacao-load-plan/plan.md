@@ -71,9 +71,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Testar ação de download, feedback de sucesso/erro, i18n, acessibilidade e integração com o planejador.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Testar ação de download, feedback de sucesso/erro, i18n, acessibilidade e integração com o planejador.
+  - Ação: `frontend/src/tests/ExportPlanner.test.tsx` adiciona seis cenários de componente com API simulada: POST da composição manual atual (sem posições do solver), arquivo XLSX da resposta como `Blob` com nome `load-plan.xlsx` e liberação da URL temporária; composição vazia, loading anunciado e botão desabilitado até receber o binário; erro `422` estruturado sem download ou sucesso falso; falha de rede localizada em `pt-BR` sem arquivo vazio; alternância `en`/`pt-BR` com paridade de chaves e filename estável; operação via Enter em 375px e descarte de resposta obsoleta após edição do rascunho.
+  - Verificação: `npm test -- --reporter=dot` em `frontend/`: 66 testes, **60 de regressão verdes e seis RED**, todos com `TestingLibraryElementError` por ausência do botão acessível `Export xlsx`/`Exportar xlsx` no planejador existente; nenhuma falha ambiental. `npm run type-check`, `npm run lint`, `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Etapa 8 (GREEN do frontend) não iniciada.
 
 ## Etapa 8 — Implementação GREEN do frontend
 
