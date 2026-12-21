@@ -93,6 +93,8 @@
   - Ação: [`matriz-aceite.md`](./matriz-aceite.md) confronta individualmente os sete critérios de `spec.md` com evidências de domínio, API, frontend, wheel instalada/browser, REA e gates. Sem alterar estado global antes do encerramento.
   - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, build realizado na suíte de browser, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). Critério 6 permanece pendente da CI remota na SHA final.
 - [ ] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
+  - Ação: PR draft [#16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) aberta para `main` com `Closes #15`, mantendo a issue aberta até o merge.
+  - Verificação: PR criada via API do GitHub (HTTP 201); quatro jobs da CI na SHA final ainda pendentes.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
 
 ## Plano de execução frontend

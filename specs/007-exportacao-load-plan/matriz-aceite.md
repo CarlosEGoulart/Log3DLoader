@@ -1,6 +1,7 @@
 # Matriz de aceite — SPEC 007
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
+- **PR:** [#16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16), draft com `Closes #15`; aguardar checks da SHA final antes do merge.
 - **Estado:** aceite local verificado; CI remota, merge e fechamento da issue pendentes. Não marcar `Validada` até concluir a PR.
 
 | Critério de `spec.md` | Evidência | Estado |
