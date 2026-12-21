@@ -47,9 +47,9 @@
 
 ## Etapa 3 — Testes RED do domínio de exportação
 
-- [ ] Cobrir workbook determinístico, colunas PDA1006-like, `Loading Order` e reprodutibilidade conforme decisões aprovadas.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Cobrir workbook determinístico, colunas PDA1006-like, `Loading Order` e reprodutibilidade conforme decisões aprovadas.
+  - Ação: novo `backend/tests/unit/domain/test_export.py` com 11 testes RED cobrindo nome genérico `load-plan.xlsx` e conteúdo XLSX real (assinatura ZIP), aba única `Cargo` com as 15 colunas aprovadas em inglês, `Max Payload` no bloco de cabeçalho do container fora das colunas de carga, linhas na ordem do rascunho com `Quantity`/`Total Weight`, `Loading Order` e controles `Allow Items Above/Below`, coluna `Orientation` com o primeiro valor permitido na ordem canônica das seis orientações, composição vazia só com cabeçalhos, reprodutibilidade byte a byte com intervalo >1 s entre chamadas (força timestamps/metadados fixos), invariância do conjunto de linhas sob permutação da entrada, ausência de tokens operacionais (Millpar/PDA1006/TSW/CEA3022/CDA1022/SCRIPTS_P2P) no conteúdo do workbook e `DomainValidationError` para draft inválido. `openpyxl` 3.1.5 já disponível no ambiente, então a falha não é ambiental.
+  - Verificação: `python -X utf8 -m unittest backend.tests.unit.domain.test_export -v` (com `PYTHONPATH=backend/src`): 11 erros RED exatamente por `ModuleNotFoundError: No module named 'log3dloader.domain.export'`; suíte backend completa com 180 testes: 169 de regressão `002`–`006` passando e 11 erros RED novos. Etapa 4 (GREEN) não iniciada.
 
 ## Etapa 4 — Implementação GREEN do domínio
 
