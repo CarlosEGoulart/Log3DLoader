@@ -59,9 +59,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Testar extensão do contrato do solver, OpenAPI, `422` e regressão das rotas anteriores.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Testar extensão do contrato do solver, OpenAPI, `422` e regressão das rotas anteriores.
+  - Ação: `backend/tests/api/test_packing_proof.py` acrescenta 7 cenários HTTP: mínimo provado com distribuição e peso, conservação de peça fora, fallback fora do benchmark, composição vazia, reprodutibilidade por permutação, documentação OpenAPI com `ProofResponse` obrigatório (`budget`, `explored`, `completed`) sem novo campo de request e regressão `422`/rota de validação.
+  - Verificação: suíte backend com 169 testes; 6 RED (5 `KeyError: 'proof'` na resposta, 1 ausência de `proof` no schema OpenAPI) exatamente pelo contrato ainda não implementado; teste de `422`/rota anterior GREEN. Etapa 6 ainda não iniciada.
 
 ## Etapa 6 — Implementação GREEN da API
 
