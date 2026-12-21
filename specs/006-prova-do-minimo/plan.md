@@ -90,6 +90,8 @@
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
 - [ ] Executar suíte completa, validadores e matriz individual de aceite.
+  - Ação: matriz em `matriz-aceite.md` criada e cada critério avaliado; revisão REA em `evidencia-rea-etapa-2.md` declara cobertura insuficiente, portanto o aceite integral ainda não foi verificado.
+  - Verificação local: backend 169/169, Vitest 60/60, browser/wheel 8/8, governança 35/35, lint/type-check/build OK, audit 0 vulnerabilidades, validadores local/remoto OK, `git diff --check` OK e `git fsck --no-reflogs` sem erros (objetos pendentes apenas). Critérios 7 (CI) e 8 (REA) pendentes; não marcar concluída.
 - [ ] Abrir PR para `main` com `Closes #13` e confirmar jobs na SHA final.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005` (evidência na própria branch, sem branch separada de encerramento).
 
