@@ -4,7 +4,7 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Em implementação; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapas 1–2 verificadas; Etapa 3 não iniciada.
+- **Estado:** Em implementação; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapas 1–9 verificadas; Etapa 10 em execução.
 
 ## Pré-requisitos e dependências
 
@@ -89,7 +89,9 @@
 
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
-- [ ] Executar suíte completa, validadores e matriz individual de aceite.
+- [x] Executar suíte completa, validadores e matriz individual de aceite.
+  - Ação: [`matriz-aceite.md`](./matriz-aceite.md) confronta individualmente os sete critérios de `spec.md` com evidências de domínio, API, frontend, wheel instalada/browser, REA e gates. Sem alterar estado global antes do encerramento.
+  - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, build realizado na suíte de browser, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). Critério 6 permanece pendente da CI remota na SHA final.
 - [ ] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
 - [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
 
