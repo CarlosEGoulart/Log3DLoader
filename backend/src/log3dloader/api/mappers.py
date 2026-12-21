@@ -44,6 +44,7 @@ from .schemas import (
     PlacementDimensionsResponse,
     PlacementRequest,
     PlacementResponse,
+    ProofResponse,
     UnloadingCompositionResponse,
     UnloadingDependencyRequest,
     UnloadingGroupResponse,
@@ -357,7 +358,7 @@ def packing_placement_to_response(
 def packing_to_response(
     composition: CompositionDraft, report: PackingResult
 ) -> PackingCompositionResponse:
-    """Serialize the deterministic solver result without claiming optimality."""
+    """Serialize the solver distribution and authoritative proof outcome."""
     base = composition_to_response(composition)
     items = {item.id: item for item in composition.cargo_items}
     return PackingCompositionResponse(
@@ -383,4 +384,9 @@ def packing_to_response(
             for unplaced in report.outside
         ],
         optimality=report.optimality,
+        proof=ProofResponse(
+            budget=report.proof.budget,
+            explored=report.proof.explored,
+            completed=report.proof.completed,
+        ),
     )

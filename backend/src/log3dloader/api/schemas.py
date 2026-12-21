@@ -208,6 +208,14 @@ class OutsidePieceResponse(ApiModel):
     code: str = Field(description="Stable diagnostic code, e.g. piece_outside_container.")
 
 
+class ProofResponse(ApiModel):
+    """Technical outcome of the deterministic exact-search attempt."""
+
+    budget: StrictInt = Field(ge=0, description="Maximum explored configurations.")
+    explored: StrictInt = Field(ge=0, description="Configurations explored by the search.")
+    completed: bool = Field(description="True only when the minimum was demonstrated.")
+
+
 class PackingCompositionResponse(CompositionResponse):
     """Deterministic packing result with an explicit optimality status."""
 
@@ -220,6 +228,7 @@ class PackingCompositionResponse(CompositionResponse):
             '"not_proven", which never promises a minimum.'
         )
     )
+    proof: ProofResponse
 
 
 class HealthResponse(ApiModel):

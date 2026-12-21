@@ -65,9 +65,9 @@
 
 ## Etapa 6 — Implementação GREEN da API
 
-- [ ] Expor schemas/rota da prova sem alterar contratos existentes.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Expor schemas/rota da prova sem alterar contratos existentes.
+  - Ação: adicionar `ProofResponse` obrigatório (`budget`, `explored`, `completed`) ao `PackingCompositionResponse` e mapear os três campos do `PackingResult.proof` na resposta da rota existente; `optimality` continua com `proven`/`not_proven`, sem novo campo de request nem rota nova. A explicação localizada e o indicador pertencem às Etapas 7–8.
+  - Verificação: os 6 RED da Etapa 5 passaram a GREEN; suíte backend 169/169 OK, Vitest 54/54 OK, browser contra wheel instalada 7/7 OK, frontend lint/type-check/build OK; `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Etapa 7 não iniciada.
 
 ## Etapa 7 — Testes RED do frontend
 
