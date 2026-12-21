@@ -77,9 +77,9 @@
 
 ## Etapa 8 — Implementação GREEN do frontend
 
-- [ ] Integrar ação de exportação ao planejador de carga com estados acessíveis.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Integrar ação de exportação ao planejador de carga com estados acessíveis.
+  - Ação: `frontend/src/api/client.ts` envia a composição manual atual à rota de exportação e aceita apenas resposta XLSX com `Content-Disposition` esperado e corpo não vazio, preservando erros estruturados da API. `frontend/src/components/ExportControl.tsx` integra o download por `Blob` e URL temporária (liberada após o clique), loading/erro/sucesso via `ApiStatus`, cancelamento e descarte de resposta obsoleta após edição; botão nativo acessível também para composição vazia. `frontend/src/App.tsx` insere a ação no painel de cargas e `frontend/src/i18n/messages.ts` inclui as quatro mensagens correspondentes em `en`/`pt-BR`. Nenhuma posição do solver entra no POST.
+  - Verificação: `npm test -- --run src/tests/ExportPlanner.test.tsx --reporter=dot`: 6/6 GREEN; suíte frontend `npm test -- --reporter=dot`: **66/66 OK**; `npm run type-check`, `npm run lint`, `npm run build` OK; suíte backend 189/189 OK, `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK. Integração em browser real e wheel instalada pertence à Etapa 9, ainda não iniciada.
 
 ## Etapa 9 — Integração e CI
 

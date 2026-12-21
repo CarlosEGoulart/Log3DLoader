@@ -136,6 +136,10 @@ export const messages = {
     packingOutside: "Pieces outside containers",
     packingOutsideReason: "Piece does not fit in any container.",
     packingError: "Could not run packing.",
+    exportXlsx: "Export xlsx",
+    exportLoading: "Exporting xlsx…",
+    exportSuccess: "load-plan.xlsx downloaded.",
+    exportError: "Could not export xlsx.",
   },
   "pt-BR": {
     appTitle: "Log3DLoader",
@@ -272,6 +276,10 @@ export const messages = {
     packingOutside: "Peças fora dos containers",
     packingOutsideReason: "A peça não cabe em nenhum container.",
     packingError: "Não foi possível executar o empacotamento.",
+    exportXlsx: "Exportar xlsx",
+    exportLoading: "Exportando xlsx…",
+    exportSuccess: "Arquivo load-plan.xlsx baixado.",
+    exportError: "Não foi possível exportar xlsx.",
   },
 } as const;
 
