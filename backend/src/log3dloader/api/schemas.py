@@ -209,12 +209,16 @@ class OutsidePieceResponse(ApiModel):
 
 
 class PackingCompositionResponse(CompositionResponse):
-    """Deterministic first-fit result; optimality is never claimed proven."""
+    """Deterministic packing result with an explicit optimality status."""
 
     containers: list[PackedContainerResponse]
     outside: list[OutsidePieceResponse]
-    optimality: Literal["not_proven"] = Field(
-        description="The minimum container count is never proven by this solver."
+    optimality: Literal["not_proven", "proven"] = Field(
+        description=(
+            '"proven" only when the exact search demonstrated the minimum '
+            "container count within its deterministic budget; otherwise "
+            '"not_proven", which never promises a minimum.'
+        )
     )
 
 

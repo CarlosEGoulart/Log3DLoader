@@ -53,9 +53,9 @@
 
 ## Etapa 4 — Implementação GREEN do domínio
 
-- [ ] Implementar busca exata determinística reutilizando o solver e a validação física da `003`.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Implementar busca exata determinística reutilizando o solver e a validação física da `003`.
+  - Ação: `packing.py` enumera posições, orientações e ordens de colocação para suportes menores, com poda segura por volume/payload e orçamento determinístico de placements; `ProofInfo` registra `budget`/`explored`/`completed`, com fallback first-fit em budget esgotado. Teste adicional confirmou RED para topo maior que os apoios e outro confirmou RED para budget inválido; ambos ficaram GREEN. A compatibilidade mínima de schema (`optimality` ampliado), tipo frontend e asserção browser foi ajustada para que o novo domínio não quebre a rota existente; objeto `proof` na API e indicador na UI permanecem nas Etapas 5–8.
+  - Verificação: suíte backend 162/162 OK; Vitest 54/54, frontend lint/type-check/build OK; browser com wheel instalada 7/7 OK (executado antes das últimas correções internas de budget/poda); `validate_specs.py` OK, governança 35/35 OK e `validate_issue_links.py` OK; diff conferido. Nenhuma etapa posterior marcada como concluída.
 
 ## Etapa 5 — Testes RED da API
 

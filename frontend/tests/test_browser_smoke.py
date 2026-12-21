@@ -326,7 +326,10 @@ class BrowserSmokeTests(unittest.TestCase):
                     payload = request.value.json()
                     self.assertEqual(1, len(payload["containers"]))
                     self.assertEqual([], payload["outside"])
-                    self.assertEqual("not_proven", payload["optimality"])
+                    # SPEC 006: two small pieces are within the exact benchmark,
+                    # so the API now proves the minimum. The panel indicator is
+                    # delivered by the frontend stages of this specification.
+                    self.assertEqual("proven", payload["optimality"])
                     self.assertEqual(0, packing.get_by_role("combobox", name="Container").count())
                     for label in ("A #1", "A #2"):
                         self.assertNotIn(

@@ -136,7 +136,7 @@ export interface OutsidePiece {
 export interface PackingResult extends ValidatedComposition {
   containers: PackedContainer[];
   outside: OutsidePiece[];
-  optimality: "not_proven";
+  optimality: "not_proven" | "proven";
 }
 
 export interface CargoEntry {

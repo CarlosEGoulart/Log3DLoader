@@ -137,6 +137,21 @@ class PackingProofTests(unittest.TestCase):
         self.assertEqual(2, len(result.containers))
         self.assertEqual((), result.outside)
 
+    def test_larger_top_can_be_placed_after_smaller_supports(self):
+        composition = draft([
+            cargo("TOP", length=100, width=100, height=50, below=True,
+                  orientations=(Orientation.STANDARD_0,)),
+            cargo("BASE", length=50, width=100, height=50, quantity=2, above=True,
+                  orientations=(Orientation.STANDARD_0,)),
+        ], container=template(length=100, width=100, height=100))
+        result = self.pack(composition)
+        self.assertEqual("proven", result.optimality)
+        self.assertEqual(1, len(result.containers))
+        self.assertEqual((), result.outside)
+        top = next(p for p in result.containers[0].placements if p.piece.cargo_item_id == "TOP")
+        self.assertEqual(50, top.z_mm)
+        self.assertEqual(2, len(top.supports))
+
     def test_proven_result_is_reproducible(self):
         composition = draft([
             cargo("A", length=100, width=100, height=100, quantity=2),
@@ -173,6 +188,12 @@ class PackingProofTests(unittest.TestCase):
         # The SPEC 005 first-fit fallback still produces a feasible result.
         self.assertEqual(1, len(result.containers))
         self.assertEqual((), result.outside)
+
+    def test_invalid_budget_is_rejected_in_the_domain(self):
+        for invalid in (-1, True, 1.5, "1"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(DomainValidationError):
+                    self.pack(draft([cargo("A")]), proof_budget=invalid)
 
     def test_explored_never_exceeds_the_budget(self):
         for composition in (
