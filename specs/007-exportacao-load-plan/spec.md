@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
-- **Estado:** Em refinamento; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada não iniciada.
+- **Estado:** Em refinamento; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas com decisões registradas; aprovação explícita do plano pendente.
 
 ## Objetivo
 
@@ -58,16 +58,21 @@ Exportar o plano atual como arquivo `load-plan.xlsx` determinístico e genérico
 
 ## Regras confirmadas
 
-_(a confirmar na entrevista guiada; nada foi fechado ainda)_
+1. **Biblioteca XLSX (rodada 1):** `openpyxl` com metadados fixos (autor, created/modified e timestamps do container ZIP determinísticos), garantindo workbook byte a byte reprodutível.
+2. **Reprodutibilidade (rodada 1):** critério **byte a byte** — a mesma composição normalizada produz arquivo com hash idêntico; teste fixa SHA-256 estável.
+3. **Conteúdo do export (rodada 1):** apenas a composição manual (container template + itens/quantidades/orientações/`Loading Order`); posições do solver (005/006) ficam fora do workbook.
+4. **Layout canônico (rodada 2):** uma única aba `Cargo` em inglês com as **15 colunas de carga** aprovadas: `Item ID`, `Description`, `Length`, `Width`, `Height`, `Weight`, `Quantity`, `Total Weight`, `Loading Order`, `Allow Items Above`, `Allow Items Below`, `Orientation` (um dos seis valores L/W/H por eixo), `Container Length`, `Container Width`, `Container Height`; o `Max Payload` integra o bloco de cabeçalho do container (não conta como coluna de carga). As seis orientações são os valores permitidos da coluna `Orientation`; os dois controles de empilhamento são `Allow Items Above`/`Allow Items Below`.
+5. **Rota de exportação (rodada 2):** `POST /api/v1/compositions/export` recebendo a mesma composição do pack e devolvendo o workbook como anexo binário com `Content-Disposition`; erros de shape em `422` estruturado.
+6. **Composição vazia (rodada 2):** a API devolve workbook válido apenas com cabeçalhos e zero linhas de carga, coerente com o comportamento da `005`; nenhum erro.
 
 ## Perguntas em aberto
 
-- A entrevista guiada ainda não foi conduzida; decisões de escopo ficam registradas aqui antes da implementação.
+_(nenhuma; decisões das rodadas 1 e 2 registradas acima; aguardando aprovação explícita do plano)_
 
 ## Critérios de aceite
 
 - [ ] O arquivo exportado mantém o nome genérico `load-plan.xlsx` e estrutura PDA1006-like com nomes e semântica de colunas em inglês, incluindo 15 colunas de carga, seis orientações, dois controles de empilhamento e `Loading Order`.
-- [ ] A exportação é determinística: a mesma composição normalizada produz o mesmo workbook, com testes de reprodutibilidade.
+- [ ] A exportação é determinística **byte a byte**: a mesma composição normalizada produz workbook com hash idêntico, com testes de reprodutibilidade fixando SHA-256 estável.
 - [ ] Nenhum dado operacional específico (Millpar, PDA1006, diretórios, margens) aparece no workbook nem no núcleo.
 - [ ] A API documenta a rota de exportação em OpenAPI com `422` estruturado para composição inválida, sem quebrar contratos das specs `002`–`006`.
 - [ ] O frontend oferece a ação de download com feedback de sucesso/erro, bilíngue `en`/`pt-BR` e acessível em teclado e viewport móvel.

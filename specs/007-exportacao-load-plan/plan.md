@@ -16,7 +16,7 @@
 
 1. Converter cada critério aprovado em testes de domínio, API e UI; capturar falhas RED causadas por comportamento ausente, sem confundir falha ambiental.
 2. Implementar o mínimo para GREEN, refatorar e executar suites completas, incluindo regressão da `002`–`006`.
-3. Usar fixtures determinísticas: composição vazia, peça única, várias cargas com quantidades expandidas, grupo de parada (`Loading Order`), peça oversize/payload fora (exportada com status explícito, sem rejeitar silenciosamente), composição inválida (`422`), reprodutibilidade byte a byte da mesma composição e permutação da entrada.
+3. Usar fixtures determinísticas: composição vazia (workbook só com cabeçalhos), peça única, várias cargas com quantidades expandidas, grupo de parada (`Loading Order`), composição inválida (`422`), reprodutibilidade **byte a byte** da mesma composição normalizada (SHA-256 estável, metadados e timestamps do ZIP fixos) e permutação da entrada.
 4. Testar contrato OpenAPI da exportação (binário, headers, `422`), regressão dos contratos da `002`–`006`; browser móvel/desktop com backend real e wheel instalada baixando o arquivo e validando conteúdo determinístico; CI com backend, frontend, integração e governança.
 5. Antes do aceite executar lint, type-check, build, npm audit, validadores local/remoto, governança, `git diff --check`, `git fsck` e matriz individual de critérios.
 
@@ -33,8 +33,8 @@
   - Ação: criar `feat/007-exportacao-load-plan-xlsx` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada pelo `create_spec_issue.py` antes da materialização destes documentos (a resposta `{"number": 15}` antecede a escrita de `spec.md`/`plan.md`); branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1`. Validação local/remoto é registrada na terceira tarefa desta etapa.
 - [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+  - Ação: rodada 1 registrada: `openpyxl` com metadados fixos; reprodutibilidade byte a byte (hash estável); export apenas da composição manual, sem posições do solver. Rodada 2 registrada: aba única `Cargo` com 15 colunas de carga aprovadas (`Max Payload` no cabeçalho do container); rota `POST /api/v1/compositions/export` com anexo binário; composição vazia devolve workbook só com cabeçalhos.
+  - Verificação: decisões registradas em `spec.md` (Regras confirmadas 1–6); aprovação explícita do plano ainda pendente.
 - [ ] Validar e publicar documentação de refinamento.
   - Ação: conferir identidade de issue em spec/plano/índice/roadmap e executar validadores; commit e push apenas na branch.
   - Verificação: a registrar.
