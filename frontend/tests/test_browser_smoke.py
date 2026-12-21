@@ -322,14 +322,11 @@ class BrowserSmokeTests(unittest.TestCase):
                         packing.get_by_role("button", name="Run packing").click()
                     self.assertEqual(200, request.value.status)
                     packing.get_by_text("Packing complete.").wait_for()
-                    self.assertIn("Optimality not proven.", packing.inner_text())
                     payload = request.value.json()
                     self.assertEqual(1, len(payload["containers"]))
                     self.assertEqual([], payload["outside"])
-                    # SPEC 006: two small pieces are within the exact benchmark,
-                    # so the API now proves the minimum. The panel indicator is
-                    # delivered by the frontend stages of this specification.
                     self.assertEqual("proven", payload["optimality"])
+                    self.assertIn("Minimum container count proven.", packing.inner_text())
                     self.assertEqual(0, packing.get_by_role("combobox", name="Container").count())
                     for label in ("A #1", "A #2"):
                         self.assertNotIn(
@@ -382,7 +379,8 @@ class BrowserSmokeTests(unittest.TestCase):
                          for placed in container["placements"]},
                     )
 
-                    # The localized panel keeps technical codes and the unproven status.
+                    # The localized panel follows the API verdict, without
+                    # presuming that this larger search always finishes.
                     page.get_by_label("Language").select_option("pt-BR")
                     translated = page.get_by_role("region", name="Empacotamento")
                     translated.get_by_role("button", name="Executar empacotamento").wait_for()
@@ -390,7 +388,12 @@ class BrowserSmokeTests(unittest.TestCase):
                         translated.get_by_role("button", name="Executar empacotamento").click()
                     self.assertEqual(200, request.value.status)
                     translated.get_by_text("Empacotamento concluído.").wait_for()
-                    self.assertIn("Optimalidade não provada.", translated.inner_text())
+                    translated_status = (
+                        "Número mínimo de containers comprovado."
+                        if request.value.json()["optimality"] == "proven"
+                        else "Optimalidade não provada."
+                    )
+                    self.assertIn(translated_status, translated.inner_text())
                     outside_pt = translated.get_by_role("list", name="Peças fora dos containers")
                     self.assertIn("piece_outside_container", outside_pt.inner_text())
                     self.assertLessEqual(

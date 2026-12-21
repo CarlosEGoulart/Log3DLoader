@@ -32,6 +32,7 @@ const packedOne = {
     placements: [placement("A", 1, 0), placement("A", 2, 1000)],
   }],
   outside: [], optimality: "not_proven",
+  proof: { budget: 200000, explored: 0, completed: false },
 };
 const packedTwo = {
   ...packedOne,

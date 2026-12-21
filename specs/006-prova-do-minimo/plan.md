@@ -77,9 +77,9 @@
 
 ## Etapa 8 — Implementação GREEN do frontend
 
-- [ ] Integrar indicador de prova, budget e explicação do limite ao painel de empacotamento.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Integrar indicador de prova, budget e explicação do limite ao painel de empacotamento.
+  - Ação: tipar `PackingProof` no cliente; exibir status anunciado de `proven`/`not_proven`, contagem/budget da API e explicações localizadas para prova concluída, limite esgotado, prova não tentada e busca incompleta; substituir descrição contraditória e destacar o indicador com estilo responsivo. Atualizar fixture da `005` para o contrato obrigatório e alinhar asserção do browser ao status autoritativo da API. Sem novo cálculo de optimalidade no frontend.
+  - Verificação: os 6 RED da Etapa 7 ficaram GREEN; Vitest 60/60, backend 169/169, browser com wheel instalada 7/7, frontend lint/type-check/build e `validate_specs.py`, governança 35/35 e `validate_issue_links.py` OK. A Etapa 9 de novos cenários de integração e CI permanece aberta.
 
 ## Etapa 9 — Integração e CI
 

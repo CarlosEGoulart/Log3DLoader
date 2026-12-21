@@ -118,6 +118,15 @@ export function PackingWorkspace({ container, entries, revision, onPacked }: Pro
   }
 
   const active = report?.containers.find((packed) => packed.index === selected) ?? null;
+  const proofExplanation = report && (
+    report.optimality === "proven"
+      ? t.packingProofCompleted
+      : report.proof.explored === 0
+        ? t.packingProofNotAttempted
+        : report.proof.explored >= report.proof.budget
+          ? t.packingProofExhausted
+          : t.packingProofIncomplete
+  );
 
   return (
     <section className="packing-workspace" aria-labelledby="packing-title">
@@ -131,7 +140,15 @@ export function PackingWorkspace({ container, entries, revision, onPacked }: Pro
         {loading && <p role="status">{t.packingLoading}</p>}
         {report && <div>
           <p role="status">{t.packingComplete}</p>
-          <p>{t.packingOptimalityNotProven}</p>
+          <div className={`packing-proof packing-proof--${report.optimality}`}>
+            <p role="status">
+              {report.optimality === "proven"
+                ? t.packingOptimalityProven
+                : t.packingOptimalityNotProven}
+            </p>
+            <p>{t.packingProofSearch}{report.proof.explored}{t.packingProofOf}{report.proof.budget}{t.packingProofExplored}</p>
+            <p>{proofExplanation}</p>
+          </div>
           {report.containers.length > 1 && (
             <label>{t.packingContainer}
               <select
