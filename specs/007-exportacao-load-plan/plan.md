@@ -59,9 +59,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Testar rota de exportação, OpenAPI, workbook binário, `422` estruturado e regressão das rotas anteriores.
-  - Ação: a registrar.
-  - Verificação: a registrar.
+- [x] Testar rota de exportação, OpenAPI, workbook binário, `422` estruturado e regressão das rotas anteriores.
+  - Ação: `backend/tests/api/test_export.py` adiciona nove cenários HTTP: anexo XLSX real com `Content-Type` e `Content-Disposition` genéricos; aba `Cargo` com 15 colunas em inglês e cabeçalho do container; unidades exatas convertidas e linhas manuais com `Loading Order`, orientação e controles de empilhamento; workbook vazio com cabeçalhos; hash idêntico para duas chamadas separadas por >1 s; erros `422` estruturados para shape e milímetro fracionário, sem anexo; contrato OpenAPI binário com `CompositionRequest` e `ApiErrorResponse`; regressão das rotas de validação e pack da `002`–`006`.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest backend.tests.api.test_export -v`: 8 RED causados exclusivamente pela rota ausente (`POST /api/v1/compositions/export` recebe `405 Method Not Allowed` devido ao mount da SPA, e `KeyError` do caminho no OpenAPI) e 1 teste de regressão verde. Suíte backend completa: 189 testes, 181 verdes (180 anteriores + regressão) e os mesmos 8 RED, sem falha ambiental. Etapa 6 (GREEN) não iniciada.
 
 ## Etapa 6 — Implementação GREEN da API
 
