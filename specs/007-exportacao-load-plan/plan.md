@@ -4,13 +4,13 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Em refinamento; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas; aprovação explícita do plano pendente.
+- **Estado:** Aprovada; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapa 1 verificada; Etapa 2 não iniciada.
 
 ## Pré-requisitos e dependências
 
 - `002`–`006` validadas, PRs mergeadas e issues fechadas; `main` limpa em `13a20f1`.
 - Branch `feat/007-exportacao-load-plan-xlsx` criada da `main`; issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada antes destes documentos.
-- As duas rodadas da entrevista guiada estão registradas; a aprovação explícita do plano ainda não foi concedida. Nenhuma etapa de implementação foi iniciada.
+- As duas rodadas da entrevista guiada estão registradas e o usuário aprovou explicitamente o plano em resposta à pergunta “Você aprova explicitamente o plano da SPEC 007 em `specs/007-exportacao-load-plan/plan.md` [...] para concluir a Etapa 1 e autorizar a execução da Etapa 2?” Nenhuma etapa de implementação foi iniciada.
 
 ## Estratégia de testes
 
@@ -32,12 +32,12 @@
 - [x] Criar branch e issue canônica #15 antes dos documentos.
   - Ação: criar `feat/007-exportacao-load-plan-xlsx` da `main` e materializar a issue com objetivo, escopo, limites, frontend e critérios reais.
   - Verificação: issue [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) criada pelo `create_spec_issue.py` antes da materialização destes documentos (a resposta `{"number": 15}` antecede a escrita de `spec.md`/`plan.md`); branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1`. Validação local/remoto é registrada na terceira tarefa desta etapa.
-- [ ] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
+- [x] Conduzir entrevista guiada e obter aprovação explícita do plano materializado.
   - Ação: rodada 1 registrada: `openpyxl` com metadados fixos; reprodutibilidade byte a byte (hash estável); export apenas da composição manual, sem posições do solver. Rodada 2 registrada: aba única `Cargo` com 15 colunas de carga aprovadas (`Max Payload` no cabeçalho do container); rota `POST /api/v1/compositions/export` com anexo binário; composição vazia devolve workbook só com cabeçalhos.
-  - Verificação: decisões registradas em `spec.md` (Regras confirmadas 1–6); aprovação explícita do plano ainda pendente.
+  - Verificação: decisões registradas em `spec.md` (Regras confirmadas 1–6); após a publicação documental de `e73d1b2`, o usuário selecionou **“Aprovo o plano”** na pergunta explícita sobre `specs/007-exportacao-load-plan/plan.md`, autorizando concluir a Etapa 1 e iniciar a Etapa 2. A autorização da Etapa 2 não a marca como executada.
 - [x] Validar e publicar documentação de refinamento, mantendo pendente a aprovação do plano.
   - Ação: conferir identidade da issue #15 em `spec.md`, `plan.md`, `specs/README.md` e `docs/specs.md`; registrar as decisões das duas rodadas, corrigir referências de estado e preservar `Em refinamento` até a aprovação explícita. Publicar apenas na branch da SPEC 007, sem iniciar a Etapa 2.
-  - Verificação: `git merge-base main HEAD` = `13a20f170bd05efceb1f5ce76db361d10b846cc7`; branch remota publicada (inicialmente `3e6cd0c`); `validate_specs.py` OK, `validate_issue_links.py` OK para a issue canônica #15, 35 testes de governança OK e `git diff --check` OK. O checklist da aprovação do plano permanece aberto; a documentação final deste registro será publicada em commit da Etapa 1.
+  - Verificação: `git merge-base main HEAD` = `13a20f170bd05efceb1f5ce76db361d10b846cc7`; branch remota publicada em `e73d1b21d606e9f2ca5646fb40cba081f0d51374`; `validate_specs.py` OK, `validate_issue_links.py` OK para a issue canônica #15, 35 testes de governança OK e `git diff --check` OK. A aprovação explícita posterior é registrada nesta atualização documental, ainda na Etapa 1.
 
 ## Etapa 2 — Investigação REA focalizada
 

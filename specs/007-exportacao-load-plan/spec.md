@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
-- **Estado:** Em refinamento; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas com decisões registradas; aprovação explícita do plano pendente.
+- **Estado:** Aprovada; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente pelo usuário. Etapa 1 verificada; Etapa 2 não iniciada.
 
 ## Objetivo
 
@@ -67,7 +67,7 @@ Exportar o plano atual como arquivo `load-plan.xlsx` determinístico e genérico
 
 ## Perguntas em aberto
 
-_(nenhuma; decisões das rodadas 1 e 2 registradas acima; aguardando aprovação explícita do plano)_
+_(nenhuma; decisões das rodadas 1 e 2 registradas acima e plano aprovado explicitamente)_
 
 ## Critérios de aceite
 
