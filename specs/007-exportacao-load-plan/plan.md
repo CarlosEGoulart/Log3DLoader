@@ -4,7 +4,7 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Aprovada; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapa 1 verificada; Etapa 2 não iniciada.
+- **Estado:** Em implementação; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões das duas rodadas de entrevista registradas e plano aprovado explicitamente pelo usuário. Etapas 1–2 verificadas; Etapa 3 não iniciada.
 
 ## Pré-requisitos e dependências
 
@@ -41,9 +41,9 @@
 
 ## Etapa 2 — Investigação REA focalizada
 
-- [ ] Observar fluxos de download/export e semântica de colunas do oracle, se acessível.
-  - Ação: carregar skill REA; definir cenários (export/download do oracle, estrutura de colunas e abas documentadas), registrar Evidence IDs sem dados operacionais.
-  - Verificação: a registrar.
+- [x] Observar fluxos de download/export e semântica de colunas do oracle, se acessível.
+  - Ação: skill REA carregada; cenário focal na documentação pública renderizada `https://cargoloader.pl/developers` via browser isolado + CDP loopback, sem login nem chamada autenticada; filtros focais por export/download, campos de item, redirect/orientação e endpoints.
+  - Verificação: `evidencia-rea-etapa-2.md` registra observado/inferido/desconhecido com os IDs `ev_ae7b79268ac9f4d2d4694fca6582c46c4efa3b208e231ddc7375560ae812771e`, `ev_b779549921c2bc319ff3e3985d2e6bb1ff2986a4295ec489127dc92ff391f1ff`, `ev_131e06188c3702face450c34f3ddfe0ac93f42ef6f6af5b604cc0327763ffe99`, `ev_759958eefd46e29917056fc8b61b53a88c5a53dde8b3b7404c23f17ad6a1f127` e `ev_00002154a59853f84cf9448778c3deb046c524470e490b8d98fa56a9dcbdd6c3`. Observado: downloads documentados são .md da documentação e JPG de visualização; `/api/embed` usa 307; campos de item JSON (`stop_group`, `lifo_enabled`, `max_payload`) sem workbook nem coluna de orientação. Busca negativa de XLSX é delimitada à amostra capturada; limitações de captura (`policy_filtered`, attach posterior à carga) preservadas. Etapa 3 não iniciada.
 
 ## Etapa 3 — Testes RED do domínio de exportação
 

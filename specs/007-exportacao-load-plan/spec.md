@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
-- **Estado:** Aprovada; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente pelo usuário. Etapa 1 verificada; Etapa 2 não iniciada.
+- **Estado:** Em implementação; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente pelo usuário. Etapas 1–2 verificadas; Etapa 3 não iniciada.
 
 ## Objetivo
 
