@@ -1,0 +1,141 @@
+# Plano de execução — 008
+
+## Rastreabilidade
+
+- **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
+- **Especificação:** `specs/008-importacao-load-plan/spec.md`
+- **Estado:** Em refinamento; branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. A entrevista definiu preview, aplicação e política geral de limites; aprovação explícita do plano e decisão de round-trip ainda pendentes.
+
+## Pré-requisitos e dependências
+
+- `002` e `007` validadas e mergeadas; issue #18 criada antes dos documentos. Nenhuma outra spec em implementação.
+- Completar a decisão sobre orientações não representadas no XLSX e obter aprovação explícita do plano materializado antes de testes/implementação.
+
+## Estratégia de testes
+
+1. Converter cada critério em testes RED do domínio, API e frontend, provar falha pelo comportamento ausente, implementar o mínimo para GREEN e refatorar.
+2. Cobrir XLSX exportado pela 007 com zero/uma/múltiplas linhas, unidades exatas, Loading Order, controles de empilhamento, cabeçalhos/células alterados, múltiplos erros acumulados, duplicatas, quantidades/totais inconsistentes, arquivo truncado, arquivo grande e ZIP expandido.
+3. Fixar nos testes a decisão aprovada sobre orientação e round-trip; não alegar recuperação de dados que o XLSX não codifica.
+4. Testar OpenAPI e códigos HTTP, uploads multipart reais, preservação do rascunho até aplicar, erros e resposta obsoleta, i18n/teclado/375px e 1280px em browser contra wheel instalada.
+5. Rodar suíte completa backend/frontend, regressão 002–007, lint, type-check, build, audit, validadores e CI; evidenciar cada critério na matriz de aceite antes do merge.
+
+## Estratégia de commits
+
+- Uma etapa concluída por commit atômico `[SPEC 008][Etapa N] descrição` com escopo explícito; etapas RED e GREEN em commits separados.
+- Usar `git add --` com caminhos específicos, nunca `git add -A`; conferir `git diff --cached --check` e `git diff --cached --stat`. Marcar o checklist somente após a verificação de cada tarefa, registrando a evidência no mesmo commit.
+- Não mesclar antes de **toda** implementação, documentação, aceite, validadores e CI da SHA final estarem concluídos na mesma PR com `Closes #18`. Preparar a documentação de encerramento e todos os checkboxes verificáveis antes do merge; confirmar issue fechada e `main` limpa após o merge, sem presumir o resultado.
+
+## Etapa 1 — Refinamento, issue, branch e plano
+
+- [x] Registrar criação da issue e branch e validar rastreabilidade.
+  - Ação: issue #18 com escopo real, branch `feat/008-importacao-load-plan-xlsx`, documentos da 008 e índice/roadmap sincronizados.
+  - Verificação: `create_spec_issue.py` retornou `{"number": 18, "url": "https://github.com/CarlosEGoulart/Log3DLoader/issues/18"}` antes da criação destes arquivos; `git status --short --branch` confirmou a branch da 008 sem mudanças preexistentes; `validate_specs.py` e `validate_issue_links.py` passaram, assim como os 35 testes de governança. `spec.md`, `plan.md`, índice e roadmap contêm a mesma issue. A aprovação da próxima tarefa continua pendente.
+- [ ] Resolver a perda de orientações no formato 007 e obter aprovação explícita deste plano.
+  - Ação: registrar a decisão do usuário em `spec.md`, atualizar critérios e limites e solicitar aprovação do plano materializado.
+  - Verificação: resposta explícita de aprovação vinculada ao plano revisado; até lá, não iniciar Etapa 2.
+
+## Etapa 2 — Evidência REA focal
+
+- [ ] Investigar upload, preview e erros de oracle acessível, delimitando evidência.
+  - Ação: registrar alvo, cenários, Evidence IDs, observado/inferido/desconhecido e lacunas; não reutilizar regras de cliente.
+  - Verificação: documento de evidência revisado com cobertura e limitações; se inacessível, registrar impossibilidade sem inventar observação.
+
+## Etapa 3 — Testes RED do domínio
+
+- [ ] Escrever testes para parsing, round-trip aprovado, validação de células e limites.
+  - Ação: adicionar fixtures da 007 e casos inválidos, múltiplos diagnósticos, ZIP/tamanho/linhas e composição vazia.
+  - Verificação: testes falham pela ausência do importador, regressões existentes passam.
+
+## Etapa 4 — Domínio GREEN
+
+- [ ] Implementar importador XLSX seguro e normalização para composição manual.
+  - Ação: validar estrutura e células, acumular diagnósticos e limitar recursos; reutilizar contratos da 002 e constantes da 007.
+  - Verificação: testes da Etapa 3 verdes e suíte backend completa sem regressão.
+
+## Etapa 5 — Testes RED da API
+
+- [ ] Cobrir multipart, OpenAPI, preview, erros estruturados e limites.
+  - Ação: adicionar testes HTTP para XLSX válido/vazio/inválido, tamanho e regressões.
+  - Verificação: falha apenas por endpoint/contrato ausente, sem falha ambiental.
+
+## Etapa 6 — API GREEN
+
+- [ ] Expor preview versionado sem persistir ou aplicar no servidor.
+  - Ação: endpoint multipart com respostas tipadas, mapeamento de diagnósticos e OpenAPI.
+  - Verificação: novos testes HTTP verdes e suíte backend completa.
+
+## Etapa 7 — Testes RED do frontend
+
+- [ ] Cobrir seleção, preview, aplicar, erro, cancelamento e i18n.
+  - Ação: testes de componentes contra API simulada, incluindo edição entre upload e aplicação.
+  - Verificação: falhas esperadas pela ausência do fluxo; regressões frontend verdes.
+
+## Etapa 8 — Frontend GREEN
+
+- [ ] Integrar upload/preview e ação explícita ao editor existente.
+  - Ação: cliente multipart, preview acessível, mensagens `en`/`pt-BR`, cancelamento e aplicação atômica de container/cargas.
+  - Verificação: testes novos e suíte Vitest verdes; lint, type-check e build.
+
+## Etapa 9 — Integração real e CI
+
+- [ ] Exercitar importação ponta a ponta em browser com wheel instalada e atualizar CI.
+  - Ação: testar exportar/importar/aplicar, arquivo inválido e manutenção do rascunho em móvel/desktop; acrescentar novos testes aos jobs de backend/frontend/integração.
+  - Verificação: browser real, suíte completa, audit e checks locais verdes; CI remota só será marcada após PR e SHA final.
+
+## Etapa 10 — Encerramento **antes** do merge
+
+- [ ] Verificar individualmente critérios, completar matriz e documentação final.
+  - Ação: mapear cada critério de `spec.md` a testes e evidência; atualizar índice e roadmap só após verificação, preparar todos os registros de encerramento que possam anteceder o merge.
+  - Verificação: suíte completa, governança local/remota, lint, type-check, build, audit e `git diff --check`; nenhum checklist técnico/documental pendente.
+- [ ] Abrir PR com `Closes #18` e confirmar os quatro jobs na SHA documental final.
+  - Ação: revisar diff e índice, publicar PR da mesma branch após implementação/documentação concluídas.
+  - Verificação: CI `validate`, `backend`, `frontend`, `integration` concluída com sucesso na SHA da PR antes de mesclar.
+- [ ] Mesclar **somente** após implementação e documentação completas e confirmar encerramento.
+  - Ação: merge com commits por etapa preservados; confirmar issue #18 fechada, fazer checkout/pull de `main` e não criar branch ou issue de correção documental.
+  - Verificação: PR mergeada e issue fechada na API GitHub, `main` sincronizada/limpa e validadores novamente OK.
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+No planejador existente, selecionar `load-plan.xlsx`, aguardar preview de container e cargas, revisar e acionar **Aplicar** para substituir o rascunho inteiro. O formulário manual continua utilizável; sem nova tela obrigatória.
+
+### Telas e componentes
+
+Planejador existente com campo de arquivo, painel de preview de container/cargas, lista de diagnósticos e botão **Aplicar**; nenhuma tela nova.
+
+### Estados de loading, vazio, sucesso e erro
+
+Vazio (nenhum arquivo), loading (upload/validação), sucesso (preview com aplicação disponível), erro (diagnósticos, sem aplicação) e arquivo/resposta obsoletos (descartados). Composição vazia importada é preview válido com zero cargas.
+
+### Contrato com a API
+
+Enviar arquivo por `multipart/form-data` ao endpoint versionado de preview; consumir composição normalizada (container e cargas) ou lista de diagnósticos com aba, célula e causa. O cliente descarta respostas de uploads antigos; nenhuma aplicação/persistência no backend e atualização do editor somente após ação explícita.
+
+### Internationalização
+
+Textos `en`/`pt-BR` com paridade; nomes da aba e das colunas permanecem em inglês.
+
+### Acessibilidade e responsividade
+
+Campo de arquivo rotulado, erros associados e anunciados, foco e botões nativos navegáveis por teclado; preview legível sem overflow horizontal em 375px e desktop 1280px.
+
+### Testes frontend
+
+Vitest para seleção, estados, erros, preview/aplicar e resposta obsoleta; browser com API real e wheel instalada, dois idiomas e viewports.
+
+### Type-check, lint e build
+
+`npm test`, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` e quatro jobs CI.
+
+### Critérios de aceite visuais e funcionais
+
+Container e cargas são visíveis antes de confirmar; nenhum erro altera o rascunho, e aplicar um preview válido substitui os dados de forma atômica, com confirmação acessível.
+
+## Componentes e arquivos esperados
+
+- `backend/src/log3dloader/domain/`: importador XLSX com limites e diagnósticos; `backend/src/log3dloader/api/`: endpoint multipart e schemas OpenAPI.
+- `backend/tests/unit/domain/`, `backend/tests/api/`: round-trip aprovado, estrutura, segurança e regressões.
+- `frontend/src/`: cliente, componente de importação, integração no editor, i18n; `frontend/src/tests/` e `frontend/tests/`: testes de componente e browser/wheel.
+- `.github/workflows/spec-governance.yml`: novos testes explícitos e manutenção dos quatro jobs.
+- `specs/008-importacao-load-plan/`: spec, plano, matriz de aceite e evidência REA.

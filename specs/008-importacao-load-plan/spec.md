@@ -1,0 +1,79 @@
+# Especificação 008 — Importação de load-plan.xlsx
+
+## Rastreabilidade
+
+- **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
+- **Estado:** Em refinamento; issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. Implementação depende da aprovação explícita deste plano.
+
+## Objetivo
+
+Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a estrutura e as células antes de oferecer preview do container e das cargas; somente a confirmação explícita substitui o rascunho do editor.
+
+## Contexto e dependências
+
+- `002-editor-cargas-containers` (**Validada**, issue #3): contrato de composição manual, conversão exata de unidades, validação de itens e limite de 1.000 tipos.
+- `007-exportacao-load-plan` (**Validada**, issue #15): aba única `Cargo`, cabeçalho do container, 15 colunas em inglês e exportador determinístico.
+- `docs/specs.md`: upload, preview e mensagens de erro constituem o foco REA obrigatório. Evidências externas não determinam o contrato próprio do XLSX.
+
+## Escopo da vertical slice
+
+### Domínio
+
+- Ler somente workbooks XLSX compatíveis com a estrutura emitida pela 007; verificar aba, cabeçalhos, tipos, grandezas inteiras em milímetros/gramas, referências obrigatórias e limites de composição.
+- Validar todas as linhas e acumular diagnósticos por aba, célula e causa; evitar aplicar parcialmente um arquivo com erros. Proteger o processamento contra ZIP inválido, arquivo excessivo e expansão desproporcional.
+- Produzir o mesmo modelo de composição manual da 002, sem placements do solver nem regras específicas de cliente.
+
+### API
+
+- Endpoint versionado de upload para preview, com `multipart/form-data`, resposta estruturada da composição normalizada quando válida e diagnóstico estruturado quando inválida; OpenAPI descreve corpo, limites e respostas.
+- Limites explícitos propostos: arquivo até 5 MiB, até 1.000 linhas de carga (limite da `CompositionRequest`) e limite conservador de descompactação do XLSX; erros de tamanho distintos de erros por célula.
+- O servidor não persiste nem altera o rascunho: aplicar é ação local explícita no frontend após preview válido; a API existente de validação continua disponível.
+
+### Frontend
+
+- Selecionar arquivo, enviar à API, mostrar container e cargas do preview, erros localizados por aba/célula e botão **Aplicar** somente para preview válido.
+- Preservar o rascunho atual ao escolher arquivo, enquanto o upload está em andamento e em caso de erro; aplicar substitui container e cargas juntos. Mudança de arquivo/edição invalida preview anterior.
+- Estados vazio, carregando, sucesso e erro, i18n `en`/`pt-BR`, operação por teclado e viewport móvel; formulário manual permanece opção.
+
+### Evidência e testes
+
+- Investigar com REA o fluxo de upload/preview/erros de um oracle acessível, documentando observado, inferido, desconhecido, Evidence IDs e limites; não afirmar execução observada a partir de análise estática.
+- TDD no domínio, API, frontend e browser com API real/wheel instalada; regressões 002–007, CI backend/frontend/integração/governança, lint, type-check, build e audit.
+
+## Fora de escopo
+
+- OCR, IA, smart paste, importação de formatos de terceiros, integração Pier2Pier ou regras operacionais da Millpar.
+- Persistência (`009`), placements e edição 3D (`010`/`011`), PDF (`012`) e alteração de integrações externas.
+
+## Entradas e saídas
+
+- **Entrada:** arquivo XLSX selecionado localmente, com o layout exportado pela 007; nenhum dado operacional externo.
+- **Saída válida:** preview de composição normalizada com container, cargas e totais; aplicação explícita no editor.
+- **Saída inválida:** conjunto de diagnósticos estruturados com `sheet`, `cell`, `code` e `reason` quando localizáveis, mais erros globais identificáveis para ZIP/tamanho/estrutura; sem preview aplicável.
+
+## Regras confirmadas na entrevista
+
+1. Limites explícitos de tamanho e linhas; arquivos excessivos são rejeitados e erros estruturais/celulares são reportados com contexto.
+2. Preview mostra **container e cargas**, não apenas cargas.
+3. Importar não substitui automaticamente o rascunho; somente a ação **Aplicar** substitui container e itens juntos.
+
+## Propostas técnicas e decisão pendente
+
+- Reutilizar os limites e normalização do contrato da 002 e validar o conteúdo via `openpyxl` sem executar macros/links externos; testar arquivos maliciosos e limite de descompressão antes do parsing.
+- O exportador 007 grava apenas a primeira orientação permitida em `Orientation` (`next(...)` em `domain/export.py`) e não grava a lista completa. Portanto, **não é possível** reconstruir sem perda uma composição original que permita múltiplas orientações a partir do XLSX atual. É necessário decidir se o aceite exige preservar somente os dados representáveis no formato atual, ou evoluir o formato/exportador para registrar todas as orientações e preservar o round-trip completo.
+- O limite de 5 MiB e o teto de descompactação são propostas para aprovação; serão ajustados e fixados nos testes antes da implementação.
+
+## Perguntas em aberto
+
+- Qual semântica de round-trip aprovar para itens com múltiplas orientações permitidas: subconjunto representável ou evolução do formato da 007?
+- Confirmar limite proposto de 5 MiB e teto de descompactação no plano aprovado.
+
+## Critérios de aceite
+
+- [ ] O endpoint importa workbooks válidos da 007, inclusive composição vazia, preservando os campos representáveis e a ordem das linhas; o contrato de round-trip sobre múltiplas orientações é decidido explicitamente antes dos testes.
+- [ ] Estrutura, cabeçalho, células, tipos, domínio, referências e totais inconsistentes geram todos os diagnósticos recuperáveis com aba/célula/código/causa; arquivos inválidos não geram preview aplicável.
+- [ ] Limites de upload, linhas e descompactação são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
+- [ ] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
+- [ ] O frontend exibe preview de container e cargas e só substitui o rascunho na ação explícita; erros e respostas obsoletas não substituem dados.
+- [ ] Interface `en`/`pt-BR` acessível por teclado e responsiva; testes backend, frontend e browser/wheel, lint, type-check, build, audit, validadores e quatro jobs de CI passam.
+- [ ] A investigação REA requerida identifica observado/inferido/desconhecido, Evidence IDs e cobertura limitada sem atribuir ao oracle o formato próprio da 007.
