@@ -4,18 +4,18 @@
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
 - **Especificação:** `specs/008-importacao-load-plan/spec.md`
-- **Estado:** Em refinamento; branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. A entrevista definiu preview, aplicação e política geral de limites; aprovação explícita do plano e decisão de round-trip ainda pendentes.
+- **Estado:** Em refinamento; branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. A entrevista definiu preview e aplicação; o limite de upload de 5 MiB e a evolução do formato para preservar todas as orientações foram confirmados. Aprovação explícita deste plano revisado ainda pendente.
 
 ## Pré-requisitos e dependências
 
 - `002` e `007` validadas e mergeadas; issue #18 criada antes dos documentos. Nenhuma outra spec em implementação.
-- Completar a decisão sobre orientações não representadas no XLSX e obter aprovação explícita do plano materializado antes de testes/implementação.
+- Registrar evolução da coluna `Orientation` para preservar a lista inteira em ordem canônica (arquivos antigos com orientação única continuam válidos), e obter aprovação explícita deste plano antes de testes/implementação. Limite de upload confirmado: 5 MiB (5.242.880 bytes); teto proposto de descompactação: 50 MiB.
 
 ## Estratégia de testes
 
 1. Converter cada critério em testes RED do domínio, API e frontend, provar falha pelo comportamento ausente, implementar o mínimo para GREEN e refatorar.
 2. Cobrir XLSX exportado pela 007 com zero/uma/múltiplas linhas, unidades exatas, Loading Order, controles de empilhamento, cabeçalhos/células alterados, múltiplos erros acumulados, duplicatas, quantidades/totais inconsistentes, arquivo truncado, arquivo grande e ZIP expandido.
-3. Fixar nos testes a decisão aprovada sobre orientação e round-trip; não alegar recuperação de dados que o XLSX não codifica.
+3. Testar round-trip completo das orientações ao evoluir o exportador da 007 com múltiplos valores na mesma célula, preservando as 15 colunas, e importação de workbooks anteriores com uma orientação. Verificar determinismo da exportação após a mudança.
 4. Testar OpenAPI e códigos HTTP, uploads multipart reais, preservação do rascunho até aplicar, erros e resposta obsoleta, i18n/teclado/375px e 1280px em browser contra wheel instalada.
 5. Rodar suíte completa backend/frontend, regressão 002–007, lint, type-check, build, audit, validadores e CI; evidenciar cada critério na matriz de aceite antes do merge.
 
@@ -30,8 +30,8 @@
 - [x] Registrar criação da issue e branch e validar rastreabilidade.
   - Ação: issue #18 com escopo real, branch `feat/008-importacao-load-plan-xlsx`, documentos da 008 e índice/roadmap sincronizados.
   - Verificação: `create_spec_issue.py` retornou `{"number": 18, "url": "https://github.com/CarlosEGoulart/Log3DLoader/issues/18"}` antes da criação destes arquivos; `git status --short --branch` confirmou a branch da 008 sem mudanças preexistentes; `validate_specs.py` e `validate_issue_links.py` passaram, assim como os 35 testes de governança. `spec.md`, `plan.md`, índice e roadmap contêm a mesma issue. A aprovação da próxima tarefa continua pendente.
-- [ ] Resolver a perda de orientações no formato 007 e obter aprovação explícita deste plano.
-  - Ação: registrar a decisão do usuário em `spec.md`, atualizar critérios e limites e solicitar aprovação do plano materializado.
+- [ ] Aprovar explicitamente o plano revisado de round-trip e limites.
+  - Ação: registrar decisão do usuário de preservar todas as orientações, mantendo 15 colunas e importando arquivos antigos; solicitar aprovação explícita deste plano, inclusive teto de descompactação de 50 MiB.
   - Verificação: resposta explícita de aprovação vinculada ao plano revisado; até lá, não iniciar Etapa 2.
 
 ## Etapa 2 — Evidência REA focal
@@ -42,14 +42,14 @@
 
 ## Etapa 3 — Testes RED do domínio
 
-- [ ] Escrever testes para parsing, round-trip aprovado, validação de células e limites.
-  - Ação: adicionar fixtures da 007 e casos inválidos, múltiplos diagnósticos, ZIP/tamanho/linhas e composição vazia.
+- [ ] Escrever testes para parsing, round-trip completo, validação de células e limites.
+  - Ação: adicionar fixtures da 007 e casos inválidos, múltiplos diagnósticos, ZIP/tamanho/linhas, composição vazia e orientação única/múltipla; exigir round-trip sem perda e determinismo da exportação evoluída.
   - Verificação: testes falham pela ausência do importador, regressões existentes passam.
 
 ## Etapa 4 — Domínio GREEN
 
-- [ ] Implementar importador XLSX seguro e normalização para composição manual.
-  - Ação: validar estrutura e células, acumular diagnósticos e limitar recursos; reutilizar contratos da 002 e constantes da 007.
+- [ ] Evoluir exportador da 007 e implementar importador XLSX seguro e normalização para composição manual.
+  - Ação: emitir orientações canônicas separadas por vírgula na coluna existente (valor único inalterado); validar estrutura e células, acumular diagnósticos e limitar recursos; reutilizar contratos da 002 e constantes da 007.
   - Verificação: testes da Etapa 3 verdes e suíte backend completa sem regressão.
 
 ## Etapa 5 — Testes RED da API
@@ -134,7 +134,7 @@ Container e cargas são visíveis antes de confirmar; nenhum erro altera o rascu
 
 ## Componentes e arquivos esperados
 
-- `backend/src/log3dloader/domain/`: importador XLSX com limites e diagnósticos; `backend/src/log3dloader/api/`: endpoint multipart e schemas OpenAPI.
+- `backend/src/log3dloader/domain/`: importador XLSX com limites e diagnósticos e ajuste do exportador da 007 para múltiplas orientações; `backend/src/log3dloader/api/`: endpoint multipart e schemas OpenAPI.
 - `backend/tests/unit/domain/`, `backend/tests/api/`: round-trip aprovado, estrutura, segurança e regressões.
 - `frontend/src/`: cliente, componente de importação, integração no editor, i18n; `frontend/src/tests/` e `frontend/tests/`: testes de componente e browser/wheel.
 - `.github/workflows/spec-governance.yml`: novos testes explícitos e manutenção dos quatro jobs.

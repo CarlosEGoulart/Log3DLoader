@@ -12,21 +12,22 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 ## Contexto e dependências
 
 - `002-editor-cargas-containers` (**Validada**, issue #3): contrato de composição manual, conversão exata de unidades, validação de itens e limite de 1.000 tipos.
-- `007-exportacao-load-plan` (**Validada**, issue #15): aba única `Cargo`, cabeçalho do container, 15 colunas em inglês e exportador determinístico.
+- `007-exportacao-load-plan` (**Validada**, issue #15): aba única `Cargo`, cabeçalho do container, 15 colunas em inglês e exportador determinístico. A SPEC 008 evolui a codificação da coluna `Orientation` para permitir round-trip completo, preservando a leitura de arquivos anteriores.
 - `docs/specs.md`: upload, preview e mensagens de erro constituem o foco REA obrigatório. Evidências externas não determinam o contrato próprio do XLSX.
 
 ## Escopo da vertical slice
 
 ### Domínio
 
-- Ler somente workbooks XLSX compatíveis com a estrutura emitida pela 007; verificar aba, cabeçalhos, tipos, grandezas inteiras em milímetros/gramas, referências obrigatórias e limites de composição.
+- Ler workbooks XLSX compatíveis com a estrutura emitida pela 007, inclusive a versão original com uma orientação; verificar aba, cabeçalhos, tipos, grandezas inteiras em milímetros/gramas, referências obrigatórias e limites de composição.
+- Evoluir o exportador existente, sem adicionar colunas, para representar todas as orientações permitidas de cada item na coluna `Orientation`, em ordem canônica e sem ambiguidade; importar a lista completa. Arquivos da 007 com valor único continuam válidos.
 - Validar todas as linhas e acumular diagnósticos por aba, célula e causa; evitar aplicar parcialmente um arquivo com erros. Proteger o processamento contra ZIP inválido, arquivo excessivo e expansão desproporcional.
 - Produzir o mesmo modelo de composição manual da 002, sem placements do solver nem regras específicas de cliente.
 
 ### API
 
 - Endpoint versionado de upload para preview, com `multipart/form-data`, resposta estruturada da composição normalizada quando válida e diagnóstico estruturado quando inválida; OpenAPI descreve corpo, limites e respostas.
-- Limites explícitos propostos: arquivo até 5 MiB, até 1.000 linhas de carga (limite da `CompositionRequest`) e limite conservador de descompactação do XLSX; erros de tamanho distintos de erros por célula.
+- Limite de upload confirmado: arquivo de até **5 MiB (5.242.880 bytes)**, até 1.000 linhas de carga (limite da `CompositionRequest`) e limite conservador de descompactação do XLSX a fixar no plano aprovado; erros de tamanho distintos de erros por célula.
 - O servidor não persiste nem altera o rascunho: aplicar é ação local explícita no frontend após preview válido; a API existente de validação continua disponível.
 
 ### Frontend
@@ -56,23 +57,24 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 1. Limites explícitos de tamanho e linhas; arquivos excessivos são rejeitados e erros estruturais/celulares são reportados com contexto.
 2. Preview mostra **container e cargas**, não apenas cargas.
 3. Importar não substitui automaticamente o rascunho; somente a ação **Aplicar** substitui container e itens juntos.
+4. **Limite de upload (confirmação posterior):** o usuário confirmou o teto de 5 MiB por arquivo. O tamanho máximo do conteúdo descompactado permanece proposta técnica para aprovação.
+5. **Round-trip (confirmação posterior):** evoluir o formato da 007 nesta spec para preservar **todas** as orientações permitidas. Manter as 15 colunas e aceitar workbooks da 007 com orientação única.
 
-## Propostas técnicas e decisão pendente
+## Propostas técnicas
 
 - Reutilizar os limites e normalização do contrato da 002 e validar o conteúdo via `openpyxl` sem executar macros/links externos; testar arquivos maliciosos e limite de descompressão antes do parsing.
-- O exportador 007 grava apenas a primeira orientação permitida em `Orientation` (`next(...)` em `domain/export.py`) e não grava a lista completa. Portanto, **não é possível** reconstruir sem perda uma composição original que permita múltiplas orientações a partir do XLSX atual. É necessário decidir se o aceite exige preservar somente os dados representáveis no formato atual, ou evoluir o formato/exportador para registrar todas as orientações e preservar o round-trip completo.
-- O limite de 5 MiB e o teto de descompactação são propostas para aprovação; serão ajustados e fixados nos testes antes da implementação.
+- Codificar múltiplas orientações na mesma célula `Orientation` separadas por vírgula, ordenadas segundo `Orientation` do domínio; uma única orientação conserva a representação anterior. Validar tokens desconhecidos, duplicados e lista vazia com diagnóstico por célula. Essa evolução da 007 integra o escopo da 008, sem alterar as outras 14 colunas.
+- Adotar limite de 50 MiB de conteúdo ZIP descompactado (além dos 5 MiB de upload confirmados), antes de carregar o workbook, com proteção adicional contra entradas maliciosas. O teto é proposta concreta sujeita à aprovação deste plano.
 
 ## Perguntas em aberto
 
-- Qual semântica de round-trip aprovar para itens com múltiplas orientações permitidas: subconjunto representável ou evolução do formato da 007?
-- Confirmar limite proposto de 5 MiB e teto de descompactação no plano aprovado.
+- Aprovar o plano revisado, incluindo codificação das múltiplas orientações na coluna existente e limite proposto de 50 MiB descompactados, antes de iniciar a implementação.
 
 ## Critérios de aceite
 
-- [ ] O endpoint importa workbooks válidos da 007, inclusive composição vazia, preservando os campos representáveis e a ordem das linhas; o contrato de round-trip sobre múltiplas orientações é decidido explicitamente antes dos testes.
+- [ ] Exportar e importar preserva container, cargas, ordem, unidades e **todas as orientações permitidas** sem perda no modelo de composição da 002, inclusive composição vazia; arquivos anteriores da 007 com orientação única continuam legíveis.
 - [ ] Estrutura, cabeçalho, células, tipos, domínio, referências e totais inconsistentes geram todos os diagnósticos recuperáveis com aba/célula/código/causa; arquivos inválidos não geram preview aplicável.
-- [ ] Limites de upload, linhas e descompactação são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
+- [ ] Limites de 5 MiB de upload, 1.000 linhas de carga e 50 MiB descompactados são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
 - [ ] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
 - [ ] O frontend exibe preview de container e cargas e só substitui o rascunho na ação explícita; erros e respostas obsoletas não substituem dados.
 - [ ] Interface `en`/`pt-BR` acessível por teclado e responsiva; testes backend, frontend e browser/wheel, lint, type-check, build, audit, validadores e quatro jobs de CI passam.
