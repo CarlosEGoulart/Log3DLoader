@@ -98,6 +98,7 @@
 - [x] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
   - Ação: merge commit da PR #16 preservou os commits por etapa; a atualização documental de encerramento é feita na **mesma branch** da SPEC 007, depois do merge, sem nova issue ou branch.
   - Verificação: API GitHub confirmou PR #16 `merged=true`, merge commit `23702c6dfc4a17ba914224e35d8325d11a9c1dab`; issue #15 `closed` com `state_reason=completed`. `git checkout main` e `git pull --ff-only origin main` avançaram para esse merge; árvore `main...origin/main` limpa e validadores local/remoto OK.
+  - Correção pós-merge: a PR documental #17 revelou um novo advisory alto de `parse5` no gate `npm audit`; `frontend/package.json` e `package-lock.json` atualizam `jsdom` para `^31.3.0` (que depende de `parse5` corrigido). Após a atualização, `npm audit --audit-level=high` encontrou 0 vulnerabilidades, Vitest **66/66**, lint, type-check e browser/wheel **10/10** passaram localmente. O resultado remoto da PR corretiva deve ser confirmado antes de seu merge.
 
 ## Plano de execução frontend
 
