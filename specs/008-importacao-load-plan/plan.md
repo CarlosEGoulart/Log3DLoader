@@ -4,7 +4,7 @@
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
 - **Especificação:** `specs/008-importacao-load-plan/spec.md`
-- **Estado:** Em refinamento; branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. A entrevista definiu preview e aplicação; o limite de upload de 5 MiB e a evolução do formato para preservar todas as orientações foram confirmados. Aprovação explícita deste plano revisado ainda pendente.
+- **Estado:** Em implementação; branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. A entrevista definiu preview e aplicação; o limite de upload de 5 MiB e a evolução do formato para preservar todas as orientações foram confirmados. O usuário aprovou explicitamente este plano revisado, incluindo o limite descompactado de 50 MiB, antes da Etapa 2.
 
 ## Pré-requisitos e dependências
 
@@ -30,9 +30,9 @@
 - [x] Registrar criação da issue e branch e validar rastreabilidade.
   - Ação: issue #18 com escopo real, branch `feat/008-importacao-load-plan-xlsx`, documentos da 008 e índice/roadmap sincronizados.
   - Verificação: `create_spec_issue.py` retornou `{"number": 18, "url": "https://github.com/CarlosEGoulart/Log3DLoader/issues/18"}` antes da criação destes arquivos; `git status --short --branch` confirmou a branch da 008 sem mudanças preexistentes; `validate_specs.py` e `validate_issue_links.py` passaram, assim como os 35 testes de governança. `spec.md`, `plan.md`, índice e roadmap contêm a mesma issue. A aprovação da próxima tarefa continua pendente.
-- [ ] Aprovar explicitamente o plano revisado de round-trip e limites.
+- [x] Aprovar explicitamente o plano revisado de round-trip e limites.
   - Ação: registrar decisão do usuário de preservar todas as orientações, mantendo 15 colunas e importando arquivos antigos; solicitar aprovação explícita deste plano, inclusive teto de descompactação de 50 MiB.
-  - Verificação: resposta explícita de aprovação vinculada ao plano revisado; até lá, não iniciar Etapa 2.
+  - Verificação: após a revisão de `spec.md`/`plan.md` no commit `a052970`, o usuário selecionou **“Aprovo o plano”** à pergunta explícita sobre `specs/008-importacao-load-plan/plan.md`, que descrevia coluna `Orientation` com múltiplos valores, compatibilidade antiga, 5 MiB de upload e 50 MiB descompactados. Nenhuma implementação antecedeu essa aprovação.
 
 ## Etapa 2 — Evidência REA focal
 

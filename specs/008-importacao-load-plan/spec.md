@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
-- **Estado:** Em refinamento; issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. Implementação depende da aprovação explícita deste plano.
+- **Estado:** Em implementação; issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. O usuário aprovou explicitamente o plano revisado após decidir pela evolução do formato e pelos limites de 5 MiB/50 MiB.
 
 ## Objetivo
 
@@ -64,11 +64,11 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 
 - Reutilizar os limites e normalização do contrato da 002 e validar o conteúdo via `openpyxl` sem executar macros/links externos; testar arquivos maliciosos e limite de descompressão antes do parsing.
 - Codificar múltiplas orientações na mesma célula `Orientation` separadas por vírgula, ordenadas segundo `Orientation` do domínio; uma única orientação conserva a representação anterior. Validar tokens desconhecidos, duplicados e lista vazia com diagnóstico por célula. Essa evolução da 007 integra o escopo da 008, sem alterar as outras 14 colunas.
-- Adotar limite de 50 MiB de conteúdo ZIP descompactado (além dos 5 MiB de upload confirmados), antes de carregar o workbook, com proteção adicional contra entradas maliciosas. O teto é proposta concreta sujeita à aprovação deste plano.
+- Adotar limite aprovado de 50 MiB de conteúdo ZIP descompactado (além dos 5 MiB de upload confirmados), antes de carregar o workbook, com proteção adicional contra entradas maliciosas.
 
 ## Perguntas em aberto
 
-- Aprovar o plano revisado, incluindo codificação das múltiplas orientações na coluna existente e limite proposto de 50 MiB descompactados, antes de iniciar a implementação.
+- _(nenhuma; o plano revisado, incluindo codificação de múltiplas orientações e limite descompactado de 50 MiB, foi aprovado explicitamente)_
 
 ## Critérios de aceite
 
