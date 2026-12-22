@@ -36,9 +36,9 @@
 
 ## Etapa 2 — Evidência REA focal
 
-- [ ] Investigar upload, preview e erros de oracle acessível, delimitando evidência.
-  - Ação: registrar alvo, cenários, Evidence IDs, observado/inferido/desconhecido e lacunas; não reutilizar regras de cliente.
-  - Verificação: documento de evidência revisado com cobertura e limitações; se inacessível, registrar impossibilidade sem inventar observação.
+- [x] Investigar upload, preview e erros de oracle acessível, delimitando evidência.
+  - Ação: inspeção REA da documentação pública renderizada `https://cargoloader.pl/developers` em Chromium temporário, com busca focal por upload, XLSX, preview, limites e erros, sem login ou chamada autenticada. [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md) separa observado, inferido e desconhecido, com Evidence IDs e limites.
+  - Verificação: captura `ev_6dfebf5355c295e859beb177a4faef761b789f55e65d6ecc9487c4bab9830f31`, DOM SHA-256 `eec34bb0f1eae6ec0feb7749581241804b14bdd7a014ba395cc022d8f9fa5608` (33.134 bytes) e processo temporário encerrado; buscas negativas restritas à página, `parse-cargo` JSON/imagem, preview JPG e tabela pública de erros registrados com IDs no documento. O comportamento de upload XLSX no aplicativo permanece desconhecido; Etapa 3 não iniciada.
 
 ## Etapa 3 — Testes RED do domínio
 
