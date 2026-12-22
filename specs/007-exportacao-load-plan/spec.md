@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
-- **Estado:** Critérios de aceite verificados tecnicamente; issue canônica #15 criada antes destes documentos pelo `create_spec_issue.py`; entrevista guiada concluída em duas rodadas e plano aprovado explicitamente. PR #16 com quatro checks verdes em `b73c830`; verificar novamente na SHA documental final antes do merge e conferir fechamento da issue.
+- **Estado:** Validada; issue canônica [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) fechada pelo merge da [PR #16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) em `23702c6dfc4a17ba914224e35d8325d11a9c1dab`. Os quatro jobs da CI passaram na SHA final `a4f2c99c777caeb68edf9f77e05ef96f9988b964` ([run 50862354513](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50862354513)); todos os critérios de aceite abaixo foram verificados.
 
 ## Objetivo
 

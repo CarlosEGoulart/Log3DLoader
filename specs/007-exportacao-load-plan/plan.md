@@ -4,7 +4,7 @@
 
 - **Issue:** [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15)
 - **Especificação:** `specs/007-exportacao-load-plan/spec.md`
-- **Estado:** Validada tecnicamente; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões e plano aprovados explicitamente. Etapas 1–9 verificadas, aceite da Etapa 10 e CI em `b73c830` verificados; CI na SHA final e merge/issue ainda pendentes.
+- **Estado:** Validada; branch `feat/007-exportacao-load-plan-xlsx` criada da `main` em `13a20f1` (merge da PR #14); issue #15 criada antes destes documentos pelo `create_spec_issue.py`; decisões e plano aprovados explicitamente. Etapas 1–10 verificadas; [PR #16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) mergeada em `23702c6dfc4a17ba914224e35d8325d11a9c1dab` e issue #15 fechada.
 
 ## Pré-requisitos e dependências
 
@@ -90,12 +90,15 @@
 ## Etapa 10 — Gates locais, PR e evidências remotas
 
 - [x] Executar suíte completa, validadores e matriz individual de aceite.
-  - Ação: [`matriz-aceite.md`](./matriz-aceite.md) confronta individualmente os sete critérios de `spec.md` com evidências de domínio, API, frontend, wheel instalada/browser, REA e gates. Sem alterar estado global antes do encerramento.
-  - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). CI quatro jobs verdes em `b73c830` ([run 50861893468](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50861893468)); confirmar novamente na SHA final.
-- [ ] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
-  - Ação: PR draft [#16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) aberta para `main` com `Closes #15`, mantendo a issue aberta até o merge.
-  - Verificação: PR criada via API do GitHub (HTTP 201); quatro jobs verdes em `b73c830` ([run 50861893468](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50861893468)); quatro jobs da SHA documental final ainda pendentes.
-- [ ] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
+  - Ação: [`matriz-aceite.md`](./matriz-aceite.md) confronta individualmente os sete critérios de `spec.md` com evidências de domínio, API, frontend, wheel instalada/browser, REA e gates; o encerramento administrativo é registrado após o merge.
+  - Verificação: suíte backend **189/189 OK**, Vitest **66/66 OK**, browser Chromium contra wheel instalada **10/10 OK** em 375px/1280px; `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (0 vulnerabilidades); `validate_specs.py`, 35 testes de governança e `validate_issue_links.py` OK; `git diff --check` OK; `git fsck --no-reflogs` sem erro de integridade (apenas objetos dangling). CI com quatro jobs verdes na SHA final `a4f2c99c777caeb68edf9f77e05ef96f9988b964` ([run 50862354513](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50862354513)).
+- [x] Abrir PR para `main` com `Closes #15` e confirmar jobs na SHA final.
+  - Ação: [PR #16](https://github.com/CarlosEGoulart/Log3DLoader/pull/16) aberta como draft para `main` com `Closes #15` e promovida a pronta após os checks.
+  - Verificação: PR criada via API do GitHub (HTTP 201); `validate`, `backend`, `frontend` e `integration` concluídos com `success` na SHA final `a4f2c99c777caeb68edf9f77e05ef96f9988b964` ([run 50862354513](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/50862354513)).
+- [x] Merge e encerramento administrativo no padrão da `002`/`004`/`005`/`006` (evidência na própria branch, sem branch separada de encerramento).
+  - Ação: merge commit da PR #16 preservou os commits por etapa; a atualização documental de encerramento é feita na **mesma branch** da SPEC 007, depois do merge, sem nova issue ou branch.
+  - Verificação: API GitHub confirmou PR #16 `merged=true`, merge commit `23702c6dfc4a17ba914224e35d8325d11a9c1dab`; issue #15 `closed` com `state_reason=completed`. `git checkout main` e `git pull --ff-only origin main` avançaram para esse merge; árvore `main...origin/main` limpa e validadores local/remoto OK.
+  - Correção pós-merge: a PR documental #17 revelou um novo advisory alto de `parse5` no gate `npm audit`; `frontend/package.json` e `package-lock.json` atualizam `jsdom` para `^31.3.0` (que depende de `parse5` corrigido). Após a atualização, `npm audit --audit-level=high` encontrou 0 vulnerabilidades, Vitest **66/66**, lint, type-check e browser/wheel **10/10** passaram localmente. O resultado remoto da PR corretiva deve ser confirmado antes de seu merge.
 
 ## Plano de execução frontend
 
