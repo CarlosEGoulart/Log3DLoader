@@ -27,3 +27,33 @@ the wheel with `python -m pip install dist/log3dloader-*.whl`, then run
 The same origin serves `/`, `/assets/*` and `/api/v1/*`; Node is not needed
 to run the installed application. The wheel build deliberately fails if
 `frontend/dist/index.html` has not been generated.
+
+## Importing a load plan
+
+In the planner, choose a `load-plan.xlsx`. Review the container and cargo
+preview, then select **Apply preview** (or **Aplicar prévia** in `pt-BR`) to
+replace the local draft. Upload or validation alone never changes the draft.
+Editing the draft, choosing another file or cancelling discards an older
+preview. The manual editor remains available.
+
+`POST /api/v1/compositions/import/preview` accepts `multipart/form-data` with
+one binary part named `file`. On success it returns the same normalized
+container, cargo and totals schema as `POST /api/v1/compositions/validate`,
+without persistence or server-side application. For example:
+
+```sh
+curl -F "file=@load-plan.xlsx" http://127.0.0.1:8000/api/v1/compositions/import/preview
+```
+
+Invalid workbooks return `422` with
+`{"error":"load_plan_import_failed","details":[{"sheet":"Cargo","cell":"C3","code":"invalid_cell","reason":"..."}]}`;
+oversized uploads and expanded ZIPs return `413` with global diagnostics
+(`sheet` and `cell` are `null`). Limits: 5 MiB per file, 50 MiB total
+uncompressed ZIP data and 1,000 cargo rows. The accepted workbook is the
+exported single-sheet `Cargo` layout with 15 cargo columns. The `Orientation`
+cell contains canonical comma-separated values; the container dimensions
+also appear in the first-row header so even an empty composition round-trips.
+Older exported workbooks with at least one cargo row and a single orientation
+remain readable. An older **empty** workbook lacks container dimensions and
+returns `missing_container` rather than silently inventing them. The OpenAPI
+schema at `/openapi.json` documents the upload and responses.

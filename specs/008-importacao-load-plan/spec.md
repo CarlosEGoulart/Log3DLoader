@@ -73,10 +73,10 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 
 ## Critérios de aceite
 
-- [ ] Exportar e importar preserva container, cargas, ordem, unidades e **todas as orientações permitidas** sem perda no modelo de composição da 002, inclusive composição vazia exportada pelo formato evoluído; arquivos anteriores da 007 com orientação única e ao menos uma linha continuam legíveis, enquanto arquivo antigo vazio sem dimensões é rejeitado explicitamente.
-- [ ] Estrutura, cabeçalho, células, tipos, domínio, referências e totais inconsistentes geram todos os diagnósticos recuperáveis com aba/célula/código/causa; arquivos inválidos não geram preview aplicável.
-- [ ] Limites de 5 MiB de upload, 1.000 linhas de carga e 50 MiB descompactados são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
-- [ ] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
-- [ ] O frontend exibe preview de container e cargas e só substitui o rascunho na ação explícita; erros e respostas obsoletas não substituem dados.
+- [x] Exportar e importar preserva container, cargas, ordem, unidades e **todas as orientações permitidas** sem perda no modelo de composição da 002, inclusive composição vazia exportada pelo formato evoluído; arquivos anteriores da 007 com orientação única e ao menos uma linha continuam legíveis, enquanto arquivo antigo vazio sem dimensões é rejeitado explicitamente.
+- [x] Estrutura, cabeçalho, células, tipos, domínio, referências e totais inconsistentes geram todos os diagnósticos recuperáveis com aba/célula/código/causa; arquivos inválidos não geram preview aplicável.
+- [x] Limites de 5 MiB de upload, 1.000 linhas de carga e 50 MiB descompactados são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
+- [x] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
+- [x] O frontend exibe preview de container e cargas e só substitui o rascunho na ação explícita; erros e respostas obsoletas não substituem dados.
 - [ ] Interface `en`/`pt-BR` acessível por teclado e responsiva; testes backend, frontend e browser/wheel, lint, type-check, build, audit, validadores e quatro jobs de CI passam.
-- [ ] A investigação REA requerida identifica observado/inferido/desconhecido, Evidence IDs e cobertura limitada sem atribuir ao oracle o formato próprio da 007.
+- [x] A investigação REA requerida identifica observado/inferido/desconhecido, Evidence IDs e cobertura limitada sem atribuir ao oracle o formato próprio da 007.

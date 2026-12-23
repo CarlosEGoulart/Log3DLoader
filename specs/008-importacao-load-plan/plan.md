@@ -84,9 +84,9 @@
 
 ## Etapa 10 — Encerramento **antes** do merge
 
-- [ ] Verificar individualmente critérios, completar matriz e documentação final.
-  - Ação: mapear cada critério de `spec.md` a testes e evidência; atualizar índice e roadmap só após verificação, preparar todos os registros de encerramento que possam anteceder o merge.
-  - Verificação: suíte completa, governança local/remota, lint, type-check, build, audit e `git diff --check`; nenhum checklist técnico/documental pendente.
+- [x] Verificar individualmente critérios, completar matriz e documentação final.
+  - Ação: [`matriz-aceite.md`](./matriz-aceite.md) mapeia os sete critérios de `spec.md` a provas de domínio, API, frontend, browser/wheel e REA; `backend/README.md` documenta a jornada de preview/aplicação, o endpoint multipart, limites, diagnósticos e a limitação do arquivo 007 vazio. Os critérios 1–5 e 7 foram verificados e marcados; o critério 6 permanece aberto **exclusivamente** até a CI remota da SHA final. `specs/README.md` e `docs/specs.md` permanecem Em implementação: o roadmap define `Validada` somente após merge e issue fechada. Nenhuma documentação técnica pendente antes da PR; os registros administrativos de PR/CI/merge serão preenchidos com IDs reais, não placeholders.
+  - Verificação: suíte backend **218/218**, frontend **76/76**, browser Chromium com wheel instalada **12/12**, governança **35/35**, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (**0 vulnerabilidades**), `validate_specs.py` e `validate_issue_links.py` OK; `git diff --check` sem erros. CI remota e fechamento administrativo pertencem às duas tarefas seguintes.
 - [ ] Abrir PR com `Closes #18` e confirmar os quatro jobs na SHA documental final.
   - Ação: revisar diff e índice, publicar PR da mesma branch após implementação/documentação concluídas.
   - Verificação: CI `validate`, `backend`, `frontend`, `integration` concluída com sucesso na SHA da PR antes de mesclar.
