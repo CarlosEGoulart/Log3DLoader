@@ -72,9 +72,9 @@
 
 ## Etapa 8 — Frontend GREEN
 
-- [ ] Integrar upload/preview e ação explícita ao editor existente.
-  - Ação: cliente multipart, preview acessível, mensagens `en`/`pt-BR`, cancelamento e aplicação atômica de container/cargas.
-  - Verificação: testes novos e suíte Vitest verdes; lint, type-check e build.
+- [x] Integrar upload/preview e ação explícita ao editor existente.
+  - Ação: `api/client.ts` envia `FormData` com campo `file` ao preview versionado sem forçar `Content-Type`; `api/types.ts` tipa diagnósticos com aba/célula/código/causa. `ImportControl.tsx` acrescenta seletor rotulado e preview acessível de container/cargas (inclusive vazio), erros anunciados e contextualizados, loading, cancelamento e ação explícita de aplicação, com paridade de mensagens `en`/`pt-BR` e layout móvel. Serial/`AbortController` descartam respostas tardias em troca de arquivo, cancelamento, edição e desmontagem. `App.tsx` só na aplicação substitui container e cargas juntos, limpa a edição anterior, atualiza composição normalizada e invalida resultados físicos anteriores; alterações no formulário de carga invalidam o preview antes de salvar. Confirmação acessível após aplicar não permanece como preview aplicável. O teste RED da Etapa 7 ganhou a verificação da confirmação pós-aplicação e uma correspondência de texto mais tolerante à composição dos elementos HTML.
+  - Verificação: `npm test`: **76/76 OK** (seis arquivos, incluindo os **10/10** de importação); `npm run lint`, `npm run type-check` e `npm run build` OK. Regressão backend **218/218 OK**; `validate_specs.py`, `validate_issue_links.py` e testes de governança **35/35 OK**; `git diff --check` sem erros. Testes browser/wheel com API real, auditoria e CI permanecem para as Etapas 9/10.
 
 ## Etapa 9 — Integração real e CI
 

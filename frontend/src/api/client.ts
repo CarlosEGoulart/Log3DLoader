@@ -1,5 +1,6 @@
 import {
   ApiError,
+  LoadPlanImportError,
   type ApiErrorDetail,
   type CargoItem,
   type ContainerTemplate,
@@ -10,6 +11,7 @@ import {
   type UnloadingValidation,
   type ValidatedComposition,
   type ValidatedContainerTemplate,
+  type LoadPlanIssue,
 } from "./types";
 
 interface ErrorPayload {
@@ -18,6 +20,29 @@ interface ErrorPayload {
 }
 
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+export async function previewLoadPlan(file: File, signal?: AbortSignal): Promise<ValidatedComposition> {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch("/api/v1/compositions/import/preview", {
+    method: "POST",
+    body,
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as {
+      error?: string; details?: LoadPlanIssue[];
+    } | null;
+    if (payload?.error === "load_plan_import_failed" && Array.isArray(payload.details)) {
+      throw new LoadPlanImportError(payload.details);
+    }
+    throw new LoadPlanImportError([{
+      sheet: null, cell: null, code: payload?.error ?? "network_error",
+      reason: `Request failed with status ${response.status}`,
+    }]);
+  }
+  return await response.json() as ValidatedComposition;
+}
 
 async function parseError(response: Response): Promise<ApiError> {
   const fallback = `Request failed with status ${response.status}`;

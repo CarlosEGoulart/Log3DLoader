@@ -94,7 +94,7 @@ describe("load-plan import (SPEC 008) — RED", () => {
     const panel = importPanel();
     expect(await within(panel).findByText("IMPORTED-CT")).toBeInTheDocument();
     expect(within(panel).getByText("IMPORTED-1")).toBeInTheDocument();
-    expect(within(panel).getByText("3 pieces")).toBeInTheDocument();
+    expect(within(panel).getByText(/3 pieces/)).toBeInTheDocument();
     expect(screen.getByLabelText("Container ID")).toHaveValue("CT-1");
     expect(screen.getByText("CURRENT")).toBeInTheDocument();
     const apply = within(panel).getByRole("button", { name: "Apply preview" });
@@ -108,6 +108,7 @@ describe("load-plan import (SPEC 008) — RED", () => {
     expect(screen.getByLabelText("Quantity")).toHaveValue(3);
     expect(screen.getByRole("checkbox", { name: "turn_side_90" })).toBeChecked();
     expect(within(panel).queryByRole("button", { name: "Apply preview" })).not.toBeInTheDocument();
+    expect(within(panel).getByRole("status")).toHaveTextContent("Load plan applied.");
   });
 
   it("offers an empty composition as a valid preview and applies zero cargo items", async () => {
