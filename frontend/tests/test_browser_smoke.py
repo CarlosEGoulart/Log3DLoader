@@ -170,7 +170,10 @@ class BrowserSmokeTests(unittest.TestCase):
                         row = tuple(workbook.active.values)[2]
                         self.assertEqual(("BOX-1", None, 1000, 800, 600, 10_000, 3, 30_000, 4),
                                          row[:9])
-                        self.assertEqual(("standard_0", 12000, 2400, 2600), row[11:15])
+                        self.assertEqual((
+                            "standard_0,standard_90,turn_up_0,turn_up_90,turn_side_0,turn_side_90",
+                            12000, 2400, 2600,
+                        ), row[11:15])
                         success = ("load-plan.xlsx downloaded." if locale == "en"
                                    else "Arquivo load-plan.xlsx baixado.")
                         page.get_by_role("status").filter(has_text=success).wait_for()
@@ -204,6 +207,123 @@ class BrowserSmokeTests(unittest.TestCase):
                         has_text="load-plan.xlsx downloaded.").count())
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),
                                          width)
+                finally:
+                    page.close()
+
+    def test_import_export_round_trip_only_applies_after_preview_in_both_viewports(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Container ID").fill("IMPORTED-CT")
+                    page.get_by_label("Length (cm)").first.fill("77.5")
+                    page.get_by_label("Item ID").fill("XLSX-CARGO")
+                    page.get_by_label("Quantity").fill("3")
+                    page.get_by_label("Stop group").fill("4")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_response("**/api/v1/compositions/export") as exported:
+                        with page.expect_download() as download:
+                            page.get_by_role("button", name="Export xlsx").click()
+                    self.assertEqual(200, exported.value.status)
+                    workbook = download.value.path().read_bytes()
+                    self.assertEqual("load-plan.xlsx", download.value.suggested_filename)
+                    self.assertTrue(workbook.startswith(b"PK"))
+                    self.assertEqual(
+                        "standard_0,standard_90,turn_up_0,turn_up_90,turn_side_0,turn_side_90",
+                        load_workbook(io.BytesIO(workbook)).active["L3"].value,
+                    )
+
+                    # Replace the draft first; upload alone must not restore it.
+                    page.get_by_label("Container ID").fill("CURRENT-CT")
+                    page.get_by_role("button", name="Remove item XLSX-CARGO").click()
+                    page.get_by_label("Item ID").fill("CURRENT-CARGO")
+                    page.get_by_role("button", name="Add item").click()
+                    panel = page.get_by_role("region", name="Import load plan")
+                    file_input = panel.get_by_label("Choose load-plan.xlsx")
+                    file_input.focus()
+                    with page.expect_response("**/api/v1/compositions/import/preview") as uploaded:
+                        file_input.set_input_files({
+                            "name": "load-plan.xlsx",
+                            "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "buffer": workbook,
+                        })
+                    self.assertEqual(200, uploaded.value.status)
+                    self.assertIn("multipart/form-data", uploaded.value.request.headers["content-type"])
+                    preview = uploaded.value.json()
+                    self.assertEqual("IMPORTED-CT", preview["container_template"]["id"])
+                    self.assertEqual(3, preview["cargo_items"][0]["quantity"])
+                    self.assertEqual(6, len(preview["cargo_items"][0]["allowed_orientations"]))
+                    panel.get_by_text("IMPORTED-CT").wait_for()
+                    self.assertIn("XLSX-CARGO", panel.inner_text())
+                    self.assertEqual("CURRENT-CT", page.get_by_label("Container ID").input_value())
+                    self.assertEqual(1, page.get_by_role("button", name="Edit item CURRENT-CARGO").count())
+                    self.assertEqual(0, page.get_by_role("button", name="Edit item XLSX-CARGO").count())
+                    apply = panel.get_by_role("button", name="Apply preview")
+                    apply.focus()
+                    page.keyboard.press("Enter")
+                    self.assertEqual("IMPORTED-CT", page.get_by_label("Container ID").input_value())
+                    self.assertEqual("77.5", page.get_by_label("Length (cm)").first.input_value())
+                    self.assertEqual(1, page.get_by_role("button", name="Edit item XLSX-CARGO").count())
+                    self.assertEqual(0, page.get_by_role("button", name="Edit item CURRENT-CARGO").count())
+                    self.assertEqual(0, panel.get_by_role("button", name="Apply preview").count())
+                    page.get_by_role("button", name="Edit item XLSX-CARGO").click()
+                    self.assertEqual("3", page.get_by_label("Quantity").input_value())
+                    self.assertEqual("4", page.get_by_label("Stop group").input_value())
+                    self.assertEqual(6, page.get_by_role(
+                        "group", name="Allowed orientations"
+                    ).locator("input:checked").count())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Importar plano de carga")
+                    self.assertEqual(1, translated.get_by_label("Selecionar load-plan.xlsx").count())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                finally:
+                    page.close()
+
+    def test_import_invalid_workbook_preserves_draft_and_reports_cells_in_both_viewports(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                try:
+                    page.set_default_timeout(8000)
+                    page.goto(self.web_url)
+                    page.get_by_label("Item ID").fill("CURRENT-CARGO")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_download() as download:
+                        page.get_by_role("button", name="Export xlsx").click()
+                    book = load_workbook(io.BytesIO(download.value.path().read_bytes()))
+                    book.active["C3"] = "bad dimension"
+                    book.active["L3"] = "unknown_orientation"
+                    invalid = io.BytesIO()
+                    book.save(invalid)
+                    book.close()
+                    panel = page.get_by_role("region", name="Import load plan")
+                    with page.expect_response("**/api/v1/compositions/import/preview") as uploaded:
+                        panel.get_by_label("Choose load-plan.xlsx").set_input_files({
+                            "name": "load-plan.xlsx",
+                            "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "buffer": invalid.getvalue(),
+                        })
+                    self.assertEqual(422, uploaded.value.status)
+                    body = uploaded.value.json()
+                    self.assertEqual("load_plan_import_failed", body["error"])
+                    self.assertTrue({"C3", "L3"}.issubset({
+                        detail["cell"] for detail in body["details"]
+                    }))
+                    panel.get_by_role("alert").wait_for()
+                    self.assertIn("Cargo!C3", panel.get_by_role("alert").inner_text())
+                    self.assertIn("Cargo!L3", panel.get_by_role("alert").inner_text())
+                    self.assertEqual(0, panel.get_by_role("button", name="Apply preview").count())
+                    self.assertEqual("CT-1", page.get_by_label("Container ID").input_value())
+                    self.assertEqual(1, page.get_by_role("button", name="Edit item CURRENT-CARGO").count())
+                    page.get_by_label("Language").select_option("pt-BR")
+                    translated = page.get_by_role("region", name="Importar plano de carga")
+                    self.assertIn("Cargo!C3", translated.get_by_role("alert").inner_text())
+                    self.assertIn("Não foi possível importar o plano.", translated.get_by_role("alert").inner_text())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                 finally:
                     page.close()
 

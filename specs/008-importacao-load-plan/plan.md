@@ -78,9 +78,9 @@
 
 ## Etapa 9 — Integração real e CI
 
-- [ ] Exercitar importação ponta a ponta em browser com wheel instalada e atualizar CI.
-  - Ação: testar exportar/importar/aplicar, arquivo inválido e manutenção do rascunho em móvel/desktop; acrescentar novos testes aos jobs de backend/frontend/integração.
-  - Verificação: browser real, suíte completa, audit e checks locais verdes; CI remota só será marcada após PR e SHA final.
+- [x] Exercitar importação ponta a ponta em browser com wheel instalada e atualizar CI.
+  - Ação: `frontend/tests/test_browser_smoke.py` executa no Chromium a exportação da API real e o upload multipart à API instalada como wheel, verificando orientações completas, preview de container/cargas, preservação do rascunho até aplicar por teclado, troca atômica e arquivo inválido com diagnósticos `Cargo!C3`/`Cargo!L3` sem alteração dos dados; ambas as jornadas passam em **375px/1280px**, sem overflow e com troca para `pt-BR`. Atualizada a expectativa antiga do teste browser de exportação para as seis orientações aprovadas. `.github/workflows/spec-governance.yml` inclui testes explícitos de importação nos jobs `backend`, `frontend` e `integration`, além da descoberta integral em cada camada.
+  - Verificação: `python -X utf8 -m unittest discover -s tests -p 'test_browser_smoke.py' -v` em `frontend/`: **12/12 OK** contra a wheel e os servidores reais; comando de seleção dos dois testes importados com `PYTHONPATH=tests`: **2/2 OK**. Backend **218/218 OK**, frontend **76/76 OK**, governança **35/35 OK**, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (**0 vulnerabilidades**) e validadores local/remoto OK; `git diff --check` sem erros. A CI remota da SHA final ainda não foi executada, pois a PR só pode ser aberta após documentação e aceite da Etapa 10.
 
 ## Etapa 10 — Encerramento **antes** do merge
 
