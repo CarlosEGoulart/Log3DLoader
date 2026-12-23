@@ -33,9 +33,9 @@
 
 ## Etapa 2 — REA focal
 
-- [ ] Observar salvar/abrir no oracle público e limitar afirmações ao que foi realmente visto.
-  - Ação: capturar fluxo acessível sem login e registrar observado/inferido/desconhecido com Evidence IDs.
-  - Verificação: evidência com coverage e limites, sem dados operacionais nem reprodução de serviço externo.
+- [x] Observar salvar/abrir no oracle público e limitar afirmações ao que foi realmente visto.
+  - Ação: [`evidencia-rea-etapa-2.md`](./evidencia-rea-etapa-2.md) registra duas capturas públicas em Chromium sem login: clique em `Save plan Free account` (`ev_a7eb199d26859169e0062936fa410484576b7f37a76e9e0ecbcacf73851bd641`) e menu `Tools` → `My plans Free account` (`ev_2c101bf4a497f60165fbb357cfbfc62b068a905247b513140cb698f74692d7c0`).
+  - Verificação: ambas as ações abriram diálogo de conta gratuita sem salvar ou abrir plano; URLs permaneceram `/app`, navegadores temporários encerrados (`terminated-owned-process`). Observado, inferido e desconhecido separados, cobertura limitada à experiência pública; nenhum dado operacional, login ou chamada autenticada.
 
 ## Etapa 3 — Testes RED de domínio/SQLite
 
