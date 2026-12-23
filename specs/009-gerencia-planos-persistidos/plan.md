@@ -82,7 +82,7 @@
 ## Etapa 10 — PR, gates finais e encerramento
 
 - [ ] Publicar PR com `Closes #20` somente após implementação e documentação completas na mesma branch.
-  - Ação: revisar diff, índice, matriz e checklist técnico; exigir quatro jobs verdes na SHA documental final.
+  - Ação: PR [#21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21) aberta **em draft** com `Closes #20` após commits das Etapas 1–9, matriz de aceite e documentação operacional. Em revisão final, impedir falso feedback de sucesso quando um segundo aviso de descarte é cancelado durante uma resposta tardia; a CI é reexecutada após cada commit de revisão. Revisar diff, índice, matriz e checklist técnico; exigir quatro jobs verdes na SHA documental final.
   - Verificação: CI `validate`, `backend`, `frontend`, `integration` na SHA final e critério por critério verificado antes de mesclar.
 - [ ] Confirmar merge, fechamento e sincronização sem antecipar a evidência.
   - Ação: merge preservando commits por etapa; confirmar issue #20 fechada pela PR; checkout/pull de `main`.

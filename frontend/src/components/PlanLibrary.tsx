@@ -49,6 +49,8 @@ export function PlanLibrary({ draft, editorDraftDirty, onOpen }: Props) {
   const initial = useRef(fingerprint(draft));
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const editorDirtyRef = useRef(editorDraftDirty);
+  editorDirtyRef.current = editorDraftDirty;
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -86,14 +88,14 @@ export function PlanLibrary({ draft, editorDraftDirty, onOpen }: Props) {
     }
   }
 
-  async function action(operation: () => Promise<void>) {
+  async function action(operation: () => Promise<boolean | void>) {
     if (busy || loading) return;
     setBusy(true);
     setError("");
     setSuccess("");
     try {
-      await operation();
-      if (mounted.current) setSuccess(t.plansReady);
+      const completed = await operation();
+      if (mounted.current && completed !== false) setSuccess(t.plansReady);
     } catch (cause) {
       if (mounted.current) setError(
         cause instanceof ApiError && cause.code === "plan_conflict"
@@ -140,11 +142,13 @@ export function PlanLibrary({ draft, editorDraftDirty, onOpen }: Props) {
   async function open(plan: StoredPlan) {
     if (dirty && !window.confirm(t.plansConfirmDiscard)) return;
     const snapshot = fingerprint(draft);
+    const editorSnapshot = editorDraftDirty;
     await action(async () => {
       const result = await getPlan(plan.id);
       if (!mounted.current) return;
-      if (snapshot !== fingerprint(draftRef.current)
-        && !window.confirm(t.plansConfirmDiscard)) return;
+      if ((snapshot !== fingerprint(draftRef.current)
+        || editorSnapshot !== editorDirtyRef.current)
+        && !window.confirm(t.plansConfirmDiscard)) return false;
       onOpen(result.composition);
       setActive(result);
       setBaseline(fingerprint(manual(result.composition)));

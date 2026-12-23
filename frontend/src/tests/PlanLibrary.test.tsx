@@ -115,6 +115,25 @@ describe("persisted plan library (SPEC 009) — RED", () => {
     expect(screen.getByLabelText("Item ID")).toHaveValue("UNCOMMITTED");
   });
 
+  it("does not claim success if the draft changes while an open request is pending", async () => {
+    const user = userEvent.setup();
+    let finish!: (response: Response) => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (url === "/api/v1/plans") return json([stored]);
+      return new Promise<Response>((resolve) => { finish = resolve; });
+    });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderPlanner();
+    await user.click(screen.getByRole("button", { name: "Open plan library" }));
+    await screen.findByText("Example · v1");
+    await user.click(screen.getByRole("button", { name: "Open Example" }));
+    await user.type(screen.getByLabelText("Item ID"), "LATE");
+    finish(json(stored));
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(screen.getByLabelText("Item ID")).toHaveValue("LATE");
+    expect(screen.queryByText("Plan updated.")).not.toBeInTheDocument();
+  });
+
   it("reports a conflict without discarding local edits", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
