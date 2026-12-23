@@ -66,9 +66,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Cobrir seleção, preview, aplicar, erro, cancelamento e i18n.
-  - Ação: testes de componentes contra API simulada, incluindo edição entre upload e aplicação.
-  - Verificação: falhas esperadas pela ausência do fluxo; regressões frontend verdes.
+- [x] Cobrir seleção, preview, aplicar, erro, cancelamento e i18n.
+  - Ação: `frontend/src/tests/ImportPlanner.test.tsx` adiciona dez contratos de componente com `fetch` simulado: seletor XLSX acessível e estado vazio; POST multipart real via `FormData` sem `Content-Type` manual; loading sem alterar rascunho; preview de container/cargas, aplicação explícita e atômica de dimensões, quantidade e orientações; composição vazia; diagnósticos com aba/célula e limite 413 sem aplicar; invalidação por edição, arquivo substituído ou cancelamento (inclusive respostas tardias); paridade `en`/`pt-BR`, teclado e viewport móvel de 375px. Usa a resposta tipada com decimais serializados como strings conforme API da 002.
+  - Verificação: `npm test -- src/tests/ImportPlanner.test.tsx` confirmou **10 RED esperados**: ausência da região acessível `Import load plan` (oito casos) ou do seletor `Selecionar load-plan.xlsx` em pt-BR (dois casos), sem falhas ambientais. `npm test -- src/tests/App.test.tsx src/tests/ExportPlanner.test.tsx src/tests/PhysicalWorkspace.test.tsx src/tests/UnloadingWorkspace.test.tsx src/tests/PackingWorkspace.test.tsx`: **66/66 OK**; `npm run lint` e `npm run type-check` OK; validadores local/remoto de specs/issues e **35/35** testes de governança OK. Nenhuma implementação GREEN da Etapa 8 foi iniciada.
 
 ## Etapa 8 — Frontend GREEN
 
