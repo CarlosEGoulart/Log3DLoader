@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
-- **Estado:** Validada tecnicamente; os sete critérios foram verificados localmente e na CI da PR #19. Issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. O usuário aprovou explicitamente o plano revisado após decidir pela evolução do formato e pelos limites de 5 MiB/50 MiB. A CI na SHA documental final, merge e fechamento da issue ainda precisam ser confirmados.
+- **Estado:** Validada; os sete critérios foram verificados localmente e na CI da [PR #19](https://github.com/CarlosEGoulart/Log3DLoader/pull/19), com quatro jobs verdes na SHA final `f7a30b707585b6493eec69d4b34aba5315f6c4e3` ([run 51329383260](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51329383260)). PR mergeada em `3df306731a80366f6e2d1cac924c461770d376e2` e issue #18 fechada como `completed`. Issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. O usuário aprovou explicitamente o plano revisado após decidir pela evolução do formato e pelos limites de 5 MiB/50 MiB.
 
 ## Objetivo
 
