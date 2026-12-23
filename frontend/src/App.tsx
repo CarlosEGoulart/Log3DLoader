@@ -18,6 +18,7 @@ import { CargoItemList } from "./components/CargoItemList";
 import { CompositionSummary } from "./components/CompositionSummary";
 import { ContainerEditor } from "./components/ContainerEditor";
 import { ExportControl } from "./components/ExportControl";
+import { ImportControl } from "./components/ImportControl";
 import { PhysicalWorkspace } from "./components/PhysicalWorkspace";
 import { useI18n } from "./i18n/provider";
 
@@ -56,6 +57,8 @@ export default function App() {
   const [containerSuccess, setContainerSuccess] = useState(false);
   const [compositionSuccess, setCompositionSuccess] = useState(false);
   const [physicalRevision, setPhysicalRevision] = useState(0);
+  const [importRevision, setImportRevision] = useState(0);
+  const [editorRevision, setEditorRevision] = useState(0);
   const revisionRef = useRef(0);
   const requestSerialRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -85,6 +88,33 @@ export default function App() {
     invalidateComposition();
     setContainer(draft);
     setCanonicalContainer(null);
+  }
+
+  function applyImport(preview: ValidatedComposition) {
+    invalidateComposition();
+    setContainer({
+      id: preview.container_template.id,
+      length_cm: Number(preview.container_template.length_cm),
+      width_cm: Number(preview.container_template.width_cm),
+      height_cm: Number(preview.container_template.height_cm),
+      max_payload_kg: Number(preview.container_template.max_payload_kg),
+    });
+    setEntries(preview.cargo_items.map((cargo) => createCargoEntry({
+      id: cargo.id,
+      length_cm: Number(cargo.length_cm),
+      width_cm: Number(cargo.width_cm),
+      height_cm: Number(cargo.height_cm),
+      unit_weight_kg: Number(cargo.unit_weight_kg),
+      quantity: cargo.quantity,
+      allowed_orientations: [...cargo.allowed_orientations],
+      allow_items_above: cargo.allow_items_above,
+      allow_items_below: cargo.allow_items_below,
+      loading_order: cargo.loading_order,
+    })));
+    setEditingKey(null);
+    setEditorRevision((current) => current + 1);
+    setCanonicalContainer(preview.container_template);
+    setValidated(preview);
   }
 
   function editingItem(): CargoItem | null {
@@ -210,11 +240,13 @@ export default function App() {
           <h2 id="cargo-title">{t.cargoTitle}</h2>
           <p>{t.cargoDescription}</p>
           <CargoItemEditor
+            key={editorRevision}
             editing={editingItem()}
             itemIndex={editingIndex()}
             errors={compositionErrors}
             onSave={saveItem}
             onCancel={() => setEditingKey(null)}
+            onDraftChange={() => setImportRevision((current) => current + 1)}
           />
           <CargoItemList
             entries={entries}
@@ -236,6 +268,7 @@ export default function App() {
           />
           <ExportControl container={container} entries={entries} revision={physicalRevision} />
         </section>
+        <ImportControl revision={physicalRevision + importRevision} onApply={applyImport} />
         <CompositionSummary totals={validated?.totals} />
         <PhysicalWorkspace container={container} entries={entries} revision={physicalRevision} />
       </main>

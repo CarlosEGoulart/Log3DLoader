@@ -27,6 +27,7 @@ interface CargoItemEditorProps {
   errors: ApiErrorDetail[];
   onSave: (item: CargoItem) => void;
   onCancel: () => void;
+  onDraftChange?: () => void;
 }
 
 export function CargoItemEditor({
@@ -35,6 +36,7 @@ export function CargoItemEditor({
   errors,
   onSave,
   onCancel,
+  onDraftChange,
 }: CargoItemEditorProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<CargoItem>(editing ?? EMPTY_ITEM);
@@ -47,6 +49,7 @@ export function CargoItemEditor({
     field: "length_cm" | "width_cm" | "height_cm" | "unit_weight_kg" | "quantity" | "loading_order",
     value: string,
   ) {
+    onDraftChange?.();
     setDraft((current) => ({ ...current, [field]: Number(value) }));
   }
 
@@ -59,6 +62,7 @@ export function CargoItemEditor({
   }
 
   function toggleOrientation(orientation: Orientation) {
+    onDraftChange?.();
     setDraft((current) => {
       const selected = current.allowed_orientations.includes(orientation);
       const next = selected
@@ -83,7 +87,10 @@ export function CargoItemEditor({
             aria-invalid={Boolean(errorState("id").detail)}
             aria-describedby={errorState("id").describedBy}
             value={draft.id}
-            onChange={(event) => setDraft((current) => ({ ...current, id: event.target.value }))}
+            onChange={(event) => {
+              onDraftChange?.();
+              setDraft((current) => ({ ...current, id: event.target.value }));
+            }}
           />
         </label>
         <label>
@@ -202,7 +209,10 @@ export function CargoItemEditor({
         <label>
           <input
             checked={draft.allow_items_above}
-            onChange={(event) => setDraft((current) => ({ ...current, allow_items_above: event.target.checked }))}
+            onChange={(event) => {
+              onDraftChange?.();
+              setDraft((current) => ({ ...current, allow_items_above: event.target.checked }));
+            }}
             type="checkbox"
           />
           {t.allowAbove}
@@ -210,7 +220,10 @@ export function CargoItemEditor({
         <label>
           <input
             checked={draft.allow_items_below}
-            onChange={(event) => setDraft((current) => ({ ...current, allow_items_below: event.target.checked }))}
+            onChange={(event) => {
+              onDraftChange?.();
+              setDraft((current) => ({ ...current, allow_items_below: event.target.checked }));
+            }}
             type="checkbox"
           />
           {t.allowBelow}

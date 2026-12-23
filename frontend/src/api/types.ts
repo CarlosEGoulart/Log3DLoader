@@ -72,6 +72,20 @@ export interface ValidatedComposition {
   totals: CompositionTotals;
 }
 
+export interface LoadPlanIssue {
+  sheet: string | null;
+  cell: string | null;
+  code: string;
+  reason: string;
+}
+
+export class LoadPlanImportError extends Error {
+  constructor(readonly issues: LoadPlanIssue[]) {
+    super("load_plan_import_failed");
+    this.name = "LoadPlanImportError";
+  }
+}
+
 export interface PieceRef {
   cargo_item_id: string;
   piece_index: number;

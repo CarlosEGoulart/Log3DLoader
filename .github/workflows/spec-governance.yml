@@ -59,6 +59,9 @@ jobs:
       - name: Verify deterministic XLSX export in domain and API
         run: python -X utf8 -m unittest tests.unit.domain.test_export tests.api.test_export -v
 
+      - name: Verify XLSX import in domain and multipart API
+        run: python -X utf8 -m unittest tests.unit.domain.test_import tests.api.test_import -v
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -99,6 +102,9 @@ jobs:
       - name: Verify load-plan download contract
         run: npm test -- --run src/tests/ExportPlanner.test.tsx
 
+      - name: Verify load-plan import preview and explicit apply
+        run: npm test -- --run src/tests/ImportPlanner.test.tsx
+
       - name: Build frontend
         run: npm run build
 
@@ -133,5 +139,13 @@ jobs:
           python -m pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Browser, real API and installed wheel including XLSX downloads in both viewports
+      - name: Browser, real API and installed wheel including XLSX import and export in both viewports
         run: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Verify XLSX preview, apply and invalid-workbook browser journeys
+        env:
+          PYTHONPATH: tests
+        run: |
+          python -X utf8 -m unittest \
+            test_browser_smoke.BrowserSmokeTests.test_import_export_round_trip_only_applies_after_preview_in_both_viewports \
+            test_browser_smoke.BrowserSmokeTests.test_import_invalid_workbook_preserves_draft_and_reports_cells_in_both_viewports -v

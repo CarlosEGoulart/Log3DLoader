@@ -11,8 +11,9 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from log3dloader.domain.errors import DomainValidationError
+from log3dloader.domain.importer import LoadPlanImportError
 
-from .errors import domain_error_response, request_error_response
+from .errors import domain_error_response, import_error_response, request_error_response
 from .routes import router
 
 
@@ -25,6 +26,13 @@ def create_app() -> FastAPI:
         description="Independent API for cargo and container load planning.",
     )
     app.include_router(router)
+
+    @app.exception_handler(LoadPlanImportError)
+    async def handle_import_error(
+        _request: Request,
+        error: LoadPlanImportError,
+    ) -> JSONResponse:
+        return import_error_response(error)
 
     @app.exception_handler(DomainValidationError)
     async def handle_domain_error(

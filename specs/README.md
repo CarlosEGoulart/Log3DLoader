@@ -23,6 +23,7 @@ Este diretório é a fonte canônica das especificações materializadas do Log3
 | 005 | [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11) | [005-solver-alocador-inicial](./005-solver-alocador-inicial/) | Distribuir peças em 1..N containers idênticos com solver determinístico e factível | 002, 003, 004 | [spec.md](./005-solver-alocador-inicial/spec.md) | [plan.md](./005-solver-alocador-inicial/plan.md) | Validada |
 | 006 | [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) | [006-prova-do-minimo](./006-prova-do-minimo/) | Demonstrar o número mínimo de containers em cargas pequenas com `proven`/`not_proven` explícitos | 003, 005 | [spec.md](./006-prova-do-minimo/spec.md) | [plan.md](./006-prova-do-minimo/plan.md) | Validada |
 | 007 | [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) | [007-exportacao-load-plan](./007-exportacao-load-plan/) | Exportar o plano atual como `load-plan.xlsx` determinístico com estrutura PDA1006-like | 002 | [spec.md](./007-exportacao-load-plan/spec.md) | [plan.md](./007-exportacao-load-plan/plan.md) | Validada |
+| 008 | [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18) | [008-importacao-load-plan](./008-importacao-load-plan/) | Importar `load-plan.xlsx` com validação por célula, preview e aplicação explícita | 002, 007 | [spec.md](./008-importacao-load-plan/spec.md) | [plan.md](./008-importacao-load-plan/plan.md) | Validada |
 
 ## Regras do índice
 
