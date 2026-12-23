@@ -62,6 +62,9 @@ jobs:
       - name: Verify XLSX import in domain and multipart API
         run: python -X utf8 -m unittest tests.unit.domain.test_import tests.api.test_import -v
 
+      - name: Verify persisted plan repository and API contracts
+        run: python -X utf8 -m unittest tests.unit.domain.test_plan_repository tests.api.test_plans -v
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -104,6 +107,9 @@ jobs:
 
       - name: Verify load-plan import preview and explicit apply
         run: npm test -- --run src/tests/ImportPlanner.test.tsx
+
+      - name: Verify persisted plan library
+        run: npm test -- --run src/tests/PlanLibrary.test.tsx
 
       - name: Build frontend
         run: npm run build
@@ -149,3 +155,8 @@ jobs:
           python -X utf8 -m unittest \
             test_browser_smoke.BrowserSmokeTests.test_import_export_round_trip_only_applies_after_preview_in_both_viewports \
             test_browser_smoke.BrowserSmokeTests.test_import_invalid_workbook_preserves_draft_and_reports_cells_in_both_viewports -v
+
+      - name: Verify persisted plans after wheel server restart
+        env:
+          PYTHONPATH: tests
+        run: python -X utf8 -m unittest test_browser_smoke.BrowserSmokeTests.test_plan_library_round_trip_with_installed_wheel_and_restart -v

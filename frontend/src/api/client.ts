@@ -12,6 +12,7 @@ import {
   type ValidatedComposition,
   type ValidatedContainerTemplate,
   type LoadPlanIssue,
+  type StoredPlan,
 } from "./types";
 
 interface ErrorPayload {
@@ -56,6 +57,66 @@ async function parseError(response: Response): Promise<ApiError> {
   } catch {
     return new ApiError(code, fallback, details);
   }
+}
+
+export type ManualDraft = {
+  container_template: ContainerTemplate;
+  cargo_items: CargoItem[];
+};
+
+async function planRequest<T>(
+  url: string, method: string, payload?: object, signal?: AbortSignal,
+): Promise<T> {
+  const response = await fetch(url, {
+    method,
+    ...(payload === undefined ? {} : {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+    signal,
+  });
+  if (!response.ok) throw await parseError(response);
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+const PLANS_URL = "/api/v1/plans";
+
+export function listPlans(signal?: AbortSignal): Promise<StoredPlan[]> {
+  return planRequest(PLANS_URL, "GET", undefined, signal);
+}
+
+export function getPlan(id: string, signal?: AbortSignal): Promise<StoredPlan> {
+  return planRequest(`${PLANS_URL}/${encodeURIComponent(id)}`, "GET", undefined, signal);
+}
+
+export function createPlan(name: string, composition: ManualDraft): Promise<StoredPlan> {
+  return planRequest(PLANS_URL, "POST", { name, composition });
+}
+
+export function savePlan(
+  id: string, composition: ManualDraft, expected_revision: number,
+): Promise<StoredPlan> {
+  return planRequest(`${PLANS_URL}/${encodeURIComponent(id)}`, "PUT", {
+    composition, expected_revision,
+  });
+}
+
+export function renamePlan(
+  id: string, name: string, expected_revision: number,
+): Promise<StoredPlan> {
+  return planRequest(`${PLANS_URL}/${encodeURIComponent(id)}/name`, "PATCH", {
+    name, expected_revision,
+  });
+}
+
+export function duplicatePlan(id: string, name: string): Promise<StoredPlan> {
+  return planRequest(`${PLANS_URL}/${encodeURIComponent(id)}/duplicate`, "POST", { name });
+}
+
+export function deletePlan(id: string, expected_revision: number): Promise<void> {
+  return planRequest(
+    `${PLANS_URL}/${encodeURIComponent(id)}?expected_revision=${expected_revision}`, "DELETE",
+  );
 }
 
 export async function validateContainerTemplate(

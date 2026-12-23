@@ -20,6 +20,7 @@ import { ContainerEditor } from "./components/ContainerEditor";
 import { ExportControl } from "./components/ExportControl";
 import { ImportControl } from "./components/ImportControl";
 import { PhysicalWorkspace } from "./components/PhysicalWorkspace";
+import { PlanLibrary } from "./components/PlanLibrary";
 import { useI18n } from "./i18n/provider";
 
 const DEFAULT_CONTAINER: ContainerTemplate = {
@@ -59,6 +60,7 @@ export default function App() {
   const [physicalRevision, setPhysicalRevision] = useState(0);
   const [importRevision, setImportRevision] = useState(0);
   const [editorRevision, setEditorRevision] = useState(0);
+  const [editorDraftDirty, setEditorDraftDirty] = useState(false);
   const revisionRef = useRef(0);
   const requestSerialRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -92,6 +94,7 @@ export default function App() {
 
   function applyImport(preview: ValidatedComposition) {
     invalidateComposition();
+    setEditorDraftDirty(false);
     setContainer({
       id: preview.container_template.id,
       length_cm: Number(preview.container_template.length_cm),
@@ -152,6 +155,7 @@ export default function App() {
   }
 
   function saveItem(item: CargoItem) {
+    setEditorDraftDirty(false);
     setEntries((current) => {
       if (!editingKey) return [...current, createCargoEntry(item)];
       return current.map((entry) =>
@@ -220,6 +224,11 @@ export default function App() {
       </header>
       <main>
         <h2 className="page-title">{t.planner}</h2>
+        <PlanLibrary
+          draft={{ container_template: container, cargo_items: entries.map((entry) => entry.item) }}
+          editorDraftDirty={editorDraftDirty}
+          onOpen={applyImport}
+        />
         <ContainerEditor
           value={container}
           canonical={canonicalContainer}
@@ -245,14 +254,18 @@ export default function App() {
             itemIndex={editingIndex()}
             errors={compositionErrors}
             onSave={saveItem}
-            onCancel={() => setEditingKey(null)}
-            onDraftChange={() => setImportRevision((current) => current + 1)}
+            onCancel={() => { setEditingKey(null); setEditorDraftDirty(false); }}
+            onDraftChange={() => {
+              setImportRevision((current) => current + 1);
+              setEditorDraftDirty(true);
+            }}
           />
           <CargoItemList
             entries={entries}
             validatedItems={validated?.cargo_items}
             onEdit={(key) => {
               setEditingKey(key);
+              setEditorDraftDirty(false);
               clearStatus();
             }}
             onRemove={removeItem}
