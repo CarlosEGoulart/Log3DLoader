@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
-- **Estado:** Em implementação; issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. O usuário aprovou explicitamente o plano revisado após decidir pela evolução do formato e pelos limites de 5 MiB/50 MiB.
+- **Estado:** Validada tecnicamente; os sete critérios foram verificados localmente e na CI da PR #19. Issue criada antes destes documentos e branch `feat/008-importacao-load-plan-xlsx` criada da `main` em `423525c46cfdb44412776fb6ddaf3ef591069403`. O usuário aprovou explicitamente o plano revisado após decidir pela evolução do formato e pelos limites de 5 MiB/50 MiB. A CI na SHA documental final, merge e fechamento da issue ainda precisam ser confirmados.
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 ### API
 
 - Endpoint versionado de upload para preview, com `multipart/form-data`, resposta estruturada da composição normalizada quando válida e diagnóstico estruturado quando inválida; OpenAPI descreve corpo, limites e respostas.
-- Limite de upload confirmado: arquivo de até **5 MiB (5.242.880 bytes)**, até 1.000 linhas de carga (limite da `CompositionRequest`) e limite conservador de descompactação do XLSX a fixar no plano aprovado; erros de tamanho distintos de erros por célula.
+- Limites aprovados: arquivo de até **5 MiB (5.242.880 bytes)**, até 1.000 linhas de carga (limite da `CompositionRequest`) e até **50 MiB descompactados**; erros de tamanho distintos de erros por célula.
 - O servidor não persiste nem altera o rascunho: aplicar é ação local explícita no frontend após preview válido; a API existente de validação continua disponível.
 
 ### Frontend
@@ -57,7 +57,7 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 1. Limites explícitos de tamanho e linhas; arquivos excessivos são rejeitados e erros estruturais/celulares são reportados com contexto.
 2. Preview mostra **container e cargas**, não apenas cargas.
 3. Importar não substitui automaticamente o rascunho; somente a ação **Aplicar** substitui container e itens juntos.
-4. **Limite de upload (confirmação posterior):** o usuário confirmou o teto de 5 MiB por arquivo. O tamanho máximo do conteúdo descompactado permanece proposta técnica para aprovação.
+4. **Limites confirmados:** o usuário confirmou o teto de 5 MiB por arquivo e aprovou o limite descompactado de 50 MiB no plano revisado.
 5. **Round-trip (confirmação posterior):** evoluir o formato da 007 nesta spec para preservar **todas** as orientações permitidas. Manter as 15 colunas e aceitar workbooks da 007 com orientação única.
 
 ## Propostas técnicas
@@ -78,5 +78,5 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 - [x] Limites de 5 MiB de upload, 1.000 linhas de carga e 50 MiB descompactados são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
 - [x] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
 - [x] O frontend exibe preview de container e cargas e só substitui o rascunho na ação explícita; erros e respostas obsoletas não substituem dados.
-- [ ] Interface `en`/`pt-BR` acessível por teclado e responsiva; testes backend, frontend e browser/wheel, lint, type-check, build, audit, validadores e quatro jobs de CI passam.
+- [x] Interface `en`/`pt-BR` acessível por teclado e responsiva; testes backend, frontend e browser/wheel, lint, type-check, build, audit, validadores e quatro jobs de CI passam.
 - [x] A investigação REA requerida identifica observado/inferido/desconhecido, Evidence IDs e cobertura limitada sem atribuir ao oracle o formato próprio da 007.

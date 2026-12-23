@@ -19,7 +19,7 @@ A materialização de uma capacidade segue o fluxo SDD completo: entrevista, apr
 - **Em refinamento** — entrevista em andamento, sem issue.
 - **Aprovada** — escopo aprovado para materialização; issue e documentos podem existir, mas a implementação depende da aprovação explícita do plano materializado.
 - **Em implementação** — issue, spec e TDD ativos.
-- **Validada** — critérios verificados, PR mergeada e issue fechada.
+- **Validada** — critérios técnicos verificados e CI da PR confirmada; o encerramento administrativo ainda exige PR mergeada, issue fechada e `main` sincronizada. Não iniciar outra capacidade enquanto esse encerramento estiver pendente.
 
 ## Objetivo do produto
 
@@ -52,7 +52,7 @@ Uma spec posterior pode evoluir uma tela já entregue, mas deve incluir a primei
 | `005` | Validada | [#11](https://github.com/CarlosEGoulart/Log3DLoader/issues/11) | Solver alocador inicial determinístico | `002`–`004` | Packing inicial factível em `1..N` containers idênticos | Ação **Run packing**, progresso, resultado por container e métricas | Fluxo Pack, `/api/pack` e tie-breaking observável |
 | `006` | Validada | [#13](https://github.com/CarlosEGoulart/Log3DLoader/issues/13) | Prova do mínimo em casos pequenos | `003`, `005` | `optimality=proven` quando o mínimo é demonstrado | Indicador `proven`/`not_proven` e explicação no resultado | Limites e status de optimalidade do oracle |
 | `007` | Validada | [#15](https://github.com/CarlosEGoulart/Log3DLoader/issues/15) | Exportação de `load-plan.xlsx` | `002` | Workbook genérico PDA1006-like e determinístico | Ação de download, nome do arquivo e feedback de exportação | Download/export e semântica de colunas |
-| `008` | Em implementação | [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18) | Importação de `load-plan.xlsx` | `002`, `007` | Round-trip e erros por aba/célula | Upload, preview, erros por célula e aplicação do arquivo | Upload, preview e mensagens de erro |
+| `008` | Validada | [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18) | Importação de `load-plan.xlsx` | `002`, `007` | Round-trip e erros por aba/célula | Upload, preview, erros por célula e aplicação do arquivo | Upload, preview e mensagens de erro |
 | `009` | Planejada | — | Gerência de planos persistidos | `002` | CRUD de planos e container template em SQLite local | Biblioteca de planos, salvar, abrir, duplicar, renomear e excluir | Save plan e limitações de conta |
 | `010` | Planejada | — | Visualização 3D do plano | `002`, `005` | Snapshot de containers e cargas para renderização | Cena Three.js, navegação entre containers, seleção e dimensões | Cena, labels, cores e seleção |
 | `011` | Planejada | — | Ajuste manual completo em 3D | `003`, `004`, `005`, `010` | Persistência de placements, conflitos e recálculo do excedente | Mover, rotacionar, adicionar, remover, editar, undo/redo e compactação | Drag, rotação, occupied target e overrides |
