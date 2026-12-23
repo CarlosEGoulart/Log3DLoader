@@ -4,7 +4,7 @@
 
 - **Issue:** [#20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20)
 - **Especificação:** `specs/009-gerencia-planos-persistidos/spec.md`
-- **Estado:** Em implementação; entrevista e plano aprovados antes da issue, branch e documentos. Nenhuma outra spec em implementação.
+- **Estado:** Validada nos seis critérios técnicos após [run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812) com quatro jobs verdes na SHA `6c31e066528451e2f548c89cec7e187463d40aaf`; entrevista e plano aprovados antes da issue, branch e documentos. PR #21 permanece em draft até CI verde na última SHA documental e merge. Nenhuma outra spec em implementação.
 
 ## Dependências e decisões
 
@@ -81,9 +81,9 @@
 
 ## Etapa 10 — PR, gates finais e encerramento
 
-- [ ] Publicar PR com `Closes #20` somente após implementação e documentação completas na mesma branch.
+- [x] Publicar PR com `Closes #20` somente após implementação e documentação completas na mesma branch.
   - Ação: PR [#21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21) aberta **em draft** com `Closes #20` após commits das Etapas 1–9, matriz de aceite e documentação operacional. Em revisão final, impedir falso feedback de sucesso quando um segundo aviso de descarte é cancelado durante uma resposta tardia; a CI é reexecutada após cada commit de revisão. Revisar diff, índice, matriz e checklist técnico; exigir quatro jobs verdes na SHA documental final.
-  - Verificação: CI `validate`, `backend`, `frontend`, `integration` na SHA final e critério por critério verificado antes de mesclar.
+  - Verificação: na SHA técnica `6c31e066528451e2f548c89cec7e187463d40aaf`, os quatro jobs `validate`, `backend`, `frontend`, `integration` passaram ([run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812)); seis critérios da matriz verificados. Backend 234/234, frontend 85/85, browser/wheel 13/13, governança 35/35, lint/type-check/build/audit e validadores local/remoto OK. Esta atualização documental muda a SHA: **revalidar os quatro jobs na última SHA da PR antes de sair de draft ou mesclar**; registrar a prova final em comentário da PR sem novo commit.
 - [ ] Confirmar merge, fechamento e sincronização sem antecipar a evidência.
   - Ação: merge preservando commits por etapa; confirmar issue #20 fechada pela PR; checkout/pull de `main`.
   - Verificação: API GitHub, árvore limpa e validadores novamente OK; registro administrativo posterior ao fato.

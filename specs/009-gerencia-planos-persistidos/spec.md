@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20)
-- **Estado:** Em implementação. Issue criada antes destes documentos; branch `feat/009-gerencia-planos-persistidos` criada de `main` limpa. Entrevista guiada e plano de execução aprovados explicitamente antes de implementar.
+- **Estado:** Validada; seis critérios verificados localmente e quatro jobs da CI verdes na SHA técnica `6c31e066528451e2f548c89cec7e187463d40aaf` ([run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812)). Issue criada antes destes documentos; branch `feat/009-gerencia-planos-persistidos` criada de `main` limpa. Entrevista guiada e plano de execução aprovados explicitamente antes de implementar. **Gate pré-merge:** revalidar a CI na última SHA documental da PR após este registro, sem antecipar merge/fechamento.
 
 ## Objetivo
 
@@ -64,4 +64,4 @@ Persistir e recuperar planos locais sem autenticação, com CRUD em SQLite e bib
 - [x] Nome duplicado sem distinção de caixa ou revisão antiga devolve 409 sem perda de dados; IDs ausentes devolvem 404, dados inválidos 422; OpenAPI documenta cada contrato.
 - [x] O painel bilíngue executa todas as ações reais contra API, preserva o rascunho em erros/conflitos e exige confirmação antes de descartar alterações não salvas.
 - [x] REA focal documenta Evidence IDs e limites sem presumir acesso a recursos autenticados.
-- [ ] Testes backend, frontend e browser/wheel móvel/desktop, regressões, lint, type-check, build, audit, validadores local/remoto e os quatro jobs de CI passam na SHA documental final antes do merge.
+- [x] Testes backend, frontend e browser/wheel móvel/desktop, regressões, lint, type-check, build, audit, validadores local/remoto e os quatro jobs de CI passam na SHA documental final antes do merge. Evidência inicial verificada na SHA `6c31e066528451e2f548c89cec7e187463d40aaf`; **a última SHA documental deve receber nova CI verde antes do merge**.
