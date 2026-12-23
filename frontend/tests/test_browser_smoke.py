@@ -15,7 +15,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 from openpyxl import load_workbook
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -269,8 +269,8 @@ class BrowserSmokeTests(unittest.TestCase):
                     self.assertEqual(0, page.get_by_role("button", name="Edit item CURRENT-CARGO").count())
                     self.assertEqual(0, panel.get_by_role("button", name="Apply preview").count())
                     page.get_by_role("button", name="Edit item XLSX-CARGO").click()
-                    self.assertEqual("3", page.get_by_label("Quantity").input_value())
-                    self.assertEqual("4", page.get_by_label("Stop group").input_value())
+                    expect(page.get_by_label("Quantity")).to_have_value("3")
+                    expect(page.get_by_label("Stop group")).to_have_value("4")
                     self.assertEqual(6, page.get_by_role(
                         "group", name="Allowed orientations"
                     ).locator("input:checked").count())

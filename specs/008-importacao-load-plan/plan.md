@@ -90,6 +90,7 @@
 - [ ] Abrir PR com `Closes #18` e confirmar os quatro jobs na SHA documental final.
   - Ação: [PR draft #19](https://github.com/CarlosEGoulart/Log3DLoader/pull/19) criada da branch `feat/008-importacao-load-plan-xlsx` para `main`, com `Closes #18`, depois da documentação e matriz locais completas; promovê-la somente após os checks na SHA documental final.
   - Verificação pendente: CI `validate`, `backend`, `frontend`, `integration` concluída com sucesso na SHA da PR **depois** deste registro documental antes de mesclar.
+  - Correção da CI: na SHA `d95685db18107c2ff5555a68e17b0205460c3077`, [run 51325169271](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51325169271) passou em `validate`, `backend` e `frontend`, mas `integration` falhou: o teste browser leu `Quantity=1` imediatamente após clicar em editar, antes do efeito React apresentar `Quantity=3`. O teste agora usa a espera observável `expect(...).to_have_value` para quantidade e grupo; os dois cenários browser de importação passaram localmente após a correção. Exigir nova CI verde na SHA com esta alteração; o run anterior não é aceite.
 - [ ] Mesclar **somente** após implementação e documentação completas e confirmar encerramento.
   - Ação: merge com commits por etapa preservados; confirmar issue #18 fechada, fazer checkout/pull de `main` e não criar branch ou issue de correção documental.
   - Verificação: PR mergeada e issue fechada na API GitHub, `main` sincronizada/limpa e validadores novamente OK.

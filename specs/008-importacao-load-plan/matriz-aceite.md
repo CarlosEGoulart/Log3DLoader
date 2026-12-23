@@ -3,6 +3,7 @@
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
 - **PR:** [#19](https://github.com/CarlosEGoulart/Log3DLoader/pull/19), draft com `Closes #18`, base `main`; sem merge até a CI na SHA final.
 - **Estado:** aceite local verificado; CI remota na SHA documental final, PR, merge e encerramento administrativo ainda pendentes. O roadmap e `specs/README.md` permanecem **Em implementação** até a merge da PR e o fechamento da issue.
+- **CI anterior (não aceita):** [run 51325169271](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51325169271) na SHA `d95685db18107c2ff5555a68e17b0205460c3077`: `validate`, `backend`, `frontend` verdes; `integration` falhou por leitura prematura do formulário React no teste browser. Teste sincronizado por valor renderizado; aguardar CI na SHA corrigida.
 
 | Critério de `spec.md` | Evidência verificável | Estado |
 |---|---|---|
