@@ -1,6 +1,7 @@
 # Matriz de aceite — SPEC 008
 
 - **Issue:** [#18](https://github.com/CarlosEGoulart/Log3DLoader/issues/18)
+- **PR:** [#19](https://github.com/CarlosEGoulart/Log3DLoader/pull/19), draft com `Closes #18`, base `main`; sem merge até a CI na SHA final.
 - **Estado:** aceite local verificado; CI remota na SHA documental final, PR, merge e encerramento administrativo ainda pendentes. O roadmap e `specs/README.md` permanecem **Em implementação** até a merge da PR e o fechamento da issue.
 
 | Critério de `spec.md` | Evidência verificável | Estado |
