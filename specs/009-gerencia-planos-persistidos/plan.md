@@ -63,9 +63,9 @@
 
 ## Etapa 7 — Testes RED do frontend
 
-- [ ] Cobrir jornada da biblioteca, rascunho, conflito, i18n e acessibilidade.
-  - Ação: adicionar testes de componentes antes do painel.
-  - Verificação: RED por capacidade ausente; suíte antiga verde.
+- [x] Cobrir jornada da biblioteca, rascunho, conflito, i18n e acessibilidade.
+  - Ação: `frontend/src/tests/PlanLibrary.test.tsx` contém quatro jornadas iniciais de carregamento/vazio, criar/salvar, confirmação de descarte e conflito preservando rascunho; ampliar na Etapa 8 para duplicar/renomear/excluir, teclado e idiomas.
+  - Verificação: `npm test -- --reporter=dot` executou 80 testes: 76 anteriores passaram e os quatro novos falharam por não existir o botão acessível `Open plan library` (RED esperado).
 
 ## Etapa 8 — Frontend GREEN
 
