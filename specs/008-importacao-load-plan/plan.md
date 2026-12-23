@@ -54,9 +54,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Cobrir multipart, OpenAPI, preview, erros estruturados e limites.
-  - Ação: adicionar testes HTTP para XLSX válido/vazio/inválido, tamanho e regressões.
-  - Verificação: falha apenas por endpoint/contrato ausente, sem falha ambiental.
+- [x] Cobrir multipart, OpenAPI, preview, erros estruturados e limites.
+  - Ação: `backend/tests/api/test_import.py` acrescenta 11 testes HTTP com upload multipart real (`files=`), usando XLSX da API de exportação: preview normalizado de container, cargas, orientações e totais; composição vazia; formato original com uma orientação; múltiplos erros por célula sem preview; ZIP inválido; limites de upload 5 MiB, ZIP expandido 50 MiB e 1.000 linhas; ausência do arquivo/JSON incorreto; contrato OpenAPI com request binário, limites e respostas 200/413/422; regressão das rotas de exportação e validação. O contrato RED usa `POST /api/v1/compositions/import/preview`, resposta `CompositionResponse` e erros `{error: "load_plan_import_failed", details: [{sheet, cell, code, reason}]}` (413 para limites de bytes e 422 para demais erros).
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest backend.tests.api.test_import -v` confirmou **11 RED esperados**: dez falhas por `405 Method Not Allowed` no POST de preview ausente e um `KeyError` pela rota ausente no OpenAPI. Descoberta de `backend/tests`: **217** testes; os **207** anteriores, excluindo apenas `api.test_import`, passaram. `python -X utf8 -m py_compile backend/tests/api/test_import.py`, `validate_specs.py`, `validate_issue_links.py` e **35/35** testes de governança passaram; nenhuma implementação GREEN da Etapa 6 foi iniciada.
 
 ## Etapa 6 — API GREEN
 
