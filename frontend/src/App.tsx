@@ -20,6 +20,7 @@ import { ContainerEditor } from "./components/ContainerEditor";
 import { ExportControl } from "./components/ExportControl";
 import { ImportControl } from "./components/ImportControl";
 import { PhysicalWorkspace } from "./components/PhysicalWorkspace";
+import { PlanLibrary } from "./components/PlanLibrary";
 import { useI18n } from "./i18n/provider";
 
 const DEFAULT_CONTAINER: ContainerTemplate = {
@@ -220,6 +221,10 @@ export default function App() {
       </header>
       <main>
         <h2 className="page-title">{t.planner}</h2>
+        <PlanLibrary
+          draft={{ container_template: container, cargo_items: entries.map((entry) => entry.item) }}
+          onOpen={applyImport}
+        />
         <ContainerEditor
           value={container}
           canonical={canonicalContainer}

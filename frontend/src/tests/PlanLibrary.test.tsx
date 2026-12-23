@@ -73,7 +73,7 @@ describe("persisted plan library (SPEC 009) — RED", () => {
         body: expect.stringContaining('"id":"CURRENT"'),
       }),
     ));
-    expect(await screen.findByText("Example · v1")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText("Example · v1")).toHaveLength(2));
     await user.click(screen.getByRole("button", { name: "Save plan" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/plans/plan-1",
@@ -93,7 +93,7 @@ describe("persisted plan library (SPEC 009) — RED", () => {
     await user.type(screen.getByLabelText("Item ID"), "CURRENT");
     await user.click(screen.getByRole("button", { name: "Add item" }));
     await user.click(screen.getByRole("button", { name: "Open plan library" }));
-    expect(await screen.findByText("Example · v1")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText("Example · v1")).toHaveLength(1));
     await user.click(screen.getByRole("button", { name: "Open Example" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.getByText("CURRENT")).toBeInTheDocument();
@@ -111,11 +111,76 @@ describe("persisted plan library (SPEC 009) — RED", () => {
     await user.click(screen.getByRole("button", { name: "Open plan library" }));
     await user.type(screen.getByRole("textbox", { name: "Plan name" }), "Example");
     await user.click(screen.getByRole("button", { name: "Create plan" }));
-    expect(await screen.findByText("Example · v1")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText("Example · v1")).toHaveLength(2));
     await user.type(screen.getByLabelText("Item ID"), "CURRENT");
     await user.click(screen.getByRole("button", { name: "Add item" }));
     await user.click(screen.getByRole("button", { name: "Save plan" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("conflict");
     expect(screen.getByText("CURRENT")).toBeInTheDocument();
+  });
+
+  it("duplicates, renames and deletes a plan with a confirmation and explicit revisions", async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const copy = { ...stored, id: "plan-2", name: "Copy" };
+    const renamed = { ...stored, name: "Updated", revision: 2 };
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      if (url === "/api/v1/plans" && init?.method === "GET") return json([stored]);
+      if (url === "/api/v1/plans/plan-1/duplicate") return json(copy, 201);
+      if (url === "/api/v1/plans/plan-1/name") return json(renamed);
+      if (url === "/api/v1/plans/plan-1?expected_revision=2") return new Response(null, { status: 204 });
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    renderPlanner();
+    await user.click(screen.getByRole("button", { name: "Open plan library" }));
+    expect(await screen.findByText("Example · v1")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Plan name" }), "Copy");
+    await user.click(screen.getByRole("button", { name: "Duplicate Example" }));
+    expect(await screen.findByText("Copy · v1")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Plan name" }), "Updated");
+    await user.click(screen.getByRole("button", { name: "Rename Example" }));
+    expect(await screen.findByText("Updated · v2")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/plans/plan-1/name",
+      expect.objectContaining({ method: "PATCH", body: expect.stringContaining('"expected_revision":1') }),
+    );
+    await user.click(screen.getByRole("button", { name: "Delete Updated" }));
+    expect(screen.getByText("Updated · v2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete Updated" }));
+    await waitFor(() => expect(screen.queryByText("Updated · v2")).not.toBeInTheDocument());
+    expect(screen.getByText("Copy · v1")).toBeInTheDocument();
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens a persisted draft and keeps translations and keyboard navigation available", async () => {
+    const user = userEvent.setup();
+    const other = {
+      ...stored, name: "Loaded", composition: {
+        ...empty, container_template: { ...empty.container_template, id: "LOADED-CT" },
+      },
+    };
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
+      url === "/api/v1/plans" ? json([other]) : json(other));
+    renderPlanner();
+    await user.selectOptions(screen.getByLabelText("Language"), "pt-BR");
+    await user.click(screen.getByRole("button", { name: "Abrir biblioteca de planos" }));
+    expect(await screen.findByText("Loaded · v1")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Abrir Loaded" }));
+    expect(await screen.findByLabelText("ID do container")).toHaveValue("LOADED-CT");
+    expect(screen.getByRole("region", { name: "Biblioteca de planos" })).toBeInTheDocument();
+  });
+
+  it("shows a retry path on network failure, leaving the manual editor intact", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce(json([]));
+    renderPlanner();
+    await user.click(screen.getByRole("button", { name: "Open plan library" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not complete plan action.");
+    expect(screen.getByLabelText("Container ID")).toHaveValue("CT-1");
+    await user.click(screen.getByRole("button", { name: "Refresh plans" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("No saved plans yet.")).toBeInTheDocument();
   });
 });

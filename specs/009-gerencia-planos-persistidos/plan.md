@@ -69,9 +69,9 @@
 
 ## Etapa 8 — Frontend GREEN
 
-- [ ] Integrar biblioteca na página atual à API real.
-  - Ação: cliente tipado, estados, confirmação de descarte, revisão e rascunho; editor e importação/exportação intactos.
-  - Verificação: frontend GREEN, lint, type-check, build, audit e regressão backend.
+- [x] Integrar biblioteca na página atual à API real.
+  - Ação: `components/PlanLibrary.tsx` contém painel recolhível carregado sob demanda para não interferir nos fluxos existentes, CRUD tipado em `api/client.ts`, nome/revisão, confirmação nativa antes de abrir com alterações não salvas ou excluir, erro/conflito sem limpar rascunho, respostas de lista obsoletas descartadas; `App.tsx` integra editor e restauração; dicionários `en`/`pt-BR` e CSS responsivo adicionados. Sete jornadas frontend cobrem carregamento/vazio, CRUD, confirmação, conflito, falha de rede e idioma.
+  - Verificação: `npm test -- --reporter=dot` passou 83/83, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (zero vulnerabilidades) e suíte backend 234/234 passaram. Rodar novamente após última correção de estilo e controles antes do commit.
 
 ## Etapa 9 — Browser, CI e documentação de aceite
 
