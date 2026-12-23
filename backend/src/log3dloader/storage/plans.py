@@ -25,6 +25,10 @@ class PlanConflict(Exception):
     """The name or expected revision conflicts with stored data."""
 
 
+class PlanInvalidName(ValueError):
+    """The supplied name is blank, too long, or not text."""
+
+
 @dataclass(frozen=True, slots=True)
 class StoredPlan:
     id: str
@@ -37,10 +41,10 @@ class StoredPlan:
 
 def _name(value: str) -> str:
     if not isinstance(value, str):
-        raise ValueError("Plan name must be text.")
+        raise PlanInvalidName("Plan name must be text.")
     name = value.strip()
     if not name or len(name) > 100:
-        raise ValueError("Plan name must contain between 1 and 100 characters.")
+        raise PlanInvalidName("Plan name must contain between 1 and 100 characters.")
     return name
 
 

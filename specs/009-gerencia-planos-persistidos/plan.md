@@ -57,9 +57,9 @@
 
 ## Etapa 6 — API GREEN
 
-- [ ] Expor CRUD versionado e tipos sem alterar rotas existentes.
-  - Ação: integrar repositório ao app e documentar request/response.
-  - Verificação: testes HTTP GREEN, suíte backend e validadores.
+- [x] Expor CRUD versionado e tipos sem alterar rotas existentes.
+  - Ação: `api/plans.py` expõe criar/listar/obter/salvar/renomear/duplicar/excluir sob `/api/v1/plans`; `schemas.py` tipa requests/responses; `create_app(database_path=...)` configura banco por instância, com padrão no diretório de dados local (ou `LOG3DLOADER_DATA_DIR`), sem escrever no Git no import.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q` passou com 234 testes, incluindo seis HTTP; o teste de versão `0` revelou validação 422 correta, então o cenário de conflito foi corrigido para usar revisão positiva obsoleta `1` após salvar revisão `2`. Executar validadores antes de marcar commit.
 
 ## Etapa 7 — Testes RED do frontend
 

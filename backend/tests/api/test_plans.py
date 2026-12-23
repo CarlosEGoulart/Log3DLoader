@@ -114,17 +114,21 @@ class PlansApiTests(unittest.TestCase):
         duplicate = self.create("STRASSE")
         self.assertEqual(409, duplicate.status_code)
         self.assertEqual("plan_conflict", duplicate.json()["error"])
+        saved = self.client.put(
+            f"{ROOT}/{plan['id']}",
+            json={"composition": VALID_PAYLOAD, "expected_revision": 1},
+        ).json()
         stale = self.client.put(
             f"{ROOT}/{plan['id']}",
             json={"composition": {**VALID_PAYLOAD, "cargo_items": []},
-                  "expected_revision": 0},
+                  "expected_revision": 1},
         )
         self.assertEqual(409, stale.status_code)
-        self.assertEqual(plan, self.client.get(f"{ROOT}/{plan['id']}").json())
+        self.assertEqual(saved, self.client.get(f"{ROOT}/{plan['id']}").json())
         self.assertEqual(
             409,
             self.client.delete(
-                f"{ROOT}/{plan['id']}", params={"expected_revision": 0}
+                f"{ROOT}/{plan['id']}", params={"expected_revision": 1}
             ).status_code,
         )
 

@@ -57,6 +57,24 @@ class CompositionRequest(ApiModel):
         return cargo_items
 
 
+class PlanCreateRequest(ApiModel):
+    name: str = Field(min_length=1, max_length=100)
+    composition: CompositionRequest
+
+
+class PlanSaveRequest(ApiModel):
+    composition: CompositionRequest
+    expected_revision: int = Field(ge=1)
+
+
+class PlanNameRequest(ApiModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class PlanRenameRequest(PlanNameRequest):
+    expected_revision: int = Field(ge=1)
+
+
 class PieceRefRequest(ApiModel):
     cargo_item_id: str = Field(min_length=1, max_length=100)
     piece_index: StrictInt
@@ -129,6 +147,15 @@ class CompositionResponse(ApiModel):
     container_template: ContainerTemplateResponse
     cargo_items: list[CargoItemResponse]
     totals: CompositionTotalsResponse
+
+
+class PlanResponse(ApiModel):
+    id: str
+    name: str
+    composition: CompositionResponse
+    revision: int
+    created_at: str
+    updated_at: str
 
 
 class PieceRefResponse(ApiModel):
