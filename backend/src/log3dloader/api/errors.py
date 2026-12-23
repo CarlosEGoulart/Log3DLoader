@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from log3dloader.domain.errors import DomainValidationError
+from log3dloader.domain.importer import LoadPlanImportError
 
 
 def _json_safe(value: object | None) -> object | None:
@@ -53,6 +54,28 @@ def domain_error_response(error: DomainValidationError) -> JSONResponse:
                     error.reason,
                     error.value,
                 )
+            ],
+        },
+    )
+
+
+def import_error_response(error: LoadPlanImportError) -> JSONResponse:
+    """Translate workbook diagnostics without returning any partial preview."""
+
+    return JSONResponse(
+        status_code=413 if any(
+            issue.code in {"file_too_large", "zip_too_large"} for issue in error.issues
+        ) else 422,
+        content={
+            "error": "load_plan_import_failed",
+            "details": [
+                {
+                    "sheet": issue.sheet,
+                    "cell": issue.cell,
+                    "code": issue.code,
+                    "reason": issue.reason,
+                }
+                for issue in error.issues
             ],
         },
     )

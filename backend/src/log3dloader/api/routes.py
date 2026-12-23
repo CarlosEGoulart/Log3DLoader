@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import Response
 
 from log3dloader import __version__
 from log3dloader.domain.errors import DomainValidationError
 from log3dloader.domain.export import build_load_plan
+from log3dloader.domain.importer import MAX_UPLOAD_BYTES, import_load_plan
 from log3dloader.domain.packing import pack
 from log3dloader.domain.physical import validate_placements
 from log3dloader.domain.unloading import validate_unloading
@@ -30,6 +31,7 @@ from .schemas import (
     ContainerTemplateRequest,
     ContainerTemplateResponse,
     HealthResponse,
+    LoadPlanImportErrorResponse,
     PackingCompositionRequest,
     PackingCompositionResponse,
     PhysicalCompositionRequest,
@@ -103,6 +105,39 @@ def export_composition(request: CompositionRequest) -> Response:
         media_type=XLSX_MEDIA_TYPE,
         headers={"Content-Disposition": f'attachment; filename="{workbook.filename}"'},
     )
+
+
+@router.post(
+    "/compositions/import/preview",
+    response_model=CompositionResponse,
+    responses={
+        413: {
+            "model": LoadPlanImportErrorResponse,
+            "description": "Upload exceeds 5 MiB or XLSX expands beyond 50 MiB.",
+        },
+        422: {
+            "model": LoadPlanImportErrorResponse,
+            "description": "Invalid XLSX structure or cells; missing multipart file also returns 422.",
+        },
+    },
+    tags=["compositions"],
+)
+async def preview_imported_composition(
+    file: UploadFile = File(...),
+) -> CompositionResponse:
+    """Preview a multipart XLSX (5 MiB upload, 50 MiB expanded, 1,000 cargo rows).
+
+    Never persist or apply it: the client explicitly applies the returned
+    container and cargo items only after a successful preview.
+    """
+
+    try:
+        # Read at most one byte beyond the limit; the importer emits the
+        # structured file_too_large diagnostic without parsing the archive.
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        return composition_to_response(import_load_plan(content))
+    finally:
+        await file.close()
 
 
 @router.post(

@@ -246,3 +246,15 @@ class ApiErrorDetail(ApiModel):
 class ApiErrorResponse(ApiModel):
     error: str
     details: list[ApiErrorDetail]
+
+
+class LoadPlanImportIssueResponse(ApiModel):
+    sheet: str | None
+    cell: str | None
+    code: str
+    reason: str
+
+
+class LoadPlanImportErrorResponse(ApiModel):
+    error: Literal["load_plan_import_failed"]
+    details: list[LoadPlanImportIssueResponse]

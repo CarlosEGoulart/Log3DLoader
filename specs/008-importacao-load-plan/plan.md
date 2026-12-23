@@ -60,9 +60,9 @@
 
 ## Etapa 6 — API GREEN
 
-- [ ] Expor preview versionado sem persistir ou aplicar no servidor.
-  - Ação: endpoint multipart com respostas tipadas, mapeamento de diagnósticos e OpenAPI.
-  - Verificação: novos testes HTTP verdes e suíte backend completa.
+- [x] Expor preview versionado sem persistir ou aplicar no servidor.
+  - Ação: `POST /api/v1/compositions/import/preview` aceita o campo `file` em `multipart/form-data`, lê no máximo 5 MiB + 1 byte e delega ao importador do domínio (limite ZIP descompactado 50 MiB e 1.000 cargas). Responde com `CompositionResponse` existente e não persiste nem aplica dados. `LoadPlanImportError` é mapeado a `{error: "load_plan_import_failed", details: [{sheet, cell, code, reason}]}` com 413 para limites de bytes e 422 para conteúdo inválido; schemas tipados e OpenAPI documentam corpo, limites e respostas. `python-multipart` virou dependência de produção. Os testes RED da Etapa 5 foram alinhados à serialização exata já estabelecida pela API (decimais como strings) e aos metadados adicionais gerados pelo OpenAPI, sem alterar os contratos anteriores.
+  - Verificação: após `python -m pip install -e 'backend[dev]'`, `PYTHONPATH=backend/src python -X utf8 -m unittest backend.tests.api.test_import -q`: **11/11 OK**; `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`: **218/218 OK**. `validate_specs.py` e `validate_issue_links.py` OK; testes de governança **35/35 OK**. Aviso não bloqueante emitido por Starlette para o TestClient/httpx da versão instalada; frontend e CI pertencem às próximas etapas.
 
 ## Etapa 7 — Testes RED do frontend
 
