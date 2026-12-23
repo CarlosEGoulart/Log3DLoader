@@ -8,8 +8,8 @@ Approved decisions covered here:
   English; ``Max Payload`` belongs to the container header block and is not
   a cargo column;
 - ``Loading Order`` carries the validated stop-group semantics of SPEC 004;
-- the ``Orientation`` column uses the six canonical orientations, choosing
-  the first allowed one in canonical order;
+- the ``Orientation`` column uses the six canonical orientations, retaining
+  every allowed one in canonical order (a single value keeps its old encoding);
 - an empty composition exports a valid workbook with headers only;
 - no operational client data (Millpar, PDA1006, TSW, CEA3022, CDA1022,
   SCRIPTS_P2P) appears in the workbook or the core.
@@ -107,8 +107,8 @@ class ExportDomainTests(unittest.TestCase):
         self.fail("the Cargo sheet must contain the fifteen approved cargo columns")
 
     def expected_row(self, item, container):
-        orientation = next(
-            value for value in self.ORIENTATIONS if value in item.allowed_orientations
+        orientation = ",".join(
+            value.value for value in self.ORIENTATIONS if value in item.allowed_orientations
         )
         return (
             item.id,
@@ -122,7 +122,7 @@ class ExportDomainTests(unittest.TestCase):
             item.loading_order,
             item.allow_items_above,
             item.allow_items_below,
-            orientation.value,
+            orientation,
             container.length_mm,
             container.width_mm,
             container.height_mm,
@@ -199,13 +199,15 @@ class ExportDomainTests(unittest.TestCase):
         data = rows[header + 1 :]
         self.assertEqual(
             [
-                ("A", None, 100, 100, 100, 100, 1, 100, 2, True, False, "standard_0", 1000, 1000, 1000),
-                ("B", None, 100, 100, 100, 100, 1, 100, 1, False, True, "standard_0", 1000, 1000, 1000),
+                ("A", None, 100, 100, 100, 100, 1, 100, 2, True, False,
+                 "standard_0,standard_90,turn_up_0,turn_up_90,turn_side_0,turn_side_90", 1000, 1000, 1000),
+                ("B", None, 100, 100, 100, 100, 1, 100, 1, False, True,
+                 "standard_0,standard_90,turn_up_0,turn_up_90,turn_side_0,turn_side_90", 1000, 1000, 1000),
             ],
             data,
         )
 
-    def test_orientation_column_uses_the_canonical_first_allowed_value(self):
+    def test_orientation_column_uses_all_allowed_values_in_canonical_order(self):
         self.assertEqual(
             list(Orientation), list(self.ORIENTATIONS), "six canonical orientations"
         )
@@ -218,7 +220,9 @@ class ExportDomainTests(unittest.TestCase):
         header = self.header_index(rows)
         data = rows[header + 1 :]
         self.assertEqual(
-            ["standard_0", "standard_0", "turn_up_0"], [row[11] for row in data]
+            ["standard_0,standard_90,turn_up_0,turn_up_90,turn_side_0,turn_side_90",
+             "standard_0,turn_side_90", "turn_up_0"],
+            [row[11] for row in data],
         )
 
     def test_empty_composition_exports_headers_only(self):

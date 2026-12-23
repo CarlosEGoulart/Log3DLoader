@@ -68,11 +68,16 @@ def build_load_plan(draft: CompositionDraft) -> LoadPlanFile:
     workbook.properties.lastModifiedBy = "Log3DLoader"
     workbook.properties.created = _FIXED_TIMESTAMP
     workbook.properties.modified = _FIXED_TIMESTAMP
-    sheet.append(("Container", container.id, "Max Payload", container.max_payload_g))
+    sheet.append((
+        "Container", container.id, "Max Payload", container.max_payload_g,
+        "Container Length", container.length_mm,
+        "Container Width", container.width_mm,
+        "Container Height", container.height_mm,
+    ))
     sheet.append(CARGO_COLUMNS)
     for item in draft.cargo_items:
-        orientation = next(
-            value for value in ORIENTATIONS if value in item.allowed_orientations
+        orientations = ",".join(
+            value.value for value in ORIENTATIONS if value in item.allowed_orientations
         )
         sheet.append(
             (
@@ -87,7 +92,7 @@ def build_load_plan(draft: CompositionDraft) -> LoadPlanFile:
                 item.loading_order,
                 item.allow_items_above,
                 item.allow_items_below,
-                orientation.value,
+                orientations,
                 container.length_mm,
                 container.width_mm,
                 container.height_mm,

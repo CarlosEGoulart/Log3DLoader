@@ -48,9 +48,9 @@
 
 ## Etapa 4 — Domínio GREEN
 
-- [ ] Evoluir exportador da 007 e implementar importador XLSX seguro e normalização para composição manual.
-  - Ação: emitir orientações canônicas separadas por vírgula na coluna existente (valor único inalterado); validar estrutura e células, acumular diagnósticos e limitar recursos; reutilizar contratos da 002 e constantes da 007.
-  - Verificação: testes da Etapa 3 verdes e suíte backend completa sem regressão.
+- [x] Evoluir exportador da 007 e implementar importador XLSX seguro e normalização para composição manual.
+  - Ação: `domain/export.py` agora emite todas as orientações canônicas separadas por vírgula na coluna `Orientation` (valor único inalterado) e inclui dimensões do container no bloco da primeira linha para round-trip de composição vazia sem acrescentar coluna de carga. `domain/importer.py` valida previamente arquivo até 5 MiB, ZIP até 50 MiB descompactados e estrutura/membros exatos do workbook, rejeitando caminhos perigosos, duplicatas e arquivos inválidos. Lê no máximo 1.000 cargas, acumula diagnósticos por célula (tipos, fórmulas, cabeçalhos, totais, container, duplicatas e orientações), devolve somente `CompositionDraft` íntegro; arquivos da 007 com itens e cabeçalho antigo continuam legíveis. Arquivo legado vazio sem dimensões recebe `missing_container` explícito, sem inventar dados. `test_export.py` atualiza as expectativas antigas de orientação para o contrato aprovado e `test_import.py` adiciona regressões para cabeçalho legado, fórmulas e membros ZIP perigosos.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q`: **207/207 OK** (189 testes anteriores e 18 testes novos), incluindo 29/29 em `test_import` + `test_export`; `validate_specs.py` OK, testes de governança **35/35 OK**, `validate_issue_links.py` OK e `git diff --check` sem erros. A API e os testes HTTP pertencem às Etapas 5/6 e ainda não foram iniciados.
 
 ## Etapa 5 — Testes RED da API
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import unittest
+import warnings
 import zipfile
 from importlib import import_module
 
@@ -94,9 +95,24 @@ class ImportDomainTests(unittest.TestCase):
 
     def test_single_orientation_legacy_workbook_round_trip(self):
         original = draft(item("A"))
-        content = build_load_plan(original).content
+        # The 007 workbook had no dimension block in row 1; cargo rows carry it.
+        def old_header(book):
+            for column in range(5, 11):
+                book.active.cell(1, column).value = None
+
+        content = edit_workbook(build_load_plan(original).content, old_header)
         self.assertEqual("standard_0", load_workbook(io.BytesIO(content)).active["L3"].value)
         self.assertEqual(original, self.import_load_plan(content))
+
+    def test_legacy_empty_workbook_without_dimensions_is_not_silently_guessed(self):
+        content = build_load_plan(draft()).content
+
+        def old_header(book):
+            for column in range(5, 11):
+                book.active.cell(1, column).value = None
+
+        issues = self.assert_diagnostics(edit_workbook(content, old_header))
+        self.assertIn("missing_container", {d.code for d in issues})
 
     def test_multiple_items_preserve_order_units_loading_and_stacking(self):
         first = item("Z", quantity=4)
@@ -182,6 +198,13 @@ class ImportDomainTests(unittest.TestCase):
                     "L3",
                 )
 
+    def test_formula_is_not_evaluated_or_treated_as_a_valid_number(self):
+        content = build_load_plan(draft(item("A"))).content
+        self.assert_diagnostics(
+            edit_workbook(content, lambda book: setattr(book.active["C3"], "value", "=1+1")),
+            "C3",
+        )
+
     def test_only_the_cargo_sheet_and_exact_columns_are_accepted(self):
         content = build_load_plan(draft())
 
@@ -198,6 +221,21 @@ class ImportDomainTests(unittest.TestCase):
             with self.subTest(invalid=invalid[:12]):
                 issues = self.assert_diagnostics(invalid)
                 self.assertTrue(any(d.cell is None for d in issues))
+
+    def test_rejects_unsafe_and_duplicate_zip_members(self):
+        original = build_load_plan(draft()).content
+        for member in ("../outside.xml", "C:/outside.xml", "xl/workbook.xml", "xl/externalLinks/externalLink1.xml"):
+            with self.subTest(member=member):
+                output = io.BytesIO()
+                with zipfile.ZipFile(io.BytesIO(original)) as source:
+                    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as target:
+                        for name in source.namelist():
+                            target.writestr(name, source.read(name))
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore", UserWarning)
+                            target.writestr(member, b"untrusted")
+                issues = self.assert_diagnostics(output.getvalue())
+                self.assertIn("invalid_workbook", {d.code for d in issues})
 
     def test_upload_limit_is_five_mebibytes(self):
         issues = self.assert_diagnostics(b"x" * (5 * 1024 * 1024 + 1))

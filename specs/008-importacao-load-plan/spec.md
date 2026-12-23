@@ -20,7 +20,7 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 ### Domínio
 
 - Ler workbooks XLSX compatíveis com a estrutura emitida pela 007, inclusive a versão original com uma orientação; verificar aba, cabeçalhos, tipos, grandezas inteiras em milímetros/gramas, referências obrigatórias e limites de composição.
-- Evoluir o exportador existente, sem adicionar colunas, para representar todas as orientações permitidas de cada item na coluna `Orientation`, em ordem canônica e sem ambiguidade; importar a lista completa. Arquivos da 007 com valor único continuam válidos.
+- Evoluir o exportador existente, sem adicionar colunas de carga, para representar todas as orientações permitidas de cada item na coluna `Orientation`, em ordem canônica e sem ambiguidade; importar a lista completa. Incluir também as três dimensões no bloco de cabeçalho do container para tornar possível o round-trip da composição vazia. Arquivos da 007 com valor único e ao menos uma linha continuam válidos.
 - Validar todas as linhas e acumular diagnósticos por aba, célula e causa; evitar aplicar parcialmente um arquivo com erros. Proteger o processamento contra ZIP inválido, arquivo excessivo e expansão desproporcional.
 - Produzir o mesmo modelo de composição manual da 002, sem placements do solver nem regras específicas de cliente.
 
@@ -64,6 +64,7 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 
 - Reutilizar os limites e normalização do contrato da 002 e validar o conteúdo via `openpyxl` sem executar macros/links externos; testar arquivos maliciosos e limite de descompressão antes do parsing.
 - Codificar múltiplas orientações na mesma célula `Orientation` separadas por vírgula, ordenadas segundo `Orientation` do domínio; uma única orientação conserva a representação anterior. Validar tokens desconhecidos, duplicados e lista vazia com diagnóstico por célula. Essa evolução da 007 integra o escopo da 008, sem alterar as outras 14 colunas.
+- **Limitação identificada na Etapa 4:** o XLSX anterior da 007 com **zero linhas** também omitia as dimensões do container. Não há como reconstruí-las sem inventar dados. O exportador evoluído escreve `Container Length/Width/Height` no cabeçalho da primeira linha (fora das 15 colunas de carga); o importador aceita cabeçalhos antigos quando as dimensões constam nas linhas e rejeita arquivos antigos vazios com diagnóstico explícito `missing_container`.
 - Adotar limite aprovado de 50 MiB de conteúdo ZIP descompactado (além dos 5 MiB de upload confirmados), antes de carregar o workbook, com proteção adicional contra entradas maliciosas.
 
 ## Perguntas em aberto
@@ -72,7 +73,7 @@ Importar um `load-plan.xlsx` no formato produzido pela SPEC 007, validando a est
 
 ## Critérios de aceite
 
-- [ ] Exportar e importar preserva container, cargas, ordem, unidades e **todas as orientações permitidas** sem perda no modelo de composição da 002, inclusive composição vazia; arquivos anteriores da 007 com orientação única continuam legíveis.
+- [ ] Exportar e importar preserva container, cargas, ordem, unidades e **todas as orientações permitidas** sem perda no modelo de composição da 002, inclusive composição vazia exportada pelo formato evoluído; arquivos anteriores da 007 com orientação única e ao menos uma linha continuam legíveis, enquanto arquivo antigo vazio sem dimensões é rejeitado explicitamente.
 - [ ] Estrutura, cabeçalho, células, tipos, domínio, referências e totais inconsistentes geram todos os diagnósticos recuperáveis com aba/célula/código/causa; arquivos inválidos não geram preview aplicável.
 - [ ] Limites de 5 MiB de upload, 1.000 linhas de carga e 50 MiB descompactados são aplicados antes de consumir recursos excessivos, com erros estruturados e sem efeitos colaterais.
 - [ ] A API documenta upload multipart, preview normalizado e erros no OpenAPI; não altera os contratos das specs 002–007.
