@@ -42,9 +42,9 @@
 
 ## Etapa 3 — Testes RED do domínio
 
-- [ ] Escrever testes para parsing, round-trip completo, validação de células e limites.
-  - Ação: adicionar fixtures da 007 e casos inválidos, múltiplos diagnósticos, ZIP/tamanho/linhas, composição vazia e orientação única/múltipla; exigir round-trip sem perda e determinismo da exportação evoluída.
-  - Verificação: testes falham pela ausência do importador, regressões existentes passam.
+- [x] Escrever testes para parsing, round-trip completo, validação de células e limites.
+  - Ação: `backend/tests/unit/domain/test_import.py` adiciona 15 testes RED com fixtures XLSX produzidas pelo exportador 007: composição vazia, arquivo legado com orientação única, múltiplos itens/unidades/ordem/empilhamento, lista de orientações canônica e determinismo sem alterar as 15 colunas; cabeçalho/container ausentes, erros simultâneos por célula, totais/dimensões inconsistentes, identificadores duplicados, orientações inválidas/duplicadas/vazias, aba/coluna extra, ZIP inválido/truncado, upload >5 MiB, >1.000 linhas e ZIP >50 MiB descompactados.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest backend.tests.unit.domain.test_import -v` executou **15 RED esperados**: 14 erros `ModuleNotFoundError: No module named 'log3dloader.domain.importer'` e uma falha do exportador legado, que devolve só `standard_0` em vez de `standard_0,turn_up_0,turn_side_90`. A suíte de regressão descoberta em `backend/tests`, excluindo apenas `test_import`, passou **189/189**; `backend.tests.unit.domain.test_export` passou **11/11**. Fixture ZIP de expansão verificada separadamente: 56.112 bytes comprimidos e 52.446.369 descompactados, acima do limite aprovado; não houve falha ambiental. Etapa 4 não iniciada.
 
 ## Etapa 4 — Domínio GREEN
 
