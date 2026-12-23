@@ -45,9 +45,9 @@
 
 ## Etapa 4 — Domínio/SQLite GREEN
 
-- [ ] Persistir plano íntegro em banco local configurável e transações atômicas.
-  - Ação: implementar modelo/repositório mínimo e ajustar testes se o contrato exigir.
-  - Verificação: RED vira GREEN; suíte backend e validadores passam.
+- [x] Persistir plano íntegro em banco local configurável e transações atômicas.
+  - Ação: `backend/src/log3dloader/storage/plans.py` implementa planos imutáveis, round-trip fiel em JSON/SQLite, nome com chave `casefold` única, ID UUID, timestamps UTC, revisão monotônica e transações com `BEGIN IMMEDIATE` para mutações concorrentes; conexão e banco são locais ao caminho informado.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q` passou com 228 testes, incluindo os 10 contratos RED da Etapa 3; validar também governança local/remota e índice antes do commit.
 
 ## Etapa 5 — Testes RED da API
 
