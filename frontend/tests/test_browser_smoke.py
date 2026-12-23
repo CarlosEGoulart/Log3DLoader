@@ -68,7 +68,11 @@ class BrowserSmokeTests(unittest.TestCase):
         except Exception:
             cls.installation.cleanup()
             raise
-        cls.package_env = {**os.environ, "PYTHONPATH": str(target)}
+        cls.package_env = {
+            **os.environ,
+            "PYTHONPATH": str(target),
+            "LOG3DLOADER_DATA_DIR": str(cls.install_root / "user-data"),
+        }
         cls.api_port = available_port()
         cls.web_port = available_port()
         while cls.web_port == cls.api_port:
@@ -114,7 +118,73 @@ class BrowserSmokeTests(unittest.TestCase):
                     process.wait(timeout=5)
         installation = getattr(cls, "installation", None)
         if installation:
-            installation.cleanup()
+            # Windows may briefly keep the subprocess working directory locked
+            # after wait() returns, even though all files are already removed.
+            for attempt in range(5):
+                try:
+                    installation.cleanup()
+                    break
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.3)
+
+    def test_plan_library_round_trip_with_installed_wheel_and_restart(self):
+        for width, height in ((375, 812), (1280, 800)):
+            with self.subTest(width=width):
+                page = self.browser.new_page(viewport={"width": width, "height": height})
+                name = f"Plan {width}"
+                try:
+                    page.set_default_timeout(10000)
+                    # The installed wheel serves the frontend and API from one origin.
+                    page.goto(self.api_url)
+                    page.get_by_label("Item ID").fill(f"BOX-{width}")
+                    page.get_by_label("Stop group").fill("4")
+                    page.get_by_role("button", name="Add item").click()
+                    with page.expect_response("**/api/v1/plans") as listed:
+                        page.get_by_role("button", name="Open plan library").click()
+                    self.assertEqual(200, listed.value.status)
+                    page.get_by_label("Plan name").fill(name)
+                    with page.expect_response("**/api/v1/plans") as created:
+                        page.get_by_role("button", name="Create plan").click()
+                    self.assertEqual(201, created.value.status)
+                    identifier = created.value.json()["id"]
+                    self.assertEqual(f"BOX-{width}",
+                                     created.value.json()["composition"]["cargo_items"][0]["id"])
+                    page.get_by_label("Container ID").fill(f"CT-{width}")
+                    with page.expect_response(f"**/api/v1/plans/{identifier}") as saved:
+                        page.get_by_role("button", name="Save plan", exact=True).click()
+                    self.assertEqual(200, saved.value.status)
+                    self.assertEqual(2, saved.value.json()["revision"])
+                    self.assertEqual(f"CT-{width}",
+                                     saved.value.json()["composition"]["container_template"]["id"])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                finally:
+                    page.close()
+
+        type(self).api.terminate()
+        type(self).api.wait(timeout=5)
+        type(self).api = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "log3dloader.api.app:app",
+             "--host", "127.0.0.1", "--port", str(self.api_port)],
+            cwd=self.install_root, env=self.package_env,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        wait_for(f"{self.api_url}/api/v1/health", type(self).api)
+        for width in (375, 1280):
+            page = self.browser.new_page(viewport={"width": width, "height": 812})
+            try:
+                page.goto(self.api_url)
+                with page.expect_response("**/api/v1/plans") as listed:
+                    page.get_by_role("button", name="Open plan library").click()
+                plans = listed.value.json()
+                self.assertIn(f"Plan {width}", [plan["name"] for plan in plans])
+                page.get_by_role("button", name=f"Open Plan {width}").click()
+                expect(page.get_by_label("Container ID")).to_have_value(f"CT-{width}")
+                self.assertEqual(1, page.get_by_text(f"BOX-{width}", exact=True).count())
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+            finally:
+                page.close()
 
     def test_export_downloads_deterministic_workbook_from_installed_wheel(self):
         for width, height in ((375, 812), (1280, 800)):

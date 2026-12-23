@@ -75,9 +75,9 @@
 
 ## Etapa 9 — Browser, CI e documentação de aceite
 
-- [ ] Exercitar CRUD e reinício com wheel instalada e CI; verificar critérios individualmente.
-  - Ação: browser móvel/desktop, testes dos quatro jobs, documentação da API/operacional e `matriz-aceite.md`.
-  - Verificação: suíte completa, validadores, audit e checks locais OK; matriz liga todos os critérios a evidências.
+- [x] Exercitar CRUD e reinício com wheel instalada e preparar CI; verificar critérios locais individualmente.
+  - Ação: `frontend/tests/test_browser_smoke.py` usa a aplicação servida pela wheel instalada em Chromium 375px/1280px, banco efêmero externo via `LOG3DLOADER_DATA_DIR`, API real e reinício de uvicorn; `backend/README.md` descreve uso, armazenamento e contratos; `.github/workflows/spec-governance.yml` executa explicitamente testes backend/frontend/browser da 009; `matriz-aceite.md` liga seis critérios a evidências sem antecipar CI remota. Corrigido o teardown Windows para substituir `type(self).api` após reinício, permitindo encerrar processo e limpar instalação.
+  - Verificação: backend **234/234**, frontend **84/84**, browser/wheel **13/13**, governança **35/35**, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` (0 vulnerabilidades), `validate_specs.py`, `validate_issue_links.py` e `git diff --check` passaram. CI da última SHA, publicação de PR e merge permanecem **pendentes na Etapa 10**.
 
 ## Etapa 10 — PR, gates finais e encerramento
 

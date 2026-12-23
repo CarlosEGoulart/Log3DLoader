@@ -177,6 +177,7 @@ export const messages = {
     plansError: "Could not complete plan action.",
     plansReady: "Plan updated.",
     plansUnsaved: "Unsaved changes",
+    plansFinishCargo: "Finish the cargo form before saving a plan.",
   },
   "pt-BR": {
     appTitle: "Log3DLoader",
@@ -354,6 +355,7 @@ export const messages = {
     plansError: "Não foi possível concluir a ação.",
     plansReady: "Plano atualizado.",
     plansUnsaved: "Alterações não salvas",
+    plansFinishCargo: "Conclua o formulário de carga antes de salvar um plano.",
   },
 } as const;
 

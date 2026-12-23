@@ -100,6 +100,21 @@ describe("persisted plan library (SPEC 009) — RED", () => {
     expect(screen.getByLabelText("Container ID")).toHaveValue("CT-1");
   });
 
+  it("does not silently discard a cargo form draft or claim it was persisted", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(json([stored]));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderPlanner();
+    await user.type(screen.getByLabelText("Item ID"), "UNCOMMITTED");
+    await user.click(screen.getByRole("button", { name: "Open plan library" }));
+    await screen.findByText("Example · v1");
+    await user.type(screen.getByRole("textbox", { name: "Plan name" }), "New");
+    expect(screen.getByRole("button", { name: "Create plan" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Open Example" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.getByLabelText("Item ID")).toHaveValue("UNCOMMITTED");
+  });
+
   it("reports a conflict without discarding local edits", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {

@@ -57,3 +57,34 @@ Older exported workbooks with at least one cargo row and a single orientation
 remain readable. An older **empty** workbook lacks container dimensions and
 returns `missing_container` rather than silently inventing them. The OpenAPI
 schema at `/openapi.json` documents the upload and responses.
+
+## Local plan library
+
+Open **Plan library** in the existing editor. Create a named plan from the
+current manual composition; save subsequent changes with its current revision.
+You can open, duplicate, rename and delete a plan. The UI asks before replacing
+an unsaved draft or deleting a plan, and it does not treat an unfinished cargo
+form as persisted data. After a name/revision conflict, refresh the library;
+your local editor is not overwritten. The panel is available in English and
+Brazilian Portuguese.
+
+By default, plans are kept in `plans.sqlite3` inside
+`%LOCALAPPDATA%\Log3DLoader` on Windows and
+`~/.local/share/Log3DLoader` on Unix. Set `LOG3DLOADER_DATA_DIR` to a
+**private directory outside the repository** to override it. Back up this
+directory to preserve your plans; no server account or cloud sync is involved.
+The database is created on first plan API access, not when importing the API.
+
+`GET /api/v1/plans` lists plans, `POST /api/v1/plans` creates one with
+`{"name":"Example","composition":{"container_template":{...},"cargo_items":[]}}`.
+`GET /api/v1/plans/{id}` retrieves it; `PUT /api/v1/plans/{id}` saves with
+`{"composition":{...},"expected_revision":1}`. Rename with
+`PATCH /api/v1/plans/{id}/name` and
+`{"name":"New name","expected_revision":1}`; duplicate via
+`POST /api/v1/plans/{id}/duplicate` with `{"name":"Copy"}`; delete via
+`DELETE /api/v1/plans/{id}?expected_revision=1`. The response contains the
+canonical composition plus stable ID, name, revision and UTC timestamps.
+Composition fields and decimal units match the existing validation API.
+Absent IDs return 404, name/revision conflicts return 409, and invalid input
+returns 422 with structured details. The OpenAPI document at `/openapi.json`
+contains the complete request and response schemas.

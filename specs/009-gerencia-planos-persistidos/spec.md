@@ -59,9 +59,9 @@ Persistir e recuperar planos locais sem autenticação, com CRUD em SQLite e bib
 
 ## Critérios de aceite
 
-- [ ] Criar e recuperar um plano preserva nome, container, cargas, grandezas, orientações e grupo de parada, inclusive composição vazia; dados sobrevivem ao reinício e não vão para o Git.
-- [ ] Listar, salvar, duplicar, renomear e excluir funcionam de forma atômica; IDs estáveis, revisão monotônica e ordem de listagem determinística.
-- [ ] Nome duplicado sem distinção de caixa ou revisão antiga devolve 409 sem perda de dados; IDs ausentes devolvem 404, dados inválidos 422; OpenAPI documenta cada contrato.
-- [ ] O painel bilíngue executa todas as ações reais contra API, preserva o rascunho em erros/conflitos e exige confirmação antes de descartar alterações não salvas.
-- [ ] REA focal documenta Evidence IDs e limites sem presumir acesso a recursos autenticados.
+- [x] Criar e recuperar um plano preserva nome, container, cargas, grandezas, orientações e grupo de parada, inclusive composição vazia; dados sobrevivem ao reinício e não vão para o Git.
+- [x] Listar, salvar, duplicar, renomear e excluir funcionam de forma atômica; IDs estáveis, revisão monotônica e ordem de listagem determinística.
+- [x] Nome duplicado sem distinção de caixa ou revisão antiga devolve 409 sem perda de dados; IDs ausentes devolvem 404, dados inválidos 422; OpenAPI documenta cada contrato.
+- [x] O painel bilíngue executa todas as ações reais contra API, preserva o rascunho em erros/conflitos e exige confirmação antes de descartar alterações não salvas.
+- [x] REA focal documenta Evidence IDs e limites sem presumir acesso a recursos autenticados.
 - [ ] Testes backend, frontend e browser/wheel móvel/desktop, regressões, lint, type-check, build, audit, validadores local/remoto e os quatro jobs de CI passam na SHA documental final antes do merge.

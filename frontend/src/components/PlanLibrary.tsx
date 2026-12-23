@@ -36,10 +36,11 @@ function fingerprint(draft: ManualDraft): string {
 
 interface Props {
   draft: ManualDraft;
+  editorDraftDirty: boolean;
   onOpen: (composition: ValidatedComposition) => void;
 }
 
-export function PlanLibrary({ draft, onOpen }: Props) {
+export function PlanLibrary({ draft, editorDraftDirty, onOpen }: Props) {
   const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const [plans, setPlans] = useState<StoredPlan[]>([]);
@@ -63,7 +64,7 @@ export function PlanLibrary({ draft, onOpen }: Props) {
     listAbort.current?.abort();
   }, []);
 
-  const dirty = fingerprint(draft) !== (baseline ?? initial.current);
+  const dirty = editorDraftDirty || fingerprint(draft) !== (baseline ?? initial.current);
 
   async function refresh() {
     listAbort.current?.abort();
@@ -112,7 +113,7 @@ export function PlanLibrary({ draft, onOpen }: Props) {
 
   async function create() {
     const label = name.trim();
-    if (!label) return;
+    if (!label || editorDraftDirty) return;
     const snapshot = fingerprint(draft);
     await action(async () => {
       const result = await createPlan(label, draft);
@@ -125,7 +126,7 @@ export function PlanLibrary({ draft, onOpen }: Props) {
   }
 
   async function save() {
-    if (!active) return;
+    if (!active || editorDraftDirty) return;
     const snapshot = fingerprint(draft);
     await action(async () => {
       const result = await savePlan(active.id, draft, active.revision);
@@ -205,14 +206,17 @@ export function PlanLibrary({ draft, onOpen }: Props) {
         <section id="plan-library" className="panel plan-library" aria-labelledby="plans-title">
           <h2 id="plans-title">{t.plansTitle}</h2>
           {active && <p>{active.name} · v{active.revision}{dirty ? ` — ${t.plansUnsaved}` : ""}</p>}
+          {editorDraftDirty && <p role="status">{t.plansFinishCargo}</p>}
           <div className="button-row">
             <label>{t.plansName}
               <input value={name} maxLength={100} onChange={(event) => setName(event.target.value)} />
             </label>
-            <button type="button" disabled={busy || loading || !name.trim()} onClick={() => void create()}>
+            <button type="button" disabled={busy || loading || !name.trim() || editorDraftDirty}
+              onClick={() => void create()}>
               {t.plansCreate}
             </button>
-            <button type="button" disabled={busy || loading || !active} onClick={() => void save()}>
+            <button type="button" disabled={busy || loading || !active || editorDraftDirty}
+              onClick={() => void save()}>
               {t.plansSave}
             </button>
             <button type="button" disabled={busy || loading} onClick={() => void refresh()}>
