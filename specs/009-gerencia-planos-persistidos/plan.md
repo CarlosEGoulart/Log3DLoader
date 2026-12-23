@@ -1,0 +1,127 @@
+# Plano de execução — 009
+
+## Rastreabilidade
+
+- **Issue:** [#20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20)
+- **Especificação:** `specs/009-gerencia-planos-persistidos/spec.md`
+- **Estado:** Em implementação; entrevista e plano aprovados antes da issue, branch e documentos. Nenhuma outra spec em implementação.
+
+## Dependências e decisões
+
+- SPEC 002 e SPEC 003–008 validadas; branch `feat/009-gerencia-planos-persistidos` derivada de `main` sincronizada e limpa.
+- Persistir somente nome/container/cargas manuais; conflito de nome/revisão retorna 409, sem overwrite; biblioteca integrada à página atual.
+- Proposta técnica para execução: SQLite fora do Git em diretório de dados local com caminho configurável, ID estável, normalização `casefold` de nome, revisão monotônica e transações. Fixar detalhes do contrato durante o TDD antes de GREEN.
+
+## Estratégia de testes
+
+1. Escrever testes RED do domínio/armazenamento, confirmar falha por capacidade ausente, implementar mínimo GREEN e refatorar; repetir na API e no frontend.
+2. Cobrir plano vazio e múltiplas cargas, dimensões/decimais, orientações, grupo de parada, Unicode/casefold, duplicação, revisão obsoleta, concorrência, reinício, falha atômica, 404/409/422 e OpenAPI.
+3. Cobrir painel vazio, loading, todos os comandos, rascunho não salvo, conflito e rede indisponível em `en`/`pt-BR` com teclado, 375px/1280px e wheel instalada.
+4. Rodar suíte completa, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high`, validadores e quatro jobs CI em SHA final.
+
+## Estratégia de commits
+
+- Um commit atômico `[SPEC 009][Etapa N] descrição` por etapa verificada; commits RED e GREEN separados.
+- `git add --` com caminhos explícitos; nunca `git add -A`. Verificar índice (`git diff --cached --check` e `git diff --cached --stat`) e marcar o checklist somente após executar a verificação da tarefa e registrar evidência.
+- Não fazer merge enquanto implementação, matriz de aceite, documentação e CI da **última SHA da PR** não estiverem concluídas. A confirmação de merge, issue fechada e `main` limpa é factual e posterior ao merge, não uma antecipação documental.
+
+## Etapa 1 — Rastreabilidade e aprovação
+
+- [x] Criar issue canônica antes dos documentos, branch, spec/plano, índice e roadmap e validar rastreabilidade.
+  - Ação: [issue #20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20) criada pelo `create_spec_issue.py` com marcador `009` e escopo aprovado **antes** de `spec.md`/`plan.md`; branch exclusiva `feat/009-gerencia-planos-persistidos` criada da `main` limpa em `767198ef21209f4bd106b1961ddc8cd799527aed`. Entrevista fixou composição manual, conflito 409 e painel na tela atual; o usuário selecionou **“Aprovo o plano”** na pergunta explícita sobre TDD, REA, CI e merge após documentação completa.
+  - Verificação: criação retornou `{"number":20,"url":"https://github.com/CarlosEGoulart/Log3DLoader/issues/20"}`; `git status --short --branch` confirmou branch sem alterações preexistentes; `validate_specs.py`, `validate_issue_links.py` e 35 testes de governança OK. `spec.md`, `plan.md`, índice e roadmap registram a mesma issue; esta etapa contém somente documentos.
+
+## Etapa 2 — REA focal
+
+- [ ] Observar salvar/abrir no oracle público e limitar afirmações ao que foi realmente visto.
+  - Ação: capturar fluxo acessível sem login e registrar observado/inferido/desconhecido com Evidence IDs.
+  - Verificação: evidência com coverage e limites, sem dados operacionais nem reprodução de serviço externo.
+
+## Etapa 3 — Testes RED de domínio/SQLite
+
+- [ ] Cobrir persistência, identidade, normalização, conflito e reinício.
+  - Ação: escrever testes falhando pelo armazenamento ausente.
+  - Verificação: RED esperado, regressões anteriores verdes.
+
+## Etapa 4 — Domínio/SQLite GREEN
+
+- [ ] Persistir plano íntegro em banco local configurável e transações atômicas.
+  - Ação: implementar modelo/repositório mínimo e ajustar testes se o contrato exigir.
+  - Verificação: RED vira GREEN; suíte backend e validadores passam.
+
+## Etapa 5 — Testes RED da API
+
+- [ ] Cobrir CRUD, OpenAPI, 404/409/422 e reinício.
+  - Ação: adicionar contratos HTTP antes das rotas.
+  - Verificação: RED esperado; outras rotas verdes.
+
+## Etapa 6 — API GREEN
+
+- [ ] Expor CRUD versionado e tipos sem alterar rotas existentes.
+  - Ação: integrar repositório ao app e documentar request/response.
+  - Verificação: testes HTTP GREEN, suíte backend e validadores.
+
+## Etapa 7 — Testes RED do frontend
+
+- [ ] Cobrir jornada da biblioteca, rascunho, conflito, i18n e acessibilidade.
+  - Ação: adicionar testes de componentes antes do painel.
+  - Verificação: RED por capacidade ausente; suíte antiga verde.
+
+## Etapa 8 — Frontend GREEN
+
+- [ ] Integrar biblioteca na página atual à API real.
+  - Ação: cliente tipado, estados, confirmação de descarte, revisão e rascunho; editor e importação/exportação intactos.
+  - Verificação: frontend GREEN, lint, type-check, build, audit e regressão backend.
+
+## Etapa 9 — Browser, CI e documentação de aceite
+
+- [ ] Exercitar CRUD e reinício com wheel instalada e CI; verificar critérios individualmente.
+  - Ação: browser móvel/desktop, testes dos quatro jobs, documentação da API/operacional e `matriz-aceite.md`.
+  - Verificação: suíte completa, validadores, audit e checks locais OK; matriz liga todos os critérios a evidências.
+
+## Etapa 10 — PR, gates finais e encerramento
+
+- [ ] Publicar PR com `Closes #20` somente após implementação e documentação completas na mesma branch.
+  - Ação: revisar diff, índice, matriz e checklist técnico; exigir quatro jobs verdes na SHA documental final.
+  - Verificação: CI `validate`, `backend`, `frontend`, `integration` na SHA final e critério por critério verificado antes de mesclar.
+- [ ] Confirmar merge, fechamento e sincronização sem antecipar a evidência.
+  - Ação: merge preservando commits por etapa; confirmar issue #20 fechada pela PR; checkout/pull de `main`.
+  - Verificação: API GitHub, árvore limpa e validadores novamente OK; registro administrativo posterior ao fato.
+
+## Plano de execução frontend
+
+### Jornada do usuário
+
+Na tela atual, criar plano nomeado a partir do rascunho, abrir da biblioteca, editar e salvar com revisão, duplicar, renomear e excluir. Ao abrir outro plano com modificações não salvas, exigir confirmação explícita; conflitos mantêm o rascunho atual e permitem recarregar.
+
+### Telas e componentes
+
+Painel de biblioteca integrado ao planejador existente: lista com ações por plano, formulário de nome e confirmação de descarte/exclusão; nenhuma nova rota. O editor manual, import/export e workspace físico permanecem.
+
+### Estados de loading, vazio, sucesso e erro
+
+Biblioteca vazia, carregamento, sucesso, erro de rede, 404 de plano removido, 409 de nome/revisão e confirmação pendente; botões protegidos de ação dupla e respostas antigas descartadas.
+
+### Contrato com a API
+
+Consumir CRUD versionado `/api/v1/plans`, enviar revisão esperada ao alterar/excluir; tratar respostas tipadas e erros 404/409/422 sem sobrescrever o rascunho. O backend é a fonte autoritativa de ID/revisão.
+
+### Internationalização
+
+Mensagens e rótulos `en`/`pt-BR` com paridade; IDs/códigos estáveis não traduzidos.
+
+### Acessibilidade e responsividade
+
+Lista/ações acessíveis por teclado, foco restaurado após diálogo, avisos anunciados, nomes rotulados e contraste adequado; 375px e 1280px sem overflow horizontal.
+
+### Testes frontend
+
+Vitest para ações, estado não salvo, diálogo, concorrência, i18n e falhas; browser/wheel com API real e banco temporário para criar/abrir/salvar/duplicar/renomear/excluir e recuperar após reinício.
+
+### Type-check, lint e build
+
+`npm test`, `npm run lint`, `npm run type-check`, `npm run build`, `npm audit --audit-level=high` e quatro jobs de CI.
+
+### Critérios de aceite visuais e funcionais
+
+Biblioteca funcional (não placeholder), com nome/revisão identificáveis, confirmação explícita e feedback contextual, sem bloquear o fluxo manual já entregue.
