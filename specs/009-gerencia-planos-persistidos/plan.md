@@ -39,9 +39,9 @@
 
 ## Etapa 3 — Testes RED de domínio/SQLite
 
-- [ ] Cobrir persistência, identidade, normalização, conflito e reinício.
-  - Ação: escrever testes falhando pelo armazenamento ausente.
-  - Verificação: RED esperado, regressões anteriores verdes.
+- [x] Cobrir persistência, identidade, normalização, conflito e reinício.
+  - Ação: `backend/tests/unit/domain/test_plan_repository.py` contém 10 contratos para round-trip, plano vazio, normalização Unicode, ordenação, revisão, duplicação, exclusão, IDs ausentes e escrita concorrente.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q` executou 228 testes; somente os 10 novos falharam, todos por `ModuleNotFoundError: No module named 'log3dloader.storage'`; 218 testes existentes passaram. `python -X utf8 -m py_compile backend/tests/unit/domain/test_plan_repository.py` passou.
 
 ## Etapa 4 — Domínio/SQLite GREEN
 
