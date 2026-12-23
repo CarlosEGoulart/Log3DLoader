@@ -3,7 +3,7 @@
 ## Rastreabilidade
 
 - **Issue:** [#20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20)
-- **Estado:** Validada; seis critérios verificados localmente e quatro jobs da CI verdes na SHA técnica `6c31e066528451e2f548c89cec7e187463d40aaf` ([run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812)). Issue criada antes destes documentos; branch `feat/009-gerencia-planos-persistidos` criada de `main` limpa. Entrevista guiada e plano de execução aprovados explicitamente antes de implementar. **Gate pré-merge:** revalidar a CI na última SHA documental da PR após este registro, sem antecipar merge/fechamento.
+- **Estado:** Validada e encerrada pela [PR #21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21), mergeada em `0b63dab6df310a0a28186e9158281b60b964f55a`; issue #20 fechada como `completed`. Seis critérios verificados localmente e quatro jobs verdes na última SHA documental `94d9a936f7a8f6afa184b5bae062ee91a114cda8` ([run 51349820401](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51349820401), [registro pré-merge](https://github.com/CarlosEGoulart/Log3DLoader/pull/21#issuecomment-7995361250)). Issue criada antes destes documentos; branch `feat/009-gerencia-planos-persistidos` criada de `main` limpa. Entrevista guiada e plano de execução aprovados explicitamente antes de implementar.
 
 ## Objetivo
 
@@ -64,4 +64,4 @@ Persistir e recuperar planos locais sem autenticação, com CRUD em SQLite e bib
 - [x] Nome duplicado sem distinção de caixa ou revisão antiga devolve 409 sem perda de dados; IDs ausentes devolvem 404, dados inválidos 422; OpenAPI documenta cada contrato.
 - [x] O painel bilíngue executa todas as ações reais contra API, preserva o rascunho em erros/conflitos e exige confirmação antes de descartar alterações não salvas.
 - [x] REA focal documenta Evidence IDs e limites sem presumir acesso a recursos autenticados.
-- [x] Testes backend, frontend e browser/wheel móvel/desktop, regressões, lint, type-check, build, audit, validadores local/remoto e os quatro jobs de CI passam na SHA documental final antes do merge. Evidência inicial verificada na SHA `6c31e066528451e2f548c89cec7e187463d40aaf`; **a última SHA documental deve receber nova CI verde antes do merge**.
+- [x] Testes backend, frontend e browser/wheel móvel/desktop, regressões, lint, type-check, build, audit, validadores local/remoto e os quatro jobs de CI passam na SHA documental final antes do merge. Última SHA `94d9a936f7a8f6afa184b5bae062ee91a114cda8`, quatro jobs verdes no [run 51349820401](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51349820401), confirmados **antes** do merge na [PR #21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21#issuecomment-7995361250).

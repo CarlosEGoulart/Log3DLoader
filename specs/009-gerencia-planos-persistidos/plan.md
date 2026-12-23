@@ -4,7 +4,7 @@
 
 - **Issue:** [#20](https://github.com/CarlosEGoulart/Log3DLoader/issues/20)
 - **Especificação:** `specs/009-gerencia-planos-persistidos/spec.md`
-- **Estado:** Validada nos seis critérios técnicos após [run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812) com quatro jobs verdes na SHA `6c31e066528451e2f548c89cec7e187463d40aaf`; entrevista e plano aprovados antes da issue, branch e documentos. PR #21 permanece em draft até CI verde na última SHA documental e merge. Nenhuma outra spec em implementação.
+- **Estado:** Validada e encerrada; [PR #21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21) mergeada em `0b63dab6df310a0a28186e9158281b60b964f55a`, issue #20 fechada como `completed`. Os quatro jobs passaram na SHA documental final `94d9a936f7a8f6afa184b5bae062ee91a114cda8` ([run 51349820401](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51349820401)); entrevista e plano aprovados antes da issue, branch e documentos. Nenhuma outra spec em implementação.
 
 ## Dependências e decisões
 
@@ -83,10 +83,10 @@
 
 - [x] Publicar PR com `Closes #20` somente após implementação e documentação completas na mesma branch.
   - Ação: PR [#21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21) aberta **em draft** com `Closes #20` após commits das Etapas 1–9, matriz de aceite e documentação operacional. Em revisão final, impedir falso feedback de sucesso quando um segundo aviso de descarte é cancelado durante uma resposta tardia; a CI é reexecutada após cada commit de revisão. Revisar diff, índice, matriz e checklist técnico; exigir quatro jobs verdes na SHA documental final.
-  - Verificação: na SHA técnica `6c31e066528451e2f548c89cec7e187463d40aaf`, os quatro jobs `validate`, `backend`, `frontend`, `integration` passaram ([run 51348881812](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51348881812)); seis critérios da matriz verificados. Backend 234/234, frontend 85/85, browser/wheel 13/13, governança 35/35, lint/type-check/build/audit e validadores local/remoto OK. Esta atualização documental muda a SHA: **revalidar os quatro jobs na última SHA da PR antes de sair de draft ou mesclar**; registrar a prova final em comentário da PR sem novo commit.
-- [ ] Confirmar merge, fechamento e sincronização sem antecipar a evidência.
-  - Ação: merge preservando commits por etapa; confirmar issue #20 fechada pela PR; checkout/pull de `main`.
-  - Verificação: API GitHub, árvore limpa e validadores novamente OK; registro administrativo posterior ao fato.
+  - Verificação: os quatro jobs `validate`, `backend`, `frontend`, `integration` passaram na HEAD `94d9a936f7a8f6afa184b5bae062ee91a114cda8` ([run 51349820401](https://github.com/CarlosEGoulart/Log3DLoader/actions/runs/51349820401)); prova [publicada na PR antes do merge](https://github.com/CarlosEGoulart/Log3DLoader/pull/21#issuecomment-7995361250), HEAD reconfirmada após tirar de draft, com `mergeable_state: clean`. Seis critérios da matriz verificados; backend 234/234, frontend 85/85, browser/wheel 13/13, governança 35/35, lint/type-check/build/audit e validadores local/remoto OK.
+- [x] Confirmar merge, fechamento e sincronização sem antecipar a evidência.
+  - Ação: merge **por merge commit**, preservando commits por etapa; [PR #21](https://github.com/CarlosEGoulart/Log3DLoader/pull/21) mergeada em `0b63dab6df310a0a28186e9158281b60b964f55a`, issue #20 fechada pela PR; checkout/pull `--ff-only` da `main`.
+  - Verificação: API GitHub retornou PR `closed` com `merged_at`, issue #20 `closed/completed` e `main` remota na mesma SHA do merge; `git status --short --branch` mostrou `main...origin/main` limpa. Após o merge, validadores local/remoto, 35 testes de governança, backend 234/234 e frontend 85/85 passaram. Registro administrativo feito **após** os fatos, sem atribuir a nova SHA administrativa ao gate pré-merge.
 
 ## Plano de execução frontend
 
