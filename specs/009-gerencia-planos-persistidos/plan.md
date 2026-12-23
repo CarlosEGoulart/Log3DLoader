@@ -51,9 +51,9 @@
 
 ## Etapa 5 — Testes RED da API
 
-- [ ] Cobrir CRUD, OpenAPI, 404/409/422 e reinício.
-  - Ação: adicionar contratos HTTP antes das rotas.
-  - Verificação: RED esperado; outras rotas verdes.
+- [x] Cobrir CRUD, OpenAPI, 404/409/422 e reinício.
+  - Ação: `backend/tests/api/test_plans.py` contém seis jornadas HTTP com banco isolado por teste e contrato para `create_app(database_path=...)`, CRUD, dados manuais, recuperação, erros e OpenAPI.
+  - Verificação: `PYTHONPATH=backend/src python -X utf8 -m unittest discover -s backend/tests -p 'test_*.py' -q` rodou 234 testes; 228 passaram e os seis novos falharam por `TypeError: create_app() got an unexpected keyword argument 'database_path'` (RED esperado).
 
 ## Etapa 6 — API GREEN
 
